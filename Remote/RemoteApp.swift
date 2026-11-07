@@ -215,6 +215,7 @@ struct ControlView: View {
             #if DEBUG
             .overlay(alignment: .bottom) { DemoCaption(text: model.demoCaption) }
             .onChange(of: model.demoPresenter) { _, on in presenting = on }
+            .onChange(of: model.demoTrackpad) { _, on in controlling = on }
             #endif
         }
     }
@@ -595,7 +596,7 @@ struct DemoCaption: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(top ? .top : .bottom, top ? 120 : 150)
+        .padding(top ? .top : .bottom, top ? 120 : 60)
         .animation(.default, value: text)
     }
 }

@@ -21,6 +21,7 @@ final class RemoteModel {
     private(set) var demoEndCard = false
     /// 宣傳影片打開簡報畫面、翻頁（每加一就翻一頁的動畫）。
     private(set) var demoPresenter = false
+    private(set) var demoTrackpad = false
     private(set) var demoSlideTick = 0
 
     @ObservationIgnored private let watch = WatchBridge()
@@ -427,7 +428,7 @@ final class RemoteModel {
             demoCaption = caption
             try? await Task.sleep(for: .seconds(seconds))
         }
-        // 第一句字幕到結尾畫面固定 21 秒（scripts/app-preview.sh 依這個長度剪片）
+        // 第一句字幕到結尾畫面固定 25.3 秒（scripts/app-preview.sh 依這個長度剪片）
         try? await Task.sleep(for: .seconds(1))
         await step(String(localized: "Presence 會知道\n你在不在座位上"), seconds: 3.5)
         await step(String(localized: "離開座位，Mac 自動鎖定"), seconds: 1.5) {
@@ -464,7 +465,13 @@ final class RemoteModel {
             try? await Task.sleep(for: .seconds(1.6))
             demoSlideTick += 1
         }
-        try? await Task.sleep(for: .seconds(1.7))
+        try? await Task.sleep(for: .seconds(1))
+        // 簡報畫面收起來之後才能打開下一個全螢幕畫面，不然會被系統略過
+        demoPresenter = false
+        status.remoteInput = RemoteInputSupport.enabled.rawValue
+        await step(String(localized: "你的 iPhone\n就是觸控板和鍵盤"), seconds: 0.6)
+        demoTrackpad = true
+        try? await Task.sleep(for: .seconds(4.4))
         demoCaption = nil
         demoEndCard = true
     }

@@ -73,6 +73,12 @@ struct RemoteInputView: View {
             UIApplication.shared.isIdleTimerDisabled = false
             Task { await model.setRemoteInput(false) }
         }
+        #if DEBUG
+        // 宣傳影片：這個畫面蓋在主畫面上，主畫面的字幕和結尾看不到
+        .overlay(alignment: .top) { DemoCaption(text: model.demoCaption, top: true) }
+        .overlay { if model.demoEndCard { DemoEndCard().environment(\.colorScheme, .light) } }
+        .animation(.easeInOut(duration: 0.6), value: model.demoEndCard)
+        #endif
     }
 
     // MARK: - 版面
