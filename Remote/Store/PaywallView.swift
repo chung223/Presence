@@ -7,6 +7,8 @@ import SwiftUI
 /// - 購買鈕固定在底部，連同價格、續訂說明、恢復購買、使用條款、隱私權政策：小螢幕也不必捲動就看得到（審查規定）。
 /// - 不提還沒做的功能（講者備忘稿、雷射筆），審查會當成廣告不實。
 struct PaywallView: View {
+    /// 從「觸控板與鍵盤」打開：標題和第一項功能講使用者剛才點的東西，不然看起來像點錯了。
+    var forRemoteInput = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.purchase) private var purchase
     @State private var selected: ProProduct = .yearly
@@ -63,13 +65,15 @@ struct PaywallView: View {
                     .font(.headline)
                     .foregroundStyle(.orange)
             }
-            Text("你的 iPhone\n就是簡報筆")
+            Text(forRemoteInput ? "你的 iPhone\n就是觸控板和鍵盤" : "你的 iPhone\n就是簡報筆")
                 .font(.system(.largeTitle, design: .rounded).weight(.bold))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("不用另外買遙控器，也不用裝接收器。Mac 上的 Presence 收到指令，就幫你翻頁。")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if !forRemoteInput {
+                Text("不用買遙控器，也不用裝接收器")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -82,12 +86,19 @@ struct PaywallView: View {
         ("applewatch", "Apple Watch 也是簡報筆", "點按、轉錶冠，或兩指互點"),
         ("timer", "演講倒數提醒", "剩 5 分鐘、時間到時震動提醒你"),
         ("speaker.wave.2.fill", "調 Mac 的音量", "簡報裡的影片太大聲或太小聲，不用走回電腦"),
+        ("keyboard.fill", "觸控板與鍵盤", "移動游標、捲動、打字"),
         ("lock.open.laptopcomputer", "走上台，Mac 也不會鎖住", "簡報中暫停自動鎖定，結束後恢復"),
     ]
 
+    private var rows: [(symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey)] {
+        guard forRemoteInput else { return Self.featureRows }
+        let isKeyboard = { (row: (symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey)) in row.symbol == "keyboard.fill" }
+        return Self.featureRows.filter(isKeyboard) + Self.featureRows.filter { !isKeyboard($0) }
+    }
+
     private var features: some View {
         VStack(alignment: .leading, spacing: 16) {
-            ForEach(Self.featureRows, id: \.symbol) { row in
+            ForEach(rows, id: \.symbol) { row in
                 HStack(alignment: .top, spacing: 14) {
                     Image(systemName: row.symbol)
                         .font(.body.weight(.semibold))

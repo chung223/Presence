@@ -20,6 +20,7 @@ https://github.com/user-attachments/assets/f8fd2d65-7006-4385-b623-b9ada55b9a47
 - **iPhone and Apple Watch remote**: with the Presence Remote companion app, lock, pause, or resume from your iPhone, Apple Watch, Control Center, widgets, or Siri, and get notified when your Mac locks or someone unlocks it while you're away (see [Presence Remote](#presence-remote-iphone-and-apple-watch)).
 - **No auto-lock during presentations**: while Keynote, PowerPoint, or [Folium](https://chung223.github.io/folium/) is playing a slideshow, automatic locking pauses. When the show ends and you're away, the Mac locks right away.
 - **Presenter Remote**: change slides, jump to a slide, or black out the screen from your iPhone and Apple Watch (Presence Pro, a paid feature of Presence Remote; see [Presenter Remote](docs/presenter-remote.md)). The Mac side stays free and open source.
+- **Use your iPhone as a trackpad and keyboard**: move the pointer, click, scroll, drag, and type straight into your Mac, Chinese included (a Presence Pro feature in Presence Remote; see [docs/remote-input.md](docs/remote-input.md), in Chinese).
 - **Relaunch after a crash**: if Presence crashes or the system quits it, launchd starts it again. Quitting from the menu doesn't.
 - **Multiple devices**: watch an iPhone and an Apple Watch at the same time. Either one nearby counts as you being there, and each device has its own thresholds.
 - **Live signal chart**: see every reading and the filtered result, so you can tell where the thresholds should be.
@@ -93,6 +94,8 @@ Presence Remote is the companion app for Presence. It connects straight to your 
 - **Encrypted confirmation before unlocking**: your Mac asks your iPhone to answer with the pairing key before it types your password (see [How it works](#how-it-works-and-security)).
 
 **Presenter Remote (Presence Pro)**: turn your iPhone and Apple Watch into a presentation clicker. Tap or swipe to change slides; jump to a slide, black out the screen, start and end the show; change slides from the Lock Screen and Dynamic Island while your phone is locked; on the watch, tap, turn the Digital Crown, or double tap; a talk timer taps you at 5 minutes left and when time is up; and automatic locking pauses during the talk. Turn on Allow Presenter Remote under iPhone & Watch on your Mac first. How it works, and how other apps can support it: [docs/presenter-remote.md](docs/presenter-remote.md) (in Chinese).
+
+**Trackpad and keyboard (Presence Pro)**: use your iPhone as your Mac's trackpad and keyboard. Gestures match the Mac trackpad; type with your iPhone's own keyboard and the text appears on your Mac, and shortcuts like ⌘C work too. Turn on "Allow iPhone Control" under iPhone & Watch on your Mac first (off by default). Nothing is accepted while the screen is locked.
 
 Presence Pro is an in-app purchase: monthly or yearly (both with a 7-day free trial) or a one-time purchase, all shareable with Family Sharing. Locking, pausing, notifications, widgets, and the Mac app are free.
 

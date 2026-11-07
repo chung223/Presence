@@ -39,7 +39,11 @@ struct DevicesView: View {
             } header: {
                 Text("監控中的裝置")
             } footer: {
-                Text("預設任一台在附近就算你在，全部都離開才會鎖定。例如同時加入 iPhone 和 Apple Watch，手錶訊號變弱時只要手機還在就不會鎖。選「每一台都要在附近」則任一台離開就鎖，比較嚴格。每台裝置的門檻在「鎖定與解鎖」分開設定。")
+                Notes(
+                    ("rectangle.stack", "任一台在附近就算你在，全部離開才鎖定"),
+                    ("exclamationmark.shield", "選「每一台都要在附近」更嚴格"),
+                    ("slider.horizontal.3", "門檻在「鎖定與解鎖」分開設定")
+                )
             }
 
             Section {
@@ -59,7 +63,11 @@ struct DevicesView: View {
                         .font(.callout)
                 }
             } footer: {
-                Text("拿著裝置靠近或遠離 Mac，看哪一台的訊號跟著變，就是它。iPhone 和 Apple Watch 要登入和這台 Mac 相同的 Apple 帳號，Mac 才認得出同一台裝置；其他廠牌的裝置如果會定期更換藍牙位址，就沒辦法持續追蹤。")
+                Notes(
+                    ("arrow.left.and.right", "拿著裝置靠近或遠離，訊號跟著變的就是它"),
+                    ("person.crop.circle", "iPhone、Apple Watch 要登入同一個 Apple 帳號"),
+                    ("exclamationmark.triangle", "其他廠牌的裝置若會換藍牙位址，無法持續追蹤")
+                )
             }
         }
         .formStyle(.grouped)

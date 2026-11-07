@@ -1093,54 +1093,158 @@
         }
       }
     },
-    "Mac 因為你離開而自動鎖定、或你不在附近時被手動解鎖，會發通知給你。簡報設了演講長度時，剩 5 分鐘和時間到也會通知。": {
+    "Command": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du bekommst eine Mitteilung, wenn dein Mac gesperrt wird, weil du gegangen bist, oder wenn er in deiner Abwesenheit manuell entsperrt wird. Hast du eine Vortragsdauer festgelegt, wirst du auch 5 Minuten vor Schluss und bei Zeitablauf benachrichtigt."
+            "value": "Befehl"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You'll get a notification when your Mac locks because you left, or is unlocked by hand while you're away. If you set a talk length, you'll also be notified with 5 minutes left and when time is up."
+            "value": "Command"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recibirás una notificación cuando el Mac se bloquee porque te has ido o cuando alguien lo desbloquee manualmente mientras no estás. Si defines una duración de la charla, también te avisará cuando queden 5 minutos y cuando se acabe el tiempo."
+            "value": "Comando"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous recevez une notification quand votre Mac se verrouille après votre départ, ou s’il est déverrouillé manuellement en votre absence. Si vous avez défini une durée de présentation, vous êtes aussi averti 5 minutes avant la fin et quand le temps est écoulé."
+            "value": "Commande"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "あなたが離れたためにMacが自動でロックされたときや、不在中に手動でロック解除されたときに通知します。プレゼンで持ち時間を設定した場合は、残り5分と持ち時間終了時にも通知します。"
+            "value": "Command"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자리를 떠나 Mac이 자동으로 잠기거나, 자리에 없는 동안 Mac의 잠금이 수동으로 해제되면 알림을 보냅니다. 발표 시간을 설정하면 5분 남았을 때와 시간이 다 되었을 때도 알려 줍니다."
+            "value": "Command"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac 因你离开而自动锁定，或在你不在附近时被手动解锁，都会通知你。如果设置了演讲时长，剩余 5 分钟和时间到时也会通知你。"
+            "value": "Command"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac 因為你離開而自動鎖定、或你不在附近時被手動解鎖，會發通知給你。簡報設了演講長度時，剩 5 分鐘和時間到也會通知。"
+            "value": "Command"
+          }
+        }
+      }
+    },
+    "Control": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrôle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        }
+      }
+    },
+    "Esc": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esc"
           }
         }
       }
@@ -1197,58 +1301,6 @@
         }
       }
     },
-    "Mac 正在使用「%@」，翻頁會送到這個 App。請先切回簡報。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf dem Mac ist gerade „%@“ aktiv – die Folientasten gehen dorthin. Wechsle zuerst zurück zur Präsentation."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your Mac is using “%@”, so slide keys will go there. Switch back to your presentation first."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El Mac está usando “%@”, así que las teclas de las diapositivas irán ahí. Vuelve primero a la presentación."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le Mac utilise « %@ » : les touches de navigation y seront envoyées. Revenez d’abord à votre présentation."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Macで使用中のAppは「%@」です。スライド操作はそちらに送られるので、先にプレゼンに切り替えてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac에서 지금 ‘%@’ 앱을 사용 중이라 슬라이드 키가 그 앱으로 전송됩니다. 먼저 프레젠테이션으로 돌아가세요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 正在使用“%@”，翻页会发送到这个 App。请先切回演示文稿。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 正在使用「%@」，翻頁會送到這個 App。請先切回簡報。"
-          }
-        }
-      }
-    },
     "Mac 狀態": {
       "localizations": {
         "de": {
@@ -1301,58 +1353,6 @@
         }
       }
     },
-    "Mac 現在的聲音輸出不能從這裡調音量": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Lautstärke der aktuellen Tonausgabe des Mac lässt sich hier nicht ändern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The volume of your Mac’s current sound output can’t be changed here"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El volumen de la salida de sonido actual del Mac no se puede ajustar desde aquí"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le volume de la sortie audio actuelle du Mac ne peut pas être réglé ici"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Macの現在のサウンド出力は、ここから音量を調整できません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac의 현재 사운드 출력은 여기에서 음량을 조절할 수 없습니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 当前的声音输出无法在这里调节音量"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 現在的聲音輸出不能從這裡調音量"
-          }
-        }
-      }
-    },
     "Mac 的音量": {
       "localizations": {
         "de": {
@@ -1401,6 +1401,214 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac 的音量"
+          }
+        }
+      }
+    },
+    "Mac 需要輔助使用權限": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac braucht Zugriff auf Bedienungshilfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Needs Accessibility Permission"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Mac necesita permiso de Accesibilidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Mac requiert l’autorisation Accessibilité"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macにアクセシビリティの許可が必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에 손쉬운 사용 권한 필요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 需要辅助功能权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 需要輔助使用權限"
+          }
+        }
+      }
+    },
+    "Mac：手機與手錶 › 允許簡報遙控": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac: iPhone & Watch › Präsentationssteuerung erlauben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac: iPhone & Watch › Allow Presenter Remote"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac: iPhone y Watch › Permitir mando de presentaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac : iPhone et montre › Autoriser la télécommande de présentation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac：iPhoneとWatch › プレゼンリモコンを許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac: iPhone 및 Watch › 프레젠테이션 리모컨 허용"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac：手机与手表 › 允许演示遥控"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac：手機與手錶 › 允許簡報遙控"
+          }
+        }
+      }
+    },
+    "Mac：手機與手錶 › 配對新的 iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac: iPhone & Watch › Neues iPhone koppeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac: iPhone & Watch › Pair New iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac: iPhone y Watch › Enlazar nuevo iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac : iPhone et montre › Jumeler un nouvel iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac：iPhoneとWatch › 新しいiPhoneをペアリング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac: iPhone 및 Watch › 새 iPhone 페어링"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac：手机与手表 › 配对新 iPhone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac：手機與手錶 › 配對新的 iPhone"
+          }
+        }
+      }
+    },
+    "Option": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wahl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
           }
         }
       }
@@ -1509,6 +1717,58 @@
         }
       }
     },
+    "Presence Pro 功能，可免費試用": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Presence Pro Feature, kostenlos testen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Presence Pro feature; free trial available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Función de Presence Pro, prueba gratuita disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonction Presence Pro, essai gratuit disponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence Proの機能です。無料トライアルあり"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence Pro 기능으로, 무료 체험 가능"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence Pro 功能，支持免费试用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence Pro 功能，可免費試用"
+          }
+        }
+      }
+    },
     "Presence Remote": {
       "localizations": {
         "de": {
@@ -1561,58 +1821,6 @@
         }
       }
     },
-    "Presence Remote 透過藍牙連到 Mac 上的 Presence，指令都經過加密。Apple Watch 會透過這支 iPhone 取得配對。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Remote verbindet sich per Bluetooth mit Presence auf dem Mac, alle Befehle sind verschlüsselt. Die Apple Watch übernimmt die Kopplung von diesem iPhone."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Remote connects to Presence on your Mac over Bluetooth, and every command is encrypted. Your Apple Watch gets the pairing from this iPhone."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Remote se conecta a Presence en el Mac por Bluetooth, y todos los comandos van cifrados. El Apple Watch obtiene el enlace a través de este iPhone."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Remote se connecte à Presence sur votre Mac via Bluetooth, et chaque commande est chiffrée. Votre Apple Watch obtient le jumelage depuis cet iPhone."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Remoteは、BluetoothでMacのPresenceに接続します。コマンドはすべて暗号化されます。Apple WatchはこのiPhoneからペアリング情報を受け取ります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Remote는 Bluetooth로 Mac의 Presence에 연결하며 모든 명령은 암호화됩니다. Apple Watch는 이 iPhone을 통해 페어링 정보를 받습니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Remote 通过蓝牙连接 Mac 上的 Presence，所有指令都经过加密。Apple Watch 会通过这台 iPhone 获取配对。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Remote 透過藍牙連到 Mac 上的 Presence，指令都經過加密。Apple Watch 會透過這支 iPhone 取得配對。"
-          }
-        }
-      }
-    },
     "Presence 會知道\n你在不在座位上": {
       "localizations": {
         "de": {
@@ -1661,6 +1869,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Presence 會知道\n你在不在座位上"
+          }
+        }
+      }
+    },
+    "Shift": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umschalt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mayúsculas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Majuscule"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        }
+      }
+    },
+    "Tab": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
           }
         }
       }
@@ -1769,6 +2081,110 @@
         }
       }
     },
+    "一指滑動，移動游標": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem Finger wischen bewegt den Zeiger"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide one finger to move the pointer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza un dedo para mover el puntero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glissez un doigt pour déplacer le pointeur"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1本指でスライドしてポインタを移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 손가락으로 밀어 포인터 이동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一指滑动，移动指针"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一指滑動，移動游標"
+          }
+        }
+      }
+    },
+    "一指點一下，左鍵": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem Finger tippen: Linksklick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap with one finger to left-click"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca con un dedo para el clic izquierdo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez avec un doigt pour un clic gauche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1本指でタップすると左クリック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 손가락으로 탭하면 왼쪽 클릭"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一指轻点一下，左键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一指點一下，左鍵"
+          }
+        }
+      }
+    },
     "一次買斷": {
       "localizations": {
         "de": {
@@ -1817,6 +2233,162 @@
           "stringUnit": {
             "state": "translated",
             "value": "一次買斷"
+          }
+        }
+      }
+    },
+    "一般": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보통"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般"
+          }
+        }
+      }
+    },
+    "三指滑動，切換桌面與 Mission Control": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit drei Fingern wischen: Schreibtisch wechseln und Mission Control"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide three fingers to switch desktops and open Mission Control"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza tres dedos para cambiar de escritorio y abrir Mission Control"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glissez trois doigts pour changer de bureau et ouvrir Mission Control"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3本指でスライドしてデスクトップの切り替え、Mission Control"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세 손가락으로 밀어 데스크탑 전환, Mission Control"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三指滑动，切换桌面与调度中心"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三指滑動，切換桌面與 Mission Control"
+          }
+        }
+      }
+    },
+    "上": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arriba"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haut"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
           }
         }
       }
@@ -1925,6 +2497,58 @@
         }
       }
     },
+    "下": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abajo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        }
+      }
+    },
     "下一頁": {
       "localizations": {
         "de": {
@@ -2029,54 +2653,54 @@
         }
       }
     },
-    "不用另外買遙控器，也不用裝接收器。Mac 上的 Presence 收到指令，就幫你翻頁。": {
+    "不用買遙控器，也不用裝接收器": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine Fernbedienung kaufen, keinen Empfänger einstecken. Presence auf dem Mac wechselt die Folien für dich."
+            "value": "Kein Presenter nötig, kein Empfänger erforderlich"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No clicker to buy and no receiver to plug in. Presence on your Mac changes the slides for you."
+            "value": "No clicker to buy, no receiver to plug in"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin mandos que comprar ni receptores que conectar. Presence en el Mac pasa las diapositivas por ti."
+            "value": "Sin comprar mandos ni conectar receptores"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de télécommande à acheter, ni de récepteur à brancher. Presence sur votre Mac change les diapositives pour vous."
+            "value": "Pas de télécommande à acheter, aucun récepteur à brancher"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リモコンを買い足す必要も、レシーバーを挿す必要もありません。MacのPresenceがコマンドを受けてスライドをめくります。"
+            "value": "リモコンの購入や受信機の接続は不要です"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "리모컨을 따로 살 필요도, 수신기를 꽂을 필요도 없습니다. Mac의 Presence가 명령을 받아 슬라이드를 넘겨 줍니다."
+            "value": "리모컨을 따로 살 필요도, 수신기를 연결할 필요도 없습니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无需另购遥控器，也不用插接收器。Mac 上的 Presence 收到指令后就会帮你翻页。"
+            "value": "无需购买遥控器，也无需插接收器"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "不用另外買遙控器，也不用裝接收器。Mac 上的 Presence 收到指令，就幫你翻頁。"
+            "value": "不用買遙控器，也不用裝接收器"
           }
         }
       }
@@ -2185,106 +2809,54 @@
         }
       }
     },
-    "之後要重新掃描 QR code 才能再控制這台 Mac。Apple Watch 也會一起取消。": {
+    "之後要重新掃描 QR code，Apple Watch 也會一起取消。": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danach musst du den QR-Code erneut scannen, um diesen Mac zu steuern. Auch die Apple Watch wird entkoppelt."
+            "value": "Danach musst du den QR-Code erneut scannen; die Apple Watch wird ebenfalls getrennt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You'll need to scan the QR code again to control this Mac. Your Apple Watch will be unpaired too."
+            "value": "You will need to scan the QR code again later; Apple Watch will also be unpaired."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tendrás que volver a escanear el código QR para controlar este Mac. El Apple Watch también se desenlazará."
+            "value": "Después tendrás que escanear el código QR de nuevo; el Apple Watch también se desenlazará."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous devrez scanner à nouveau le code QR pour contrôler ce Mac. Votre Apple Watch sera aussi dissociée."
+            "value": "Vous devrez scanner à nouveau le code QR par la suite ; l’Apple Watch sera aussi dissociée."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今後このMacを操作するには、QRコードをもう一度スキャンする必要があります。Apple Watchのペアリングも解除されます。"
+            "value": "後でQRコードを再スキャンする必要があります。Apple Watchのペアリングも解除されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 Mac을 다시 제어하려면 QR 코드를 다시 스캔해야 합니다. Apple Watch도 함께 페어링 해제됩니다."
+            "value": "나중에 QR 코드를 다시 스캔해야 하며, Apple Watch도 함께 취소됩니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "之后需要重新扫描二维码才能再次控制这台 Mac。Apple Watch 的配对也会一并取消。"
+            "value": "之后需重新扫描二维码，Apple Watch 也会一并取消。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "之後要重新掃描 QR code 才能再控制這台 Mac。Apple Watch 也會一起取消。"
-          }
-        }
-      }
-    },
-    "也可以對 Siri 說「用 Presence Remote 鎖定電腦」，或把「鎖定 Mac」加到動作按鈕、控制中心或「捷徑」。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du kannst auch zu Siri sagen: „Computer mit Presence Remote sperren“, oder „Mac sperren“ zur Aktionstaste, zum Kontrollzentrum oder zu Kurzbefehlen hinzufügen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You can also say “Lock computer with Presence Remote” to Siri, or add Lock Mac to the Action button, Control Center, or Shortcuts."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "También puedes decirle a Siri “Bloquear el ordenador con Presence Remote” o añadir “Bloquear Mac” al botón de acción, al centro de control o a Atajos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous pouvez aussi dire à Siri « Verrouiller l’ordinateur avec Presence Remote », ou ajouter « Verrouiller le Mac » au bouton Action, au Centre de contrôle ou à Raccourcis."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siriに「Presence Remoteでコンピュータをロック」と話しかけたり、「Macをロック」をアクションボタン、コントロールセンター、「ショートカット」に追加したりすることもできます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siri에게 “Presence Remote로 컴퓨터 잠그기”라고 말하거나 ‘Mac 잠그기’를 동작 버튼, 제어 센터 또는 단축어에 추가할 수도 있습니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "也可以对 Siri 说“用 Presence Remote 锁定电脑”，或将“锁定 Mac”添加到操作按钮、控制中心或“快捷指令”。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "也可以對 Siri 說「用 Presence Remote 鎖定電腦」，或把「鎖定 Mac」加到動作按鈕、控制中心或「捷徑」。"
+            "value": "之後要重新掃描 QR code，Apple Watch 也會一起取消。"
           }
         }
       }
@@ -2445,6 +3017,58 @@
         }
       }
     },
+    "你的 iPhone\n就是觸控板和鍵盤": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iPhone ist dein\nTrackpad und deine Tastatur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your iPhone is your\ntrackpad and keyboard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu iPhone es tu\ntrackpad y teclado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre iPhone devient\ntrackpad et clavier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのiPhoneが\nトラックパッドとキーボードに"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone이 바로\n트랙패드와 키보드입니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 iPhone\n就是触控板和键盘"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 iPhone\n就是觸控板和鍵盤"
+          }
+        }
+      }
+    },
     "使用條款": {
       "localizations": {
         "de": {
@@ -2549,6 +3173,58 @@
         }
       }
     },
+    "允許 iPhone 操作": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone-Steuerung erlauben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow iPhone Control"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir control desde iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser le contrôle par iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneからの操作を許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 조작 허용"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 iPhone 操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許 iPhone 操作"
+          }
+        }
+      }
+    },
     "免費試用 %lld 天": {
       "localizations": {
         "de": {
@@ -2601,6 +3277,110 @@
         }
       }
     },
+    "兩指滑動，捲動": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit zwei Fingern wischen: Scrollen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide two fingers to scroll"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza dos dedos para desplazarte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glissez deux doigts pour faire défiler"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2本指でスライドしてスクロール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "두 손가락으로 밀어 스크롤"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两指滑动，滚动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩指滑動，捲動"
+          }
+        }
+      }
+    },
+    "兩指點一下，右鍵": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit zwei Fingern tippen: Rechtsklick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap with two fingers to right-click"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca con dos dedos para el clic derecho"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez avec deux doigts pour un clic droit"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2本指でタップすると右クリック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "두 손가락으로 탭하면 오른쪽 클릭"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两指轻点一下，右键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩指點一下，右鍵"
+          }
+        }
+      }
+    },
     "分鐘": {
       "localizations": {
         "de": {
@@ -2649,6 +3429,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "分鐘"
+          }
+        }
+      }
+    },
+    "切換": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wechseln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切り替え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전환"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換"
           }
         }
       }
@@ -3225,6 +4057,110 @@
         }
       }
     },
+    "右": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derecha"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Droite"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右"
+          }
+        }
+      }
+    },
+    "右鍵": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtsklick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right Click"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic derecho"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic droit"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右クリック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽 버튼"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右鍵"
+          }
+        }
+      }
+    },
     "名稱": {
       "localizations": {
         "de": {
@@ -3329,6 +4265,58 @@
         }
       }
     },
+    "回來點「簡報遙控」": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückkehren und auf „Präsentationssteuerung“ tippen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return and tap Presenter Remote"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve y toca “Mando de presentaciones”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenez et touchez « Présentation »"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻って「プレゼンリモコン」をタップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "돌아와서 ‘프레젠테이션 리모컨’ 탭"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回并轻点“演示遥控”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回來點「簡報遙控」"
+          }
+        }
+      }
+    },
     "回傳 Presence 目前的狀態，例如「Weichung 在附近」。": {
       "localizations": {
         "de": {
@@ -3381,158 +4369,54 @@
         }
       }
     },
-    "回到這裡，點「簡報遙控」": {
+    "在 Mac 上打開": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komm hierher zurück und tippe auf „Präsentationssteuerung“"
+            "value": "Auf dem Mac aktivieren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Come back here and tap Presenter Remote"
+            "value": "Turn On on Your Mac"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuelve aquí y toca “Mando de presentaciones”"
+            "value": "Actívalo en el Mac"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revenez ici et touchez « Présentation »"
+            "value": "Activez sur le Mac"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ここに戻って「プレゼンリモコン」をタップ"
+            "value": "Macでオンにする"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이곳으로 돌아와 ‘프레젠테이션 리모컨’을 탭하세요"
+            "value": "Mac에서 켜기"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "回到这里，轻点“演示遥控”"
+            "value": "在 Mac 上打开"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "回到這裡，點「簡報遙控」"
-          }
-        }
-      }
-    },
-    "在 Mac 打開 Presence，到「手機與手錶」按「配對新的 iPhone」": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne Presence auf dem Mac, geh zu „iPhone & Watch“ und klicke auf „Neues iPhone koppeln“"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On your Mac, open Presence, go to Phone & Watch, and click Pair New iPhone"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En el Mac, abre Presence, ve a “iPhone y Watch” y haz clic en “Enlazar nuevo iPhone”"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sur le Mac, ouvrez Presence, allez dans « iPhone et montre » et cliquez sur « Jumeler un nouvel iPhone »"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MacでPresenceを開き、「iPhoneとWatch」で「新しいiPhoneをペアリング」をクリック"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac에서 Presence를 열고 ‘iPhone 및 Watch’에서 ‘새 iPhone 페어링’을 클릭하세요"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 上打开 Presence，前往“手机与手表”，点按“配对新 iPhone”"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 打開 Presence，到「手機與手錶」按「配對新的 iPhone」"
-          }
-        }
-      }
-    },
-    "在 Mac 的 Presence 打開「手機與手錶 › 允許簡報遙控」": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiviere in Presence auf dem Mac „iPhone & Watch › Präsentationssteuerung erlauben“"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Presence on your Mac, turn on Phone & Watch › Allow Presenter Remote"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En Presence en el Mac, activa “iPhone y Watch › Permitir mando de presentaciones”"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans Presence sur le Mac, activez « iPhone et montre › Autoriser la télécommande de présentation »"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MacのPresenceで「iPhoneとWatch › プレゼンリモコンを許可」をオンにする"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac의 Presence에서 ‘iPhone 및 Watch › 프레젠테이션 리모컨 허용’을 켜세요"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 上的 Presence 中打开“手机与手表 › 允许演示遥控”"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 的 Presence 打開「手機與手錶 › 允許簡報遙控」"
+            "value": "在 Mac 上打開"
           }
         }
       }
@@ -3637,6 +4521,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成"
+          }
+        }
+      }
+    },
+    "左": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izquierda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gauche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左"
+          }
+        }
+      }
+    },
+    "左鍵": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linksklick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left Click"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic izquierdo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic gauche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左クリック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 버튼"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左鍵"
           }
         }
       }
@@ -4057,54 +5045,54 @@
         }
       }
     },
-    "從 iPhone 和 Apple Watch 鎖定你的 Mac、暫停或恢復 Presence，Mac 鎖定時也會通知你。升級 Presence Pro，還能當簡報筆翻頁。": {
+    "快": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sperre deinen Mac, pausiere Presence oder setze es fort – vom iPhone und von der Apple Watch – und erhalte eine Mitteilung, wenn dein Mac gesperrt wird. Mit Presence Pro werden beide außerdem zum Presenter."
+            "value": "Schnell"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lock your Mac, or pause and resume Presence, from your iPhone and Apple Watch, and get notified when your Mac locks. Upgrade to Presence Pro to use them as a presentation clicker too."
+            "value": "Fast"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloquea el Mac o pausa y reanuda Presence desde el iPhone y el Apple Watch, y recibe una notificación cuando el Mac se bloquee. Pásate a Presence Pro para usarlos también como pasador de diapositivas."
+            "value": "Rápida"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verrouillez votre Mac, suspendez ou reprenez Presence depuis votre iPhone et votre Apple Watch, et soyez averti quand le Mac se verrouille. Passez à Presence Pro pour vous en servir aussi comme télécommande de présentation."
+            "value": "Rapide"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhoneとApple WatchからMacをロックしたり、Presenceを一時停止・再開したりでき、Macがロックされたときは通知も届きます。Presence Proにアップグレードすると、プレゼンリモコンとしても使えます。"
+            "value": "速い"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone과 Apple Watch에서 Mac을 잠그거나 Presence를 일시 정지 또는 재개하고, Mac이 잠기면 알림을 받으세요. Presence Pro로 업그레이드하면 프레젠터처럼 슬라이드도 넘길 수 있습니다."
+            "value": "빠르게"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从 iPhone 和 Apple Watch 锁定你的 Mac、暂停或恢复 Presence，Mac 锁定时还会通知你。升级到 Presence Pro，还能当翻页笔使用。"
+            "value": "快"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從 iPhone 和 Apple Watch 鎖定你的 Mac、暫停或恢復 Presence，Mac 鎖定時也會通知你。升級 Presence Pro，還能當簡報筆翻頁。"
+            "value": "快"
           }
         }
       }
@@ -4369,6 +5357,58 @@
         }
       }
     },
+    "慢": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langsam"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅い"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "느리게"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢"
+          }
+        }
+      }
+    },
     "或向右滑": {
       "localizations": {
         "de": {
@@ -4421,6 +5461,58 @@
         }
       }
     },
+    "手勢": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestures"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジェスチャ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제스처"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手势"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手勢"
+          }
+        }
+      }
+    },
     "手指移到哪裡，投影畫面上就出現在哪裡": {
       "localizations": {
         "de": {
@@ -4469,6 +5561,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "手指移到哪裡，投影畫面上就出現在哪裡"
+          }
+        }
+      }
+    },
+    "手機與手錶": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone & Watch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone & Watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone y Watch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone et montre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneとWatch"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 및 Watch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机与手表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手機與手錶"
           }
         }
       }
@@ -4577,6 +5721,58 @@
         }
       }
     },
+    "打字到 Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Mac tippen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type on your Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir en el Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taper sur le Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macに入力"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에 입력"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打字到 Mac"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打字到 Mac"
+          }
+        }
+      }
+    },
     "打開通知設定": {
       "localizations": {
         "de": {
@@ -4629,158 +5825,314 @@
         }
       }
     },
-    "把 Mac 上的 Presence 更新到最新版": {
+    "打開鍵盤": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktualisiere Presence auf dem Mac auf die neueste Version"
+            "value": "Tastatur einblenden"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update Presence on your Mac to the latest version"
+            "value": "Show Keyboard"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualiza Presence en el Mac a la última versión"
+            "value": "Mostrar teclado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettez à jour Presence sur votre Mac"
+            "value": "Afficher le clavier"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MacのPresenceを最新版にアップデート"
+            "value": "キーボードを表示"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac의 Presence를 최신 버전으로 업데이트하세요"
+            "value": "키보드 표시"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将 Mac 上的 Presence 更新到最新版本"
+            "value": "打开键盘"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "把 Mac 上的 Presence 更新到最新版"
+            "value": "打開鍵盤"
           }
         }
       }
     },
-    "按住並移動手指，紅點會出現在投影畫面上的同一個位置": {
+    "拖曳": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halte den Finger gedrückt und bewege ihn – der rote Punkt erscheint an derselben Stelle im Projektionsbild."
+            "value": "Ziehen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touch and drag. The red dot appears at the same spot on the projected screen."
+            "value": "Drag"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantén pulsado y mueve el dedo: el punto rojo aparece en el mismo lugar de la pantalla proyectada."
+            "value": "Arrastrar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maintenez votre doigt et déplacez-le : le point rouge apparaît au même endroit sur l’écran projeté."
+            "value": "Glisser"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "押したまま指を動かすと、投影画面の同じ位置に赤い点が表示されます"
+            "value": "ドラッグ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "누른 채로 손가락을 움직이면 프로젝터 화면의 같은 위치에 빨간 점이 나타납니다"
+            "value": "드래그"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住并移动手指，红点会出现在投影画面上的同一位置"
+            "value": "拖移"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住並移動手指，紅點會出現在投影畫面上的同一個位置"
+            "value": "拖曳"
           }
         }
       }
     },
-    "按住並移動手指，聚光燈會照亮投影畫面上的同一個位置": {
+    "按住移動，紅點跟著走": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halte den Finger gedrückt und bewege ihn – der Spotlight beleuchtet dieselbe Stelle im Projektionsbild."
+            "value": "Gedrückt halten und bewegen; der rote Punkt folgt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touch and drag. The spotlight lights up the same spot on the projected screen."
+            "value": "Touch and drag; the red dot follows"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantén pulsado y mueve el dedo: el foco ilumina el mismo lugar de la pantalla proyectada."
+            "value": "Mantén pulsado y arrastra; el punto rojo te sigue"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maintenez votre doigt et déplacez-le : le projecteur éclaire le même endroit sur l’écran projeté."
+            "value": "Maintenez et déplacez ; le point rouge suit"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "押したまま指を動かすと、投影画面の同じ位置をスポットライトで照らします"
+            "value": "長押しして動かすと、赤い点が追従します"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "누른 채로 손가락을 움직이면 프로젝터 화면의 같은 위치를 스포트라이트로 비춥니다"
+            "value": "길게 누른 채 움직이면 빨간 점이 따라 이동합니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住并移动手指，聚光灯会照亮投影画面上的同一位置"
+            "value": "按住并移动，红点随之移动"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住並移動手指，聚光燈會照亮投影畫面上的同一個位置"
+            "value": "按住移動，紅點跟著走"
+          }
+        }
+      }
+    },
+    "按住移動，聚光燈跟著走": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedrückt halten und bewegen; das Spotlight folgt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and drag; the spotlight follows"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsado y arrastra; el foco te sigue"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez et déplacez ; le projecteur suit"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長押しして動かすと、スポットライトが追従します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "길게 누른 채 움직이면 스포트라이트가 따라 이동합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住并移动，聚光灯随之移动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住移動，聚光燈跟著走"
+          }
+        }
+      }
+    },
+    "捲動": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrollen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desplazar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Défiler"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スクロール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스크롤"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滚动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捲動"
+          }
+        }
+      }
+    },
+    "掃描 Mac 上的 QR code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne den QR-Code auf deinem Mac"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the QR code on your Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea el código QR del Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannez le code QR sur votre Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac上のQRコードをスキャン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac의 QR 코드 스캔"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描 Mac 上的二维码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描 Mac 上的 QR code"
           }
         }
       }
@@ -4885,6 +6237,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "搭配 Mac 上的免費 Presence"
+          }
+        }
+      }
+    },
+    "操作 Mac、直接打字": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac steuern und tippen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control your Mac and type"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controla el Mac y escribe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrôlez le Mac et tapez"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macを操作、そのまま入力"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 조작, 바로 입력"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作 Mac、直接打字"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作 Mac、直接打字"
+          }
+        }
+      }
+    },
+    "收起鍵盤": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tastatur ausblenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Keyboard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar teclado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer le clavier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードを隠す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키보드 숨기기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起键盘"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起鍵盤"
           }
         }
       }
@@ -6293,54 +7749,158 @@
         }
       }
     },
-    "用手指畫線，投影畫面上會出現同樣的螢光筆線，幾秒後自動消失": {
+    "用 iPhone 和手錶控制你的 Mac": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeichne mit dem Finger – dieselbe Markierung erscheint im Projektionsbild und verschwindet nach ein paar Sekunden."
+            "value": "Steuere deinen Mac mit iPhone und Apple Watch"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Draw with your finger. The same highlighter line appears on the projected screen and fades after a few seconds."
+            "value": "Control your Mac with iPhone and Apple Watch"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dibuja con el dedo: la misma línea de subrayador aparece en la pantalla proyectada y desaparece a los pocos segundos."
+            "value": "Controla tu Mac con el iPhone y el Apple Watch"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dessinez avec le doigt : le même trait de surligneur apparaît sur l’écran projeté et s’efface après quelques secondes."
+            "value": "Contrôlez votre Mac avec l’iPhone et l’Apple Watch"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "指でなぞると、投影画面にも同じ蛍光ペンの線が表示され、数秒後に自動で消えます"
+            "value": "iPhoneとApple WatchでMacを操作"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "손가락으로 그리면 프로젝터 화면에도 같은 형광펜 선이 나타나고 몇 초 후 자동으로 사라집니다"
+            "value": "iPhone과 Apple Watch로 Mac 제어"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用手指画线，投影画面上会出现同样的荧光笔线，几秒后自动消失"
+            "value": "使用 iPhone 和手表控制你的 Mac"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用手指畫線，投影畫面上會出現同樣的螢光筆線，幾秒後自動消失"
+            "value": "用 iPhone 和手錶控制你的 Mac"
+          }
+        }
+      }
+    },
+    "用手指畫線，幾秒後消失": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Finger zeichnen; verschwindet nach wenigen Sekunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw with your finger; disappears after a few seconds"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibuja con el dedo; desaparece a los pocos segundos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dessinez avec le doigt ; s’efface après quelques secondes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指で線を描くと、数秒後に消えます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손가락으로 선을 그리면 몇 초 후 사라집니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用手指画线，几秒后消失"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用手指畫線，幾秒後消失"
+          }
+        }
+      }
+    },
+    "用手機或手錶翻 Mac 上的簡報": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blättere Präsentationen auf dem Mac mit iPhone oder Watch durch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigate slides on your Mac using phone or watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasa diapositivas en el Mac con el iPhone o el reloj"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites défiler les présentations sur Mac avec l’iPhone ou la montre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneやWatchでMacのプレゼンをスライド送り"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone이나 Watch로 Mac의 프레젠테이션 넘기기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用手机或手表翻动 Mac 上的幻灯片"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用手機或手錶翻 Mac 上的簡報"
           }
         }
       }
@@ -6449,6 +8009,110 @@
         }
       }
     },
+    "移動": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移動"
+          }
+        }
+      }
+    },
+    "移動游標、捲動、打字": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeiger bewegen, scrollen, tippen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the pointer, scroll, type"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover, desplazarse, escribir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer, faire défiler, taper"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポインタ移動、スクロール、入力"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포인터 이동, 스크롤, 입력"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移动指针、滚动、打字"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移動游標、捲動、打字"
+          }
+        }
+      }
+    },
     "立即鎖定": {
       "localizations": {
         "de": {
@@ -6497,58 +8161,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "立即鎖定"
-          }
-        }
-      }
-    },
-    "站在台上，用手機或手錶翻 Mac 上的簡報。Keynote、PowerPoint、Google 簡報、PDF 都可以。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wechsle auf der Bühne die Folien auf dem Mac mit iPhone oder Watch. Funktioniert mit Keynote, PowerPoint, Google Präsentationen und PDFs."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Change the slides on your Mac from your phone or watch while you're on stage. Works with Keynote, PowerPoint, Google Slides, and PDFs."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasa las diapositivas del Mac desde el iPhone o el reloj mientras presentas. Funciona con Keynote, PowerPoint, Presentaciones de Google y PDF."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sur scène, changez de diapositive sur votre Mac depuis votre iPhone ou votre montre. Fonctionne avec Keynote, PowerPoint, Google Slides et les PDF."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ステージからiPhoneやApple WatchでMacのスライドをめくれます。Keynote、PowerPoint、Google スライド、PDFに対応。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "무대 위에서 iPhone이나 Apple Watch로 Mac의 슬라이드를 넘기세요. Keynote, PowerPoint, Google 프레젠테이션, PDF 모두 사용할 수 있습니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "站在台上，用手机或手表翻动 Mac 上的幻灯片。Keynote、PowerPoint、Google 幻灯片、PDF 都支持。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "站在台上，用手機或手錶翻 Mac 上的簡報。Keynote、PowerPoint、Google 簡報、PDF 都可以。"
           }
         }
       }
@@ -6969,54 +8581,54 @@
         }
       }
     },
-    "簡報遙控是 Presence Pro 的功能，訂閱可以免費試用。鎖定、暫停、小工具照樣免費。": {
+    "簡報遙控、觸控板與鍵盤需要 Presence Pro，可以和家人共享": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Präsentationssteuerung ist Teil von Presence Pro; Abos beginnen mit einem kostenlosen Testzeitraum. Sperren, Pausieren und Widgets bleiben kostenlos."
+            "value": "Präsentationssteuerung, Trackpad und Tastatur erfordern Presence Pro; mit der Familie teilbar"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presenter Remote is part of Presence Pro, and subscriptions start with a free trial. Locking, pausing, and widgets stay free."
+            "value": "Presenter remote, trackpad, and keyboard require Presence Pro; can be shared with family"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El mando de presentaciones es una función de Presence Pro, y las suscripciones incluyen una prueba gratuita. Bloquear, pausar y los widgets siguen siendo gratis."
+            "value": "El mando de presentaciones, el trackpad y el teclado requieren Presence Pro; se puede compartir con la familia"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La télécommande de présentation fait partie de Presence Pro, et les abonnements commencent par un essai gratuit. Le verrouillage, la suspension et les widgets restent gratuits."
+            "value": "La télécommande de présentation, le pavé tactile et le clavier requièrent Presence Pro (partageable avec la famille)"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プレゼンリモコンはPresence Proの機能です。サブスクリプションは無料トライアルから始められます。ロック、一時停止、ウィジェットは引き続き無料です。"
+            "value": "プレゼンリモコン、トラックパッド、キーボードにはPresence Proが必要（ファミリー共有対応）"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "프레젠테이션 리모컨은 Presence Pro 기능이며, 구독은 무료 체험으로 시작할 수 있습니다. 잠금, 일시 정지, 위젯은 계속 무료입니다."
+            "value": "프레젠테이션 리모컨, 트랙패드 및 키보드는 Presence Pro가 필요하며 가족과 공유 가능"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "演示遥控是 Presence Pro 的功能，订阅可免费试用。锁定、暂停、小组件依然免费。"
+            "value": "演示遥控、触控板与键盘需要 Presence Pro，可与家人共享"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "簡報遙控是 Presence Pro 的功能，訂閱可以免費試用。鎖定、暫停、小工具照樣免費。"
+            "value": "簡報遙控、觸控板與鍵盤需要 Presence Pro，可以和家人共享"
           }
         }
       }
@@ -7073,58 +8685,6 @@
         }
       }
     },
-    "簡報遙控（iPhone、Apple Watch、鎖定畫面翻頁）是 Presence Pro 的功能，可以和家人共享。鎖定、暫停、小工具，以及 Mac 上的 Presence 都免費。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Präsentationssteuerung (auf iPhone, Apple Watch und dem Sperrbildschirm) ist Teil von Presence Pro und lässt sich mit der Familie teilen. Sperren, Pausieren, Widgets und Presence für den Mac sind kostenlos."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presenter Remote (on iPhone, Apple Watch, and the Lock Screen) is part of Presence Pro and can be shared with your family. Locking, pausing, widgets, and Presence for Mac are free."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El mando de presentaciones (en el iPhone, el Apple Watch y la pantalla bloqueada) es una función de Presence Pro y se puede compartir con tu familia. Bloquear, pausar, los widgets y Presence para Mac son gratis."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La télécommande de présentation (sur iPhone, Apple Watch et l’écran verrouillé) fait partie de Presence Pro et peut être partagée avec votre famille. Le verrouillage, la suspension, les widgets et Presence pour Mac sont gratuits."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレゼンリモコン（iPhone、Apple Watch、ロック画面でのスライド操作）はPresence Proの機能で、ファミリー共有に対応しています。ロック、一時停止、ウィジェット、MacのPresenceは無料です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "프레젠테이션 리모컨(iPhone, Apple Watch, 잠금 화면에서 슬라이드 넘기기)은 Presence Pro 기능이며 가족과 공유할 수 있습니다. 잠금, 일시 정지, 위젯 및 Mac의 Presence는 무료입니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "演示遥控（在 iPhone、Apple Watch 和锁定屏幕上翻页）是 Presence Pro 的功能，可与家人共享。锁定、暂停、小组件以及 Mac 上的 Presence 都免费。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "簡報遙控（iPhone、Apple Watch、鎖定畫面翻頁）是 Presence Pro 的功能，可以和家人共享。鎖定、暫停、小工具，以及 Mac 上的 Presence 都免費。"
-          }
-        }
-      }
-    },
     "約每月 %@": {
       "localizations": {
         "de": {
@@ -7173,6 +8733,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "約每月 %@"
+          }
+        }
+      }
+    },
+    "結束": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束"
           }
         }
       }
@@ -7489,6 +9101,58 @@
         }
       }
     },
+    "翻頁會送到「%@」，請先切回簡報": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blättern wird an „%@“ gesendet; wechsle zuerst zur Präsentation zurück"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page turns will be sent to “%@”; switch back to your slideshow first"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las diapositivas se enviarán a “%@”; vuelve antes a la presentación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les commandes seront envoyées à « %@ » ; revenez d’abord à la présentation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スライド送りは「%@」に送信されます。先にプレゼンへ切り替えてください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "슬라이드 넘기기가 ‘%@’(으)로 전송됩니다. 먼저 프레젠테이션으로 전환하세요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻页操作将发送至“%@”，请先切回演示文档"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻頁會送到「%@」，請先切回簡報"
+          }
+        }
+      }
+    },
     "聚光燈": {
       "localizations": {
         "de": {
@@ -7589,6 +9253,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "聚光燈觸控區"
+          }
+        }
+      }
+    },
+    "自動鎖定、有人手動解鎖、簡報快結束時通知你": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benachrichtigt dich bei automatischer Sperre, manuellem Entsperren oder Präsentationsende"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifies you on auto-lock, manual unlock by someone, or when presentation is ending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te avisa al bloquearse automáticamente, si alguien desbloquea a mano o al terminar la presentación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous alerte lors du verrouillage auto, déverrouillage manuel ou à la fin d’une présentation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動ロック時、手動での解除時、プレゼン終了間際に通知"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 잠금, 타인의 수동 잠금 해제, 프레젠테이션 종료 임박 시 알림"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动锁定、有人手动解锁、演示即将结束时通知你"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動鎖定、有人手動解鎖、簡報快結束時通知你"
+          }
+        }
+      }
+    },
+    "藍牙直連，指令全程加密。Siri、動作按鈕、控制中心也能鎖定 Mac。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkte Bluetooth-Verbindung, Befehle verschlüsselt. Siri, Aktionstaste und Kontrollzentrum können den Mac ebenfalls sperren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct Bluetooth connection, commands are encrypted. Siri, the Action button, and Control Center can also lock your Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión Bluetooth directa, comandos cifrados. Siri, el botón de acción y el Centro de control también pueden bloquear el Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion Bluetooth directe, commandes chiffrées. Siri, bouton Action et Centre de contrôle peuvent aussi verrouiller le Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth直接接続、コマンドはすべて暗号化。Siri、アクションボタン、コントロールセンターからもMacをロック可能。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth 직접 연결, 모든 명령 암호화. Siri, 동작 버튼, 제어 센터에서도 Mac을 잠글 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝牙直连，指令全程加密。Siri、操作按钮、控制中心也能锁定 Mac。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "藍牙直連，指令全程加密。Siri、動作按鈕、控制中心也能鎖定 Mac。"
           }
         }
       }
@@ -7745,6 +9513,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "要取消與這台 Mac 的配對嗎？"
+          }
+        }
+      }
+    },
+    "觸控板": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トラックパッド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "트랙패드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触控板"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "觸控板"
+          }
+        }
+      }
+    },
+    "觸控板與鍵盤": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad & Tastatur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad & Keyboard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad y teclado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad et clavier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トラックパッドとキーボード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "트랙패드 및 키보드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触控板与键盘"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "觸控板與鍵盤"
           }
         }
       }
@@ -7957,54 +9829,54 @@
         }
       }
     },
-    "請把 Mac 上的 Presence 更新到最新版，才能簡報遙控": {
+    "請更新 Mac 上的 Presence": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktualisiere Presence auf dem Mac auf die neueste Version, um die Präsentationssteuerung zu nutzen"
+            "value": "Presence auf dem Mac aktualisieren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update Presence on your Mac to the latest version to use the presenter remote."
+            "value": "Update Presence on Your Mac"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualiza Presence en el Mac a la última versión para usar el mando de presentaciones."
+            "value": "Actualiza Presence en el Mac"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettez à jour Presence sur votre Mac pour utiliser la télécommande de présentation."
+            "value": "Mettez à jour Presence sur le Mac"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プレゼンリモコンを使うには、MacのPresenceを最新版にアップデートしてください"
+            "value": "MacのPresenceをアップデート"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "프레젠테이션 리모컨을 사용하려면 Mac의 Presence를 최신 버전으로 업데이트하세요"
+            "value": "Mac의 Presence를 업데이트하세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请将 Mac 上的 Presence 更新到最新版本，才能使用演示遥控"
+            "value": "请更新 Mac 上的 Presence"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請把 Mac 上的 Presence 更新到最新版，才能簡報遙控"
+            "value": "請更新 Mac 上的 Presence"
           }
         }
       }
@@ -8477,6 +10349,58 @@
         }
       }
     },
+    "這個聲音輸出不能調音量": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Lautstärke dieser Tonausgabe lässt sich nicht anpassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume can’t be adjusted for this sound output"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede ajustar el volumen de esta salida de sonido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de régler le volume pour cette sortie audio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサウンド出力は音量を調整できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사운드 출력은 음량을 조절할 수 없습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此音频输出无法调节音量"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個聲音輸出不能調音量"
+          }
+        }
+      }
+    },
     "通知": {
       "localizations": {
         "de": {
@@ -8529,6 +10453,110 @@
         }
       }
     },
+    "速度": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "속도"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度"
+          }
+        }
+      }
+    },
+    "連不上 Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac nicht erreichbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t Reach Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión con el Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac injoignable"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macに接続できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에 연결할 수 없음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接 Mac"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連不上 Mac"
+          }
+        }
+      }
+    },
     "連線": {
       "localizations": {
         "de": {
@@ -8577,6 +10605,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "連線"
+          }
+        }
+      }
+    },
+    "選項": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オプション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "옵션"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选项"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選項"
           }
         }
       }
@@ -9673,6 +11753,58 @@
         }
       }
     },
+    "點一下再按住滑動，拖曳": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen, dann halten und wischen: Ziehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap, then press and slide to drag"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca, mantén y desliza para arrastrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez, puis maintenez et glissez pour déplacer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップしてから押さえたまま動かすとドラッグ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "탭한 뒤 누른 채 밀면 드래그"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点一下再按住滑动，拖移"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下再按住滑動，拖曳"
+          }
+        }
+      }
+    },
     "點一下或滑一下就翻頁": {
       "localizations": {
         "de": {
@@ -9773,58 +11905,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "點一下，或向左滑"
-          }
-        }
-      }
-    },
-    "點下面的按鈕，掃描 Mac 上的 QR code": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe unten auf die Taste und scanne den QR-Code auf dem Mac"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap the button below and scan the QR code on your Mac"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca el botón de abajo y escanea el código QR del Mac"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez le bouton ci-dessous et scannez le code QR affiché sur le Mac"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下のボタンをタップして、MacのQRコードをスキャン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아래 버튼을 탭하고 Mac에 표시된 QR 코드를 스캔하세요"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点下方按钮，扫描 Mac 上的二维码"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "點下面的按鈕，掃描 Mac 上的 QR code"
           }
         }
       }

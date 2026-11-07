@@ -20,6 +20,7 @@ https://github.com/user-attachments/assets/ed99e2bb-de2b-4e57-80bd-02ce0df88796
 - **iPhone 與 Apple Watch 遙控**：用配套 App Presence Remote，從手機、手錶、控制中心、小工具或 Siri 立即鎖定、暫停或恢復；Mac 自動鎖定或有人趁你不在手動解鎖時，iPhone 會收到通知（見下方「Presence Remote」）。
 - **簡報時不自動鎖定**：Keynote、PowerPoint 或 [Folium](https://chung223.github.io/folium/) 正在播放簡報時，暫停自動鎖定；結束播放後，人不在附近就馬上鎖定。
 - **簡報遙控**：用 iPhone 和 Apple Watch 翻頁、跳頁、把投影畫面變黑（Presence Remote 的付費功能 Presence Pro，見[簡報遙控](docs/presenter-remote.md)）。Mac 這邊一樣免費、開放原始碼。
+- **手機當觸控板與鍵盤**：用 iPhone 移動游標、點按、捲動、拖曳，打字直接出現在 Mac 上，中文也可以（Presence Remote 的付費功能 Presence Pro，見[觸控板與鍵盤](docs/remote-input.md)）。
 - **意外結束自動重開**：當機或被系統結束時，launchd 會把它重新開起來；從選單結束則不會。
 - **多裝置**：同時監控 iPhone 和 Apple Watch，任一台在附近就算你在；每台裝置有自己的門檻。
 - **即時訊號圖**：看得到每一筆訊號和濾波後的結果，門檻設多少一目了然。
@@ -93,6 +94,8 @@ Presence Remote 是 Presence 的配套 App，透過藍牙直接連到你的 Mac�
 - **解鎖前的加密確認**：Mac 要輸入密碼前，會先請 iPhone 用配對金鑰回應（見「運作方式與安全設計」）。
 
 **簡報遙控（Presence Pro）**：把 iPhone 和 Apple Watch 變成簡報筆。點一下或滑一下翻頁，也能跳頁、黑畫面、開始與結束播放；手機鎖著時在鎖定畫面與動態島翻頁；手錶點按、轉錶冠或兩指互點；演講倒數，剩 5 分鐘與時間到時震動提醒；簡報中 Mac 暫停自動鎖定。要先在 Mac 的「手機與手錶」打開「允許簡報遙控」。運作方式與給其他 App 的配合指引見 [docs/presenter-remote.md](docs/presenter-remote.md)。
+
+**觸控板與鍵盤（Presence Pro）**：把 iPhone 當 Mac 的觸控板和鍵盤。手勢跟 Mac 的觸控板一樣；用手機的輸入法打字，打好的字直接出現在 Mac 上，也能按 ⌘C 這類快捷鍵。要先在 Mac 的「手機與手錶」打開「允許 iPhone 操作」（預設關閉）；螢幕鎖著時不接受任何操作。運作方式與安全設計見 [docs/remote-input.md](docs/remote-input.md)。
 
 Presence Pro 是 App 內購買：月訂閱、年訂閱（都可以免費試用 7 天）或一次買斷，三種都可以家人共享。鎖定、暫停、通知、小工具與 Mac 版都免費。
 

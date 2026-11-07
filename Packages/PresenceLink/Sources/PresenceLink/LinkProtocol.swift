@@ -11,6 +11,8 @@ public enum LinkIdentifiers {
     public static let status = "5B1D1003-6A1F-4C7E-9E43-2F0B7C1A8D10"
     /// 雷射筆、聚光燈的連續位置（`PointerFrame`，寫入不等回覆）。舊版 Mac 沒有這個特徵。
     public static let pointer = "5B1D1004-6A1F-4C7E-9E43-2F0B7C1A8D10"
+    /// 觸控板與鍵盤的事件（`InputFrame`，寫入不等回覆）。舊版 Mac 沒有這個特徵。
+    public static let input = "5B1D1005-6A1F-4C7E-9E43-2F0B7C1A8D10"
 }
 
 public enum LinkCommand: Codable, Sendable, Equatable {
@@ -34,14 +36,17 @@ public enum LinkCommand: Codable, Sendable, Equatable {
     /// 調 Mac 的系統音量（簡報裡的影片太大聲或太小聲時）。Mac 直接調目前的聲音輸出，不模擬音量鍵，
     /// 投影畫面上不會跳出音量圖示。手機看 `LinkStatus.volume` 有沒有值決定要不要顯示，舊版 Mac 收不到。
     case volume(VolumeChange)
+    /// 打開或關掉觸控板與鍵盤畫面：Mac 調低藍牙延遲、遠端操作時不自動鎖定；關掉時放開所有按住的鍵。
+    /// 手機看 `LinkStatus.remoteInput` 有沒有值決定要不要送，舊版 Mac 收不到。
+    case remoteInput(active: Bool)
 }
 
 extension LinkCommand {
-    /// 要 Presence Pro 才能送的簡報指令。結束簡報不算：沒有 Pro 也要能讓 Mac 恢復自動鎖定。
+    /// 要 Presence Pro 才能送的指令。結束簡報、關掉觸控板不算：沒有 Pro 也要能讓 Mac 恢復自動鎖定。
     public var needsPro: Bool {
         switch self {
-        case .presenter, .goToSlide, .presentationTimer, .presentation(active: true), .volume: true
-        case .hello, .status, .lock, .pause, .resume, .confirm, .presentation(active: false): false
+        case .presenter, .goToSlide, .presentationTimer, .presentation(active: true), .volume, .remoteInput(active: true): true
+        case .hello, .status, .lock, .pause, .resume, .confirm, .presentation(active: false), .remoteInput(active: false): false
         }
     }
 }
@@ -103,9 +108,9 @@ public enum CommandRefusal: String, Codable, Sendable {
         case .screenLocked:
             String(localized: "Mac 螢幕鎖著，先解鎖才能翻頁", bundle: .module)
         case .proRequired:
-            String(localized: "簡報遙控是 Presence Pro 的功能，請在 iPhone 的 Presence Remote 升級", bundle: .module)
+            String(localized: "需要 Presence Pro，請在 iPhone 升級", bundle: .module)
         case .volumeNotAdjustable:
-            String(localized: "Mac 現在的聲音輸出不能從 Mac 調音量（例如接 HDMI 的電視或投影機），請用它的遙控器調", bundle: .module)
+            String(localized: "這個聲音輸出不能從 Mac 調，請用電視或投影機的遙控器", bundle: .module)
         }
     }
 }
@@ -190,6 +195,8 @@ public struct LinkStatus: Codable, Sendable, Equatable {
     public var highlighter: Bool?
     /// Mac 目前的音量（允許簡報遙控、而且版本夠新）；舊版 Mac 是 nil。
     public var volume: MacVolume?
+    /// 能不能用手機當觸控板與鍵盤（`RemoteInputSupport` 的 rawValue）；舊版 Mac 是 nil。用 `remoteInputSupport` 讀。
+    public var remoteInput: String?
     /// 回覆的指令沒有做成時的原因（`CommandRefusal` 的 rawValue）。存成字串：新版 Mac 多了原因，
     /// 舊版 iPhone 也還解得開整則狀態。
     public var refusal: String?
@@ -201,7 +208,7 @@ public struct LinkStatus: Codable, Sendable, Equatable {
                 frontApp: String? = nil, frontAppPresents: Bool? = nil,
                 presentationStartedAt: Date? = nil, presentationMinutes: Int? = nil,
                 pointer: Bool? = nil, screenAspect: Double? = nil, highlighter: Bool? = nil, volume: MacVolume? = nil,
-                sentAt: Date = Date()) {
+                remoteInput: String? = nil, sentAt: Date = Date()) {
         self.macName = macName
         self.presence = presence
         self.summary = summary
@@ -221,6 +228,7 @@ public struct LinkStatus: Codable, Sendable, Equatable {
         self.screenAspect = screenAspect
         self.highlighter = highlighter
         self.volume = volume
+        self.remoteInput = remoteInput
         self.sentAt = sentAt
     }
 }

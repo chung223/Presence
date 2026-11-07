@@ -65,6 +65,14 @@ public final class LinkCentral: NSObject {
     @ObservationIgnored private var command: CBCharacteristic?
     /// 雷射筆的位置走這個特徵；舊版 Mac 沒有。
     private var pointerCharacteristic: CBCharacteristic?
+    /// 觸控板與鍵盤的事件走這個特徵；舊版 Mac 沒有。
+    private var inputCharacteristic: CBCharacteristic?
+    @ObservationIgnored private var inputOutbox = InputOutbox()
+    @ObservationIgnored private var inputPump: Task<Void, Never>?
+    @ObservationIgnored private var lastInputWrite = Date.distantPast
+    /// 最新一筆事件發生的時間，Mac 照這個時間線重播游標。
+    @ObservationIgnored private var lastInputEvent = Date.distantPast
+    @ObservationIgnored private var lastInputStamp = Date.distantPast
     @ObservationIgnored private var verified = false
     /// 還在查特徵的服務；每一份都查完才訂閱與打招呼。
     @ObservationIgnored private var discovering: Set<ObjectIdentifier> = []
@@ -139,7 +147,7 @@ public final class LinkCentral: NSObject {
             case .mute(let muted): volume.muted = muted
             }
             next.volume = volume
-        case .hello, .status, .confirm, .presenter, .goToSlide: break
+        case .hello, .status, .confirm, .presenter, .goToSlide, .remoteInput: break
         }
         next.sentAt = Date()
         status = next
@@ -184,6 +192,7 @@ public final class LinkCentral: NSObject {
         peripheral = nil
         command = nil
         verified = false
+        inputOutbox = InputOutbox()
         failWaiters()
         if pairing != nil { state = .idle }
     }
@@ -225,6 +234,7 @@ public final class LinkCentral: NSObject {
         p.delegate = self
         command = nil
         pointerCharacteristic = nil
+        inputCharacteristic = nil
         discovering = []
         p.discoverServices([CBUUID(string: LinkIdentifiers.service)])
     }
@@ -243,6 +253,7 @@ public final class LinkCentral: NSObject {
         let characteristics = ourServices(of: p).flatMap { $0.characteristics ?? [] }
         command = characteristics.last { $0.uuid == CBUUID(string: LinkIdentifiers.command) }
         pointerCharacteristic = characteristics.last { $0.uuid == CBUUID(string: LinkIdentifiers.pointer) }
+        inputCharacteristic = characteristics.last { $0.uuid == CBUUID(string: LinkIdentifiers.input) }
         let statuses = statusCharacteristics(of: p)
         guard !statuses.isEmpty else { return }
         let waiting = statuses.filter { !$0.isNotifying }
@@ -336,6 +347,63 @@ public final class LinkCentral: NSObject {
         peripheral.writeValue(frame, for: pointerCharacteristic, type: .withoutResponse)
     }
 
+    /// 能送觸控板與鍵盤的事件：連著、驗證過，而且 Mac 版本夠新。
+    public var canStreamInput: Bool {
+        #if DEBUG
+        if demo { return true }
+        #endif
+        return state == .connected && verified && inputCharacteristic != nil
+    }
+
+    /// 兩次寫入最少隔這麼久：比手指更新的速度慢一點，連續的移動才會併成一筆，不會塞滿藍牙的佇列。
+    private static let inputInterval: TimeInterval = 0.012
+
+    /// 送觸控板與鍵盤的事件，不等回覆。跟雷射筆不同，這裡的事件不能丟：藍牙忙的時候排隊，順序不變。
+    public func streamInput(_ events: [InputEvent]) {
+        #if DEBUG
+        if demo { return }
+        #endif
+        guard canStreamInput else { return }
+        for event in events { inputOutbox.add(event) }
+        lastInputEvent = Date()
+        pumpInput()
+    }
+
+    private func pumpInput() {
+        guard !inputOutbox.isEmpty, inputPump == nil else { return }
+        guard verified, let peripheral, let inputCharacteristic, let pairing else {
+            inputOutbox = InputOutbox()
+            return
+        }
+        // 系統的佇列滿了：等 `peripheralIsReady` 再送
+        guard peripheral.canSendWriteWithoutResponse else { return }
+        let wait = Self.inputInterval - Date().timeIntervalSince(lastInputWrite)
+        guard wait <= 0 else {
+            scheduleInputPump(after: wait)
+            return
+        }
+        let room = min(peripheral.maximumWriteValueLength(for: .withoutResponse), 244) - InputFrame.overhead
+        let events = inputOutbox.take(maxBytes: room)
+        guard !events.isEmpty else { return }
+        // 標手指動的時間，不是藍牙送出的時間：一批併了幾筆時，Mac 才算得出真正的速度。
+        // Mac 只收比上一筆新的，同一個時間點不能送兩筆
+        let sentAt = max(lastInputEvent, lastInputStamp.addingTimeInterval(0.000_001))
+        lastInputStamp = sentAt
+        lastInputWrite = Date()
+        if let frame = try? InputFrame.make(InputPacket(events: events, sentAt: sentAt), pairing: pairing) {
+            peripheral.writeValue(frame, for: inputCharacteristic, type: .withoutResponse)
+        }
+        if !inputOutbox.isEmpty { scheduleInputPump(after: Self.inputInterval) }
+    }
+
+    private func scheduleInputPump(after delay: TimeInterval) {
+        inputPump = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            self?.inputPump = nil
+            self?.pumpInput()
+        }
+    }
+
     private func received(_ chunk: Data) {
         guard let pairing, let whole = reassembler.add(chunk),
               let status = try? LinkCrypto.open(LinkStatus.self, from: whole, key: pairing.symmetricKey,
@@ -390,6 +458,9 @@ public final class LinkCentral: NSObject {
     private func handleDisconnect(_ p: CBPeripheral) {
         command = nil
         pointerCharacteristic = nil
+        inputCharacteristic = nil
+        // 重新連上時才點下去的話，游標早就不在原本的位置了
+        inputOutbox = InputOutbox()
         verified = false
         reassembler = LinkReassembler()
         failWaiters()
@@ -463,7 +534,8 @@ extension LinkCentral: CBCentralManagerDelegate, CBPeripheralDelegate {
             discovering = Set(services.map(ObjectIdentifier.init))
             for service in services {
                 peripheral.discoverCharacteristics([CBUUID(string: LinkIdentifiers.command), CBUUID(string: LinkIdentifiers.status),
-                                                    CBUUID(string: LinkIdentifiers.pointer)], for: service)
+                                                    CBUUID(string: LinkIdentifiers.pointer), CBUUID(string: LinkIdentifiers.input)],
+                                                   for: service)
             }
         }
     }
@@ -498,6 +570,10 @@ extension LinkCentral: CBCentralManagerDelegate, CBPeripheralDelegate {
             if state == .connected { state = .connecting }
             prepare(peripheral)
         }
+    }
+
+    public nonisolated func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {
+        MainActor.assumeIsolated { pumpInput() }
     }
 
     public nonisolated func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {

@@ -255,6 +255,42 @@ final class RemoteModel {
         }
     }
 
+    // MARK: - 觸控板與鍵盤
+
+    /// Mac 能不能被手機操作；nil 表示還沒收到狀態，或 Mac 上的 Presence 太舊。
+    var remoteInputSupport: RemoteInputSupport? { link.status?.remoteInputSupport }
+
+    /// 現在送的操作 Mac 會接受。
+    var remoteInputReady: Bool {
+        remoteInputSupport == .enabled && link.status?.locked == false && link.canStreamInput
+    }
+
+    /// 打開或關掉觸控板畫面：Mac 調低藍牙延遲、暫停自動鎖定；關掉時放開按著的鍵。舊版 Mac 看不懂，不送。
+    func setRemoteInput(_ active: Bool) async {
+        guard remoteInputSupport != nil else { return }
+        _ = await link.send(.remoteInput(active: active), timeout: 5)
+    }
+
+    func sendInput(_ events: [InputEvent]) {
+        guard !events.isEmpty else { return }
+        link.streamInput(events)
+    }
+
+    #if DEBUG
+    /// 量藍牙的穩定表現：`-PresenceTrackpadDrive YES` 打開觸控板畫面後，用手指更新的速度（120Hz）送 4 秒圓形軌跡，
+    /// 在 Mac 上看事件到達的間隔。手指操作太短，量不出來。
+    func driveTrackpadForTest() async {
+        try? await Task.sleep(for: .seconds(1.5))
+        let start = Date()
+        var angle = 0.0
+        while Date().timeIntervalSince(start) < 4 {
+            angle += 0.05
+            link.streamInput([.move(dx: cos(angle) * 6, dy: sin(angle) * 6)])
+            try? await Task.sleep(for: .seconds(1.0 / 120))
+        }
+    }
+    #endif
+
     // MARK: - Mac 的音量
 
     /// Mac 的音量；Mac 太舊或沒允許簡報遙控時是 nil（不顯示音量）。
@@ -367,6 +403,12 @@ final class RemoteModel {
             status.pointer = true
             status.highlighter = true
             status.screenAspect = 16.0 / 10
+        case "trackpad":
+            // -PresenceDemoTrackpad disabled|noAccessibility|outdated|locked：看不能操作時的畫面
+            let block = UserDefaults.standard.string(forKey: "PresenceDemoTrackpad")
+            status.remoteInput = block == "outdated" ? nil : RemoteInputSupport(rawValue: block ?? "")?.rawValue ?? RemoteInputSupport.enabled.rawValue
+            status.locked = block == "locked"
+            status.frontApp = "Safari"
         default:
             break
         }

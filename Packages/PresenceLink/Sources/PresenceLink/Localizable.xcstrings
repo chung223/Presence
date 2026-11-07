@@ -313,58 +313,6 @@
         }
       }
     },
-    "Mac 現在的聲音輸出不能從 Mac 調音量（例如接 HDMI 的電視或投影機），請用它的遙控器調": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Lautstärke der aktuellen Tonausgabe (z. B. ein per HDMI angeschlossener Fernseher oder Projektor) lässt sich nicht am Mac ändern. Verwende die Fernbedienung des Geräts."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The volume of your Mac’s current sound output (such as a TV or projector connected over HDMI) can’t be changed from the Mac. Use that device’s remote instead."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El volumen de la salida de sonido actual del Mac (por ejemplo, una TV o un proyector conectado por HDMI) no se puede ajustar desde el Mac. Usa el mando a distancia de ese dispositivo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le volume de la sortie audio actuelle du Mac (par exemple une TV ou un projecteur branché en HDMI) ne peut pas être réglé depuis le Mac. Utilisez sa télécommande."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Macの現在のサウンド出力（HDMIで接続したテレビやプロジェクタなど）は、Macから音量を調整できません。その機器のリモコンで調整してください"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac의 현재 사운드 출력(HDMI로 연결한 TV나 프로젝터 등)은 Mac에서 음량을 조절할 수 없습니다. 해당 기기의 리모컨으로 조절하세요"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 当前的声音输出无法从 Mac 调节音量（例如通过 HDMI 连接的电视或投影仪），请用它的遥控器调节"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 現在的聲音輸出不能從 Mac 調音量（例如接 HDMI 的電視或投影機），請用它的遙控器調"
-          }
-        }
-      }
-    },
     "Mac 螢幕鎖著，先解鎖才能翻頁": {
       "localizations": {
         "de": {
@@ -1301,58 +1249,6 @@
         }
       }
     },
-    "簡報遙控是 Presence Pro 的功能，請在 iPhone 的 Presence Remote 升級": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Präsentationssteuerung ist Teil von Presence Pro. Das Upgrade gibt es in Presence Remote auf dem iPhone."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presenter Remote is part of Presence Pro. Upgrade in Presence Remote on your iPhone."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El mando de presentaciones es una función de Presence Pro. Pásate a Pro en Presence Remote en el iPhone."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La télécommande de présentation fait partie de Presence Pro. Passez à Presence Pro dans Presence Remote sur l’iPhone."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレゼンリモコンはPresence Proの機能です。iPhoneのPresence Remoteでアップグレードしてください"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "프레젠테이션 리모컨은 Presence Pro 기능입니다. iPhone의 Presence Remote에서 업그레이드하세요"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "演示遥控是 Presence Pro 的功能，请在 iPhone 上的 Presence Remote 中升级"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "簡報遙控是 Presence Pro 的功能，請在 iPhone 的 Presence Remote 升級"
-          }
-        }
-      }
-    },
     "藍牙沒有開啟": {
       "localizations": {
         "de": {
@@ -1505,6 +1401,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "請在 Mac 的 Presence 打開「手機與手錶 › 允許簡報遙控」"
+          }
+        }
+      }
+    },
+    "這個聲音輸出不能從 Mac 調，請用電視或投影機的遙控器": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Lautstärke dieser Tonausgabe lässt sich nicht am Mac ändern; nutze die TV- oder Projektor-Fernbedienung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sound output can’t be adjusted from the Mac; use TV or projector remote"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El volumen de esta salida de sonido no se puede ajustar desde el Mac; usa el mando del televisor o proyector"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le volume de cette sortie audio ne peut pas être réglé depuis le Mac ; utilisez la télécommande du téléviseur ou du projecteur"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサウンド出力はMacから音量を調整できません。テレビやプロジェクタのリモコンを使用してください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사운드 출력은 Mac에서 음량을 조절할 수 없습니다. TV나 프로젝터의 리모컨을 사용하세요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此音频输出无法从 Mac 调节音量，请使用电视或投影仪的遥控器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個聲音輸出不能從 Mac 調，請用電視或投影機的遙控器"
           }
         }
       }
@@ -1765,6 +1713,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "離開中，%lld 秒後鎖定"
+          }
+        }
+      }
+    },
+    "需要 Presence Pro，請在 iPhone 升級": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfordert Presence Pro; bitte Upgrade auf dem iPhone durchführen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires Presence Pro; please upgrade on iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiere Presence Pro; actualízate en el iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiert Presence Pro ; veuillez passer à la version supérieure sur l’iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence Proが必要です。iPhoneでアップグレードしてください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence Pro가 필요합니다. iPhone에서 업그레이드하세요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 Presence Pro，请在 iPhone 上升级"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 Presence Pro，請在 iPhone 升級"
           }
         }
       }

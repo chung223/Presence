@@ -48,12 +48,12 @@ struct OnboardingView: View {
                 .font(.system(size: 72))
                 .foregroundStyle(.tint)
             Text("Presence Remote").font(.largeTitle.bold())
-            Text("從 iPhone 和 Apple Watch 鎖定你的 Mac、暫停或恢復 Presence，Mac 鎖定時也會通知你。升級 Presence Pro，還能當簡報筆翻頁。")
+            Text("用 iPhone 和手錶控制你的 Mac")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 10) {
-                Label("在 Mac 打開 Presence，到「手機與手錶」按「配對新的 iPhone」", systemImage: "1.circle")
-                Label("點下面的按鈕，掃描 Mac 上的 QR code", systemImage: "2.circle")
+                Label("Mac：手機與手錶 › 配對新的 iPhone", systemImage: "1.circle")
+                Label("掃描 Mac 上的 QR code", systemImage: "2.circle")
             }
             .font(.callout)
             Spacer()
@@ -127,7 +127,9 @@ struct ControlView: View {
     let model: RemoteModel
     @State private var showingSettings = false
     @State private var presenting = false
-    @State private var showingPaywall = false
+    @State private var controlling = false
+    /// 從哪個功能打開付費畫面。跟顯示狀態是同一個值：分成兩個 @State 時，sheet 裡讀到的是舊的值（2026-11-07 實測）。
+    @State private var paywall: PaywallSource?
     @State private var showingIntro = false
     @State private var successCount = 0
     @AppStorage("seenPresenterIntro") private var seenPresenterIntro = false
@@ -155,6 +157,11 @@ struct ControlView: View {
                         .buttonStyle(CardPressStyle())
                     }
 
+                    Button { openRemoteInput() } label: {
+                        RemoteInputCard(badge: store.isPro ? nil : "PRO")
+                    }
+                    .buttonStyle(CardPressStyle())
+
                     PauseRow(status: status) { run($0) }
 
                     if model.busy {
@@ -163,15 +170,6 @@ struct ControlView: View {
                         Text(error).font(.callout).foregroundStyle(.red).multilineTextAlignment(.center)
                     }
 
-                    Text("也可以對 Siri 說「用 Presence Remote 鎖定電腦」，或把「鎖定 Mac」加到動作按鈕、控制中心或「捷徑」。")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 6)
-                        #if DEBUG
-                        // 宣傳影片的字幕放在這附近，不要疊在一起
-                        .opacity(model.demoCaption == nil ? 1 : 0)
-                        #endif
                 }
                 .padding()
             }
@@ -182,7 +180,7 @@ struct ControlView: View {
             .refreshable { await model.perform(.status) }
             .task { await model.perform(.status) }
             .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
-            .sheet(isPresented: $showingPaywall) { PaywallView() }
+            .sheet(item: $paywall) { PaywallView(forRemoteInput: $0 == .remoteInput) }
             .sheet(isPresented: $showingIntro) {
                 PresenterIntroView(isPro: store.isPro) { wantsPresenter in
                     showingIntro = false
@@ -190,12 +188,16 @@ struct ControlView: View {
                 }
             }
             .fullScreenCover(isPresented: $presenting) { PresenterView(model: model) }
+            .fullScreenCover(isPresented: $controlling) { RemoteInputView(model: model) }
             .onAppear {
                 #if DEBUG
+                // 量藍牙表現時直接打開觸控板畫面，不用人點
+                if UserDefaults.standard.bool(forKey: "PresenceTrackpadDrive") { controlling = true }
                 if RemoteModel.isDemo {
                     switch UserDefaults.standard.string(forKey: "PresenceDemoState") {
                     case "presenter": presenting = true
-                    case "paywall": showingPaywall = true
+                    case "trackpad": controlling = true
+                    case "paywall": paywall = .presenter
                     case "intro": showingIntro = true
                     case "settings": showingSettings = true
                     default: break
@@ -227,7 +229,13 @@ struct ControlView: View {
         Task {
             // 從介紹頁的按鈕過來時，等介紹頁收起來再打開下一個畫面
             try? await Task.sleep(for: .milliseconds(showingIntro ? 450 : 0))
-            if await store.checkPro() { presenting = true } else { showingPaywall = true }
+            if await store.checkPro() { presenting = true } else { paywall = .presenter }
+        }
+    }
+
+    private func openRemoteInput() {
+        Task {
+            if await store.checkPro() { controlling = true } else { paywall = .remoteInput }
         }
     }
 }
@@ -295,6 +303,60 @@ private struct ActionCard: View {
                                               startRadius: 0, endRadius: 190))
                     shape.strokeBorder(.white.opacity(0.08), lineWidth: 1)
                 }
+            }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private enum PaywallSource: Identifiable {
+    case presenter, remoteInput
+
+    var id: Self { self }
+}
+
+/// 主畫面的橫幅卡片：跟簡報遙控一樣是 Presence Pro 的功能，用同樣的深色舞台。
+private struct RemoteInputCard: View {
+    var badge: String?
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "keyboard.fill")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 48)
+                .background(LinearGradient.stageOrange, in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text("觸控板與鍵盤")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
+                Text("操作 Mac、直接打字")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.75))
+            }
+            Spacer(minLength: 4)
+            if let badge {
+                Text(badge)
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .background(LinearGradient.stageOrange, in: Capsule())
+            } else {
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+            ZStack {
+                shape.fill(Color(red: 0.07, green: 0.075, blue: 0.09))
+                shape.fill(RadialGradient(colors: [Color.orange.opacity(0.22), .clear], center: .trailing,
+                                          startRadius: 0, endRadius: 220))
+                shape.strokeBorder(.white.opacity(0.08), lineWidth: 1)
             }
         }
         .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -386,7 +448,8 @@ struct StatusCard: View {
                     .foregroundStyle(.secondary)
             }
             .frame(minHeight: 24) // 出現「Mac 已鎖定」時，卡片高度不變
-            if let lastUpdate {
+            // 剛更新不用講，資料舊了才要提醒
+            if let lastUpdate, Date().timeIntervalSince(lastUpdate) > 60 {
                 Text("更新於 \(lastUpdate.formatted(.relative(presentation: .named)))")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
@@ -426,7 +489,7 @@ struct SettingsView: View {
                 } header: {
                     Text("通知")
                 } footer: {
-                    Text("Mac 因為你離開而自動鎖定、或你不在附近時被手動解鎖，會發通知給你。簡報設了演講長度時，剩 5 分鐘和時間到也會通知。")
+                    Text("自動鎖定、有人手動解鎖、簡報快結束時通知你")
                 }
                 Section {
                     Link("隱私權政策", destination: LegalLinks.privacy)
@@ -434,7 +497,7 @@ struct SettingsView: View {
                 } header: {
                     Text("關於")
                 } footer: {
-                    Text("Presence Remote 透過藍牙連到 Mac 上的 Presence，指令都經過加密。Apple Watch 會透過這支 iPhone 取得配對。")
+                    Text("藍牙直連，指令全程加密。Siri、動作按鈕、控制中心也能鎖定 Mac。")
                 }
             }
             .navigationTitle("設定")
@@ -450,7 +513,7 @@ struct SettingsView: View {
                     dismiss()
                 }
             } message: {
-                Text("之後要重新掃描 QR code 才能再控制這台 Mac。Apple Watch 也會一起取消。")
+                Text("之後要重新掃描 QR code，Apple Watch 也會一起取消。")
             }
         }
     }
@@ -493,7 +556,7 @@ struct SettingsView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if let restoreMessage { Text(restoreMessage) }
-                Text("簡報遙控（iPhone、Apple Watch、鎖定畫面翻頁）是 Presence Pro 的功能，可以和家人共享。鎖定、暫停、小工具，以及 Mac 上的 Presence 都免費。")
+                Text("簡報遙控、觸控板與鍵盤需要 Presence Pro，可以和家人共享")
             }
         }
     }

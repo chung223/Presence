@@ -30,7 +30,11 @@ struct LockUnlockView: View {
             } header: {
                 Text("自動鎖定")
             } footer: {
-                Text("藍牙關閉或收不到訊號時也會在逾時後鎖定。「正在操作時不鎖定」可以避免手錶訊號不穩時把坐在座位上的你鎖住；為了不讓別人一直動滑鼠阻止鎖定，最多只會暫緩 2 分鐘。用螢幕保護程式鎖定時，要在系統設定把「螢幕保護程式啟動後要求密碼」設為「立即」，否則 Presence 會改用直接鎖定。")
+                Notes(
+                    ("antenna.radiowaves.left.and.right.slash", "收不到訊號也會在逾時後鎖定"),
+                    ("hand.raised", "正在操作時最多暫緩 2 分鐘"),
+                    ("display", "用螢幕保護程式時，系統的「要求密碼」要設為「立即」，否則改用直接鎖定")
+                )
             }
 
             Section {
@@ -82,9 +86,18 @@ struct LockUnlockView: View {
                 Text("自動解鎖")
             } footer: {
                 if model.preferences.unlockMode == .handOff {
-                    Text("Presence 不存密碼，也不需要輔助使用權限：你回來時它只喚醒螢幕，由 macOS 內建的「用 Apple Watch 解鎖」或 Touch ID 完成解鎖。要先在「系統設定 › 觸控 ID 與密碼」開啟用 Apple Watch 解鎖。這是最安全的用法。")
+                    Notes(
+                        ("applewatch", "回來時只喚醒螢幕，由 Apple Watch 或 Touch ID 解鎖"),
+                        ("key", "不存密碼、不需要輔助使用權限，最安全"),
+                        ("gearshape", "先到「系統設定 › 觸控 ID 與密碼」開啟用 Apple Watch 解鎖")
+                    )
                 } else {
-                    Text("訊號在幾秒內持續高於解鎖門檻才會解鎖，單一筆異常的強訊號不算。關掉「靠近時喚醒螢幕」後，要等你按鍵盤或滑鼠叫醒螢幕才會解鎖，比較安全。\n\n「需要 iPhone 加密確認」：輸入密碼前，先請配對的 iPhone 用只有它有的金鑰回應，所以只偽造藍牙訊號無法讓 Mac 解鎖。iPhone 沒有連上、或 Presence Remote 被你從 App 切換器關掉時，就不會自動解鎖，改用 Apple Watch、Touch ID 或密碼。")
+                    Notes(
+                        ("waveform", "訊號持續夠強才解鎖，單一筆不算"),
+                        ("display", "關掉「靠近時喚醒螢幕」更安全：要按鍵盤或滑鼠才解鎖"),
+                        ("lock.shield", "加密確認：iPhone 用金鑰回應才解鎖，偽造訊號解不開"),
+                        ("iphone.slash", "iPhone 沒連上就不自動解鎖，改用 Apple Watch、Touch ID 或密碼")
+                    )
                 }
             }
 
@@ -96,7 +109,10 @@ struct LockUnlockView: View {
             } header: {
                 Text("門檻")
             } footer: {
-                Text("校準時分別站在「希望解鎖」和「希望鎖定」的位置各量 8 秒，會同時算出每台裝置的門檻。數值越接近 0 代表要越近。")
+                Notes(
+                    ("figure.walk", "到兩個位置各量 8 秒，算出每台裝置的門檻"),
+                    ("dial.low", "數值越接近 0，要靠得越近")
+                )
             }
 
             ForEach(model.preferences.devices) { device in

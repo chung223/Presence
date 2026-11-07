@@ -94,9 +94,13 @@ public struct PointerGuard: Sendable {
     public init() {}
 
     public mutating func accept(_ update: PointerUpdate, now: Date) -> Bool {
-        guard abs(now.timeIntervalSince(update.sentAt)) <= 30 else { return false }
-        if let last, update.sentAt <= last { return false }
-        last = update.sentAt
+        accept(sentAt: update.sentAt, now: now)
+    }
+
+    public mutating func accept(sentAt: Date, now: Date) -> Bool {
+        guard abs(now.timeIntervalSince(sentAt)) <= 30 else { return false }
+        if let last, sentAt <= last { return false }
+        last = sentAt
         return true
     }
 }

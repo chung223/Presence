@@ -14,7 +14,7 @@ struct PresenterIntroView: View {
                         Text("新功能").font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
                         Text("iPhone 變成簡報筆")
                             .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                        Text("站在台上，用手機或手錶翻 Mac 上的簡報。Keynote、PowerPoint、Google 簡報、PDF 都可以。")
+                        Text("用手機或手錶翻 Mac 上的簡報")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -30,16 +30,16 @@ struct PresenterIntroView: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text("開始前").font(.headline)
-                        step(1, "把 Mac 上的 Presence 更新到最新版")
-                        step(2, "在 Mac 的 Presence 打開「手機與手錶 › 允許簡報遙控」")
-                        step(3, "回到這裡，點「簡報遙控」")
+                        step(1, "請更新 Mac 上的 Presence")
+                        step(2, "Mac：手機與手錶 › 允許簡報遙控")
+                        step(3, "回來點「簡報遙控」")
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background { Card(radius: 18) }
 
                     if !isPro {
-                        Text("簡報遙控是 Presence Pro 的功能，訂閱可以免費試用。鎖定、暫停、小工具照樣免費。")
+                        Text("Presence Pro 功能，可免費試用")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

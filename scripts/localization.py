@@ -15,8 +15,11 @@
 3. 刪掉已經不用的字串，列出各語言還沒有翻譯的字串。
 
 新增字串後要補齊 LANGUAGES 的每一種語言（2026-10-16 起：英、日、韓、簡中、德、法、西）。
+
+內接硬碟空間不夠時可以建置到別的地方，用 PRESENCE_BUILD_ROOT 指定（底下一樣要有 build.noindex/mac 與 build.noindex/ios）。
 """
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -45,7 +48,8 @@ CATALOGS = [ROOT / c for _, _, catalogs in TARGETS for c in catalogs] + [ROOT / 
 def sync():
     for build_dir, target, catalogs in TARGETS:
         # 只讀開發版（Debug）的建置：打正式版或封存時留下的 Release 資料可能是舊的，會把刪掉的字串加回來
-        stringsdata = sorted(str(p) for p in (ROOT / build_dir).rglob(f"{target}/**/*.stringsdata") if "/Debug" in str(p))
+        build_root = Path(os.environ.get("PRESENCE_BUILD_ROOT", ROOT))
+        stringsdata = sorted(str(p) for p in (build_root / build_dir).rglob(f"{target}/**/*.stringsdata") if "/Debug" in str(p))
         if not stringsdata:
             sys.exit(f"找不到 {target} 的 .stringsdata，請先建置（輸出到 {build_dir}/）")
         subprocess.run(["xcrun", "xcstringstool", "sync", *(str(ROOT / c) for c in catalogs),

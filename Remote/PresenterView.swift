@@ -351,7 +351,7 @@ struct PresenterView: View {
     private func guidance(_ support: PresenterSupport?, connected: Bool) -> String? {
         guard connected else { return String(localized: "正在連線到 Mac…") }
         switch support {
-        case nil: return String(localized: "請把 Mac 上的 Presence 更新到最新版，才能簡報遙控")
+        case nil: return String(localized: "請更新 Mac 上的 Presence")
         case .disabled: return CommandRefusal.presenterNotAllowed.message
         case .enabled, .presenting: return nil
         }
@@ -360,7 +360,7 @@ struct PresenterView: View {
     /// Mac 最前面不是簡報 App 時提醒：按鍵會送到那個 App。
     private func wrongApp(_ status: LinkStatus?) -> String? {
         guard status?.frontAppPresents == false, let app = status?.frontApp else { return nil }
-        return String(localized: "Mac 正在使用「\(app)」，翻頁會送到這個 App。請先切回簡報。")
+        return String(localized: "翻頁會送到「\(app)」，請先切回簡報")
     }
 
     private func send(_ action: PresenterAction) {
@@ -428,7 +428,7 @@ private struct VerticalBarReader: View {
 
 /// 讀疊放排列的層次：按鈕那層疊在計時上面（大於 0）表示沒有折線分開兩邊。
 @available(iOS 27.1, *)
-private struct ArrangementReader: View {
+struct ArrangementReader: View {
     @Environment(\.overlayArrangementZIndex) private var zIndex
     let stacked: (Bool) -> Void
 
@@ -744,9 +744,9 @@ private struct PointerPad: View {
 
     private var hint: LocalizedStringKey {
         switch mode {
-        case .laser: "按住並移動手指，紅點會出現在投影畫面上的同一個位置"
-        case .highlighter: "用手指畫線，投影畫面上會出現同樣的螢光筆線，幾秒後自動消失"
-        default: "按住並移動手指，聚光燈會照亮投影畫面上的同一個位置"
+        case .laser: "按住移動，紅點跟著走"
+        case .highlighter: "用手指畫線，幾秒後消失"
+        default: "按住移動，聚光燈跟著走"
         }
     }
 
@@ -853,7 +853,7 @@ private struct VolumeBar: View {
                     .foregroundStyle(volume.muted ? .secondary : .primary)
                     .frame(minWidth: 44, alignment: .trailing)
             } else {
-                Text("Mac 現在的聲音輸出不能從這裡調音量")
+                Text("這個聲音輸出不能調音量")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

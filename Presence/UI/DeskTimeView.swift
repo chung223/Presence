@@ -61,7 +61,10 @@ struct DeskTimeView: View {
                 }
                 .disabled(!model.preferences.sittingReminderEnabled)
             } footer: {
-                Text("依裝置在附近的時間計算；離開不到 3 分鐘（例如去倒杯水）算同一段。紀錄只存在這台 Mac 上，保留 60 天。")
+                Notes(
+                    ("clock", "依裝置在附近的時間計算，離開不到 3 分鐘算同一段"),
+                    ("internaldrive", "只存在這台 Mac，保留 60 天")
+                )
             }
         }
         .formStyle(.grouped)

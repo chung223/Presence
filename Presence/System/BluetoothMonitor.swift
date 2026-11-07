@@ -77,6 +77,8 @@ final class BluetoothMonitor: NSObject {
     @ObservationIgnored private var namedTargets: Set<UUID> = []
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var publishTask: Task<Void, Never>?
+    @ObservationIgnored private var yieldUntil: Date?
+    @ObservationIgnored private var yieldTask: Task<Void, Never>?
 
     func start() {
         guard central == nil else { return }
@@ -87,6 +89,30 @@ final class BluetoothMonitor: NSObject {
                 self?.publish()
             }
         }
+    }
+
+    /// 手機當觸控板、游標正在動的時候把無線電讓出來：一直掃描會讓封包晚到（2026-11-07 實測 p99 從 96 毫秒降到約 65 毫秒）。
+    ///
+    /// 只暫停一下、停止移動就恢復，不能整段觸控板畫面都不掃描：掃描是判斷人在不在的依據，
+    /// 畫面開著放久了自動鎖定恢復時，收不到訊號會把坐在電腦前的人鎖住。
+    func yieldRadio(for duration: TimeInterval) {
+        guard central?.state == .poweredOn else { return }
+        yieldUntil = Date().addingTimeInterval(duration)
+        guard yieldTask == nil else { return }
+        central?.stopScan()
+        yieldTask = Task { [weak self] in
+            while let self, let until = self.yieldUntil, until > Date() {
+                try? await Task.sleep(for: .seconds(until.timeIntervalSinceNow))
+            }
+            guard let self else { return }
+            self.yieldTask = nil
+            self.yieldUntil = nil
+            if self.central?.state == .poweredOn { self.scan() }
+        }
+    }
+
+    private func scan() {
+        central?.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
     }
 
     #if DEBUG
@@ -127,7 +153,7 @@ final class BluetoothMonitor: NSObject {
         guard new != availability else { return }
         availability = new
         if new == .poweredOn {
-            central?.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
+            scan()
         } else {
             peripherals.removeAll()
             if activeMode { connections = Dictionary(uniqueKeysWithValues: targets.map { ($0, .waiting) }) }

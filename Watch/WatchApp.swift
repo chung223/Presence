@@ -115,7 +115,7 @@ final class WatchModel: NSObject {
     @discardableResult
     func perform(_ command: LinkCommand, quiet: Bool = false) async -> Bool {
         guard pairing != nil else {
-            lastError = String(localized: "請先在 iPhone 的 Presence Remote 配對 Mac")
+            lastError = String(localized: "請先在 iPhone 配對 Mac")
             return false
         }
         #if DEBUG
@@ -283,7 +283,7 @@ struct WatchControlView: View {
         if model.pairing == nil {
             VStack(spacing: 8) {
                 Image(systemName: "iphone.and.arrow.forward").font(.title)
-                Text("請先在 iPhone 的 Presence Remote 配對 Mac。")
+                Text("請先在 iPhone 配對 Mac")
                     .multilineTextAlignment(.center)
                     .font(.footnote)
             }
@@ -400,10 +400,10 @@ private struct WatchProView: View {
                     .font(.system(size: 34))
                     .foregroundStyle(.orange)
                 Text("Presence Pro").font(.headline)
-                Text("用手錶翻頁、轉錶冠或兩指互點，是 Presence Pro 的功能。")
+                Text("手錶翻頁需要 Presence Pro")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
-                Text("請在 iPhone 的 Presence Remote 點「簡報遙控」升級，手錶會自動開通。")
+                Text("在 iPhone 升級後自動開通")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -567,7 +567,7 @@ private struct WatchVolumeView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             if volume?.adjustable == false {
-                Text("Mac 現在的聲音輸出不能從這裡調音量")
+                Text("這個聲音輸出不能調音量")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .frame(maxHeight: .infinity)

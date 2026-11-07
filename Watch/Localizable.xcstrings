@@ -157,58 +157,6 @@
         }
       }
     },
-    "Mac 現在的聲音輸出不能從這裡調音量": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Lautstärke der aktuellen Tonausgabe des Mac lässt sich hier nicht ändern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The volume of your Mac’s current sound output can’t be changed here"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El volumen de la salida de sonido actual del Mac no se puede ajustar desde aquí"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le volume de la sortie audio actuelle du Mac ne peut pas être réglé ici"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Macの現在のサウンド出力は、ここから音量を調整できません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac의 현재 사운드 출력은 여기에서 음량을 조절할 수 없습니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 当前的声音输出无法在这里调节音量"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 現在的聲音輸出不能從這裡調音量"
-          }
-        }
-      }
-    },
     "Mac 的音量": {
       "localizations": {
         "de": {
@@ -469,6 +417,58 @@
         }
       }
     },
+    "在 iPhone 升級後自動開通": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Upgrade auf dem iPhone automatisch freigeschaltet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically activated after upgrading on iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se activa automáticamente tras mejorar en el iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé automatiquement après la mise à niveau sur l’iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneでアップグレードすると自動的に有効化されます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone에서 업그레이드 후 자동으로 활성화됩니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iPhone 上升级后自动开通"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iPhone 升級後自動開通"
+          }
+        }
+      }
+    },
     "尚未取得狀態": {
       "localizations": {
         "de": {
@@ -573,6 +573,58 @@
         }
       }
     },
+    "手錶翻頁需要 Presence Pro": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folienblättern auf der Watch erfordert Presence Pro"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turning slides on your watch requires Presence Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasar diapositivas con el reloj requiere Presence Pro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le défilement sur la montre requiert Presence Pro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watchでのスライド送りにはPresence Proが必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch에서 슬라이드를 넘기려면 Presence Pro가 필요합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表翻页需要 Presence Pro"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手錶翻頁需要 Presence Pro"
+          }
+        }
+      }
+    },
     "暫停 1 小時": {
       "localizations": {
         "de": {
@@ -673,58 +725,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫停 15 分鐘"
-          }
-        }
-      }
-    },
-    "用手錶翻頁、轉錶冠或兩指互點，是 Presence Pro 的功能。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folien auf der Uhr wechseln – per Tippen, Digital Crown oder Doppeltippen – ist Teil von Presence Pro."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Changing slides from your watch—by tapping, turning the Digital Crown, or double tapping—is part of Presence Pro."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasar diapositivas desde el reloj (tocando, girando la Digital Crown o con doble toque) es una función de Presence Pro."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Changer de diapositive depuis la montre (toucher, Digital Crown ou Toucher deux fois) fait partie de Presence Pro."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Watchでのスライド操作（タップ、Digital Crown、ダブルタップ）はPresence Proの機能です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Watch로 슬라이드 넘기기(탭, Digital Crown 돌리기, 이중 탭)는 Presence Pro 기능입니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用手表翻页、转动数码表冠或互点两下，是 Presence Pro 的功能。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用手錶翻頁、轉錶冠或兩指互點，是 Presence Pro 的功能。"
           }
         }
       }
@@ -885,158 +885,54 @@
         }
       }
     },
-    "請先在 iPhone 的 Presence Remote 配對 Mac": {
+    "請先在 iPhone 配對 Mac": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopple zuerst einen Mac in Presence Remote auf dem iPhone"
+            "value": "Kopple zuerst einen Mac auf dem iPhone"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair a Mac in Presence Remote on your iPhone first"
+            "value": "Pair a Mac on your iPhone first"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enlaza un Mac en Presence Remote en el iPhone"
+            "value": "Enlaza primero un Mac en el iPhone"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jumelez d’abord un Mac dans Presence Remote sur l’iPhone"
+            "value": "Jumelez d’abord un Mac sur l’iPhone"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先にiPhoneのPresence RemoteでMacをペアリングしてください"
+            "value": "先にiPhoneでMacをペアリングしてください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 iPhone의 Presence Remote에서 Mac을 페어링하세요"
+            "value": "먼저 iPhone에서 Mac을 페어링하세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请先在 iPhone 上的 Presence Remote 中配对 Mac"
+            "value": "请先在 iPhone 上配对 Mac"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請先在 iPhone 的 Presence Remote 配對 Mac"
-          }
-        }
-      }
-    },
-    "請先在 iPhone 的 Presence Remote 配對 Mac。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopple zuerst einen Mac in Presence Remote auf dem iPhone."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pair a Mac in Presence Remote on your iPhone first."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enlaza un Mac en Presence Remote en el iPhone."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jumelez d’abord un Mac dans Presence Remote sur l’iPhone."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先にiPhoneのPresence RemoteでMacをペアリングしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "먼저 iPhone의 Presence Remote에서 Mac을 페어링하세요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请先在 iPhone 上的 Presence Remote 中配对 Mac。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請先在 iPhone 的 Presence Remote 配對 Mac。"
-          }
-        }
-      }
-    },
-    "請在 iPhone 的 Presence Remote 點「簡報遙控」升級，手錶會自動開通。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe in Presence Remote auf dem iPhone auf „Präsentationssteuerung“, um das Upgrade zu kaufen. Die Uhr wird automatisch freigeschaltet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Upgrade by tapping Presenter Remote in Presence Remote on your iPhone. Your watch will be unlocked automatically."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pásate a Pro tocando “Mando de presentaciones” en Presence Remote en el iPhone. El reloj se activará automáticamente."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour passer à Presence Pro, touchez « Présentation » dans Presence Remote sur l’iPhone. La montre sera activée automatiquement."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhoneのPresence Remoteで「プレゼンリモコン」をタップしてアップグレードすると、Apple Watchでも自動的に使えるようになります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone의 Presence Remote에서 ‘프레젠테이션 리모컨’을 탭하여 업그레이드하세요. Apple Watch에서도 자동으로 사용할 수 있게 됩니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在 iPhone 上的 Presence Remote 中轻点“演示遥控”升级，手表会自动开通。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請在 iPhone 的 Presence Remote 點「簡報遙控」升級，手錶會自動開通。"
+            "value": "請先在 iPhone 配對 Mac"
           }
         }
       }
@@ -1089,6 +985,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "轉錶冠調整"
+          }
+        }
+      }
+    },
+    "這個聲音輸出不能調音量": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Lautstärke dieser Tonausgabe lässt sich nicht anpassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume can’t be adjusted for this sound output"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede ajustar el volumen de esta salida de sonido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de régler le volume pour cette sortie audio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサウンド出力は音量を調整できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사운드 출력은 음량을 조절할 수 없습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此音频输出无法调节音量"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個聲音輸出不能調音量"
           }
         }
       }

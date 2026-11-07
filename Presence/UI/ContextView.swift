@@ -26,7 +26,11 @@ struct ContextView: View {
             } header: {
                 Text("簡報")
             } footer: {
-                Text("Keynote、PowerPoint 或 Folium 播放簡報時，就算你走到台前、訊號變弱，也不會把投影中的畫面鎖住；結束播放後如果你不在附近，會馬上鎖定。瀏覽器裡的 Google 簡報和預覽程式的幻燈片秀偵測不到（和全螢幕看影片分不出來），請用 iPhone 的簡報遙控，或從選單列暫停。")
+                Notes(
+                    ("play.rectangle", "Keynote、PowerPoint、Folium 播放時不鎖定"),
+                    ("lock", "結束播放後，人不在就馬上鎖定"),
+                    ("globe", "Google 簡報、預覽程式偵測不到，請用手機簡報遙控或暫停")
+                )
             }
 
             Section {
@@ -63,7 +67,10 @@ struct ContextView: View {
             } header: {
                 Text("信任的網路")
             } footer: {
-                Text("連上這些網路時不會自動鎖定，例如家裡。Presence 用路由器的硬體位址辨識網路，不需要定位權限。")
+                Notes(
+                    ("wifi", "連上這些網路時不自動鎖定"),
+                    ("location.slash", "用路由器的硬體位址辨識，不需要定位權限")
+                )
             }
 
             Section {
@@ -75,7 +82,7 @@ struct ContextView: View {
             } header: {
                 Text("電源")
             } footer: {
-                Text("接著電源時通常放在固定的地方，例如家裡的書桌；帶出門用電池時才自動鎖定。")
+                Text("接著電源時不自動鎖定，用電池才鎖定")
             }
 
             Section {
@@ -95,13 +102,16 @@ struct ContextView: View {
             } header: {
                 Text("時段")
             } footer: {
-                Text("例如只在上班時間自動鎖定。開始晚於結束表示跨過午夜，例如 22:00 到 06:00。")
+                Text("開始晚於結束表示跨過午夜")
             }
 
             Section {
                 Toggle("情境符合時也暫停自動解鎖", isOn: $model.preferences.context.alsoSuspendUnlock)
             } footer: {
-                Text("預設只暫停自動鎖定，回來時仍會自動解鎖。情境結束時如果裝置不在附近，會立刻鎖定。")
+                Notes(
+                    ("lock.open", "預設只暫停鎖定，回來仍會解鎖"),
+                    ("lock", "情境結束時人不在，會立刻鎖定")
+                )
             }
         }
         .formStyle(.grouped)
@@ -113,9 +123,9 @@ struct ContextView: View {
             Button("取消", role: .cancel) {}
         } message: {
             if model.currentNetwork?.isShared == true {
-                Text("注意：這個網路的路由器使用企業或旅館常見的共用位址，其他地方的網路可能被誤認成同一個。建議只信任家裡這類自己的網路。")
+                Text("共用位址：別處的網路可能被當成同一個，建議只信任自己的網路")
             } else {
-                Text("連上這個網路時，Presence 不會自動鎖定。")
+                Text("連上時不自動鎖定")
             }
         }
     }

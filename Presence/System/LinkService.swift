@@ -84,6 +84,10 @@ final class LinkService: NSObject {
     @ObservationIgnored var onCommand: ((LinkCommand) -> CommandRefusal?)?
     /// 雷射筆與聚光燈的位置（連續送來，不回覆）。
     @ObservationIgnored var onPointer: ((PointerUpdate) -> Void)?
+    /// 觸控板與鍵盤的事件（連續送來，不回覆）。
+    @ObservationIgnored var onInput: (([InputEvent], Date) -> Void)?
+    /// 正在送觸控板與鍵盤事件的裝置斷線了：拖曳中斷線的話，Mac 上的滑鼠鍵要放開。
+    @ObservationIgnored var onInputDisconnected: (() -> Void)?
     /// 已配對的裝置連上並打過招呼。
     @ObservationIgnored var onDeviceConnected: ((String) -> Void)?
     /// 提供目前狀態給通知用；event 由呼叫端帶入。
@@ -101,6 +105,9 @@ final class LinkService: NSObject {
     @ObservationIgnored private var sessions: [UUID: Session] = [:]
     @ObservationIgnored private var guards: [UUID: ReplayGuard] = [:]
     @ObservationIgnored private var pointerGuards: [UUID: PointerGuard] = [:]
+    @ObservationIgnored private var inputGuards: [UUID: PointerGuard] = [:]
+    /// 正在送觸控板與鍵盤事件的連線。手錶連上又斷開很平常，不能因此放開 iPhone 正在拖曳的滑鼠鍵。
+    @ObservationIgnored private var inputCentral: UUID?
     @ObservationIgnored private var keys: [UUID: Data] = [:]
     @ObservationIgnored private var challenge: PendingChallenge?
 
@@ -181,6 +188,7 @@ final class LinkService: NSObject {
         keys[id] = nil
         guards[id] = nil
         pointerGuards[id] = nil
+        inputGuards[id] = nil
         connected[id] = nil
         for (centralID, session) in sessions where session.pairingID == id {
             sessions[centralID]?.pairingID = nil
@@ -287,6 +295,11 @@ final class LinkService: NSObject {
         case .lock, .pause, .resume, .presenter, .presentation, .goToSlide, .presentationTimer, .volume:
             touch(frame.pairingID)
             refusal = onCommand?(request.command)
+        case .remoteInput(let active):
+            touch(frame.pairingID)
+            // 預設的連線間隔約 30 毫秒，手指移動感覺得出來；只在觸控板畫面打開時調低，省電
+            manager?.setDesiredConnectionLatency(active ? .low : .medium, for: central)
+            refusal = onCommand?(request.command)
         case .confirm(let response):
             touch(frame.pairingID)
             if let pending = challenge, pending.challenge.accepts(response, at: Date(), within: pending.lifetime) {
@@ -314,6 +327,22 @@ final class LinkService: NSObject {
         guard guardian.accept(update, now: Date()) else { return }
         pointerGuards[pairingID] = guardian
         onPointer?(update)
+    }
+
+    /// 觸控板與鍵盤的一筆事件：要是已配對的裝置、解得開、而且比上一筆新。
+    private func handleInput(_ data: Data, from central: CBCentral) {
+        guard let pairingID = PointerFrame.pairingID(of: data), devices.contains(where: { $0.id == pairingID }),
+              let key = key(for: pairingID), let packet = InputFrame.open(data, key: .init(data: key)) else { return }
+        var guardian = inputGuards[pairingID] ?? PointerGuard()
+        guard guardian.accept(sentAt: packet.sentAt, now: Date()) else { return }
+        inputGuards[pairingID] = guardian
+        inputCentral = central.identifier
+        onInput?(packet.events, packet.sentAt)
+    }
+
+    private func inputDisconnected() {
+        inputCentral = nil
+        onInputDisconnected?()
     }
 
     private func register(_ id: UUID, name: String) {
@@ -355,9 +384,12 @@ final class LinkService: NSObject {
             // 雷射筆的位置：寫入不等回覆，一秒約 30 筆
             let pointer = CBMutableCharacteristic(type: CBUUID(string: LinkIdentifiers.pointer),
                                                   properties: [.writeWithoutResponse], value: nil, permissions: [.writeable])
+            // 觸控板與鍵盤：一樣不等回覆，手機排隊送，不會掉
+            let input = CBMutableCharacteristic(type: CBUUID(string: LinkIdentifiers.input),
+                                                properties: [.writeWithoutResponse], value: nil, permissions: [.writeable])
             statusCharacteristic = status
             let service = CBMutableService(type: CBUUID(string: LinkIdentifiers.service), primary: true)
-            service.characteristics = [command, status, pointer]
+            service.characteristics = [command, status, pointer, input]
             manager.add(service)
         } else if !manager.isAdvertising {
             manager.startAdvertising([CBAdvertisementDataServiceUUIDsKey: [CBUUID(string: LinkIdentifiers.service)]])
@@ -375,6 +407,7 @@ extension LinkService: CBPeripheralManagerDelegate {
                 statusCharacteristic = nil
                 sessions = [:]
                 connected = [:]
+                inputDisconnected()
             }
         }
     }
@@ -389,12 +422,15 @@ extension LinkService: CBPeripheralManagerDelegate {
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
         nonisolated(unsafe) let requests = requests // 回呼本來就在主執行緒
         MainActor.assumeIsolated {
-            // 雷射筆的位置不等回覆，也不能回覆
+            // 雷射筆的位置、觸控板與鍵盤的事件不等回覆，也不能回覆
             let pointerUUID = CBUUID(string: LinkIdentifiers.pointer)
-            for request in requests where request.characteristic.uuid == pointerUUID {
-                if let value = request.value { handlePointer(value) }
+            let inputUUID = CBUUID(string: LinkIdentifiers.input)
+            for request in requests {
+                guard let value = request.value else { continue }
+                if request.characteristic.uuid == pointerUUID { handlePointer(value) }
+                if request.characteristic.uuid == inputUUID { handleInput(value, from: request.central) }
             }
-            let requests = requests.filter { $0.characteristic.uuid != pointerUUID }
+            let requests = requests.filter { $0.characteristic.uuid != pointerUUID && $0.characteristic.uuid != inputUUID }
             var ok = true
             for request in requests {
                 guard let value = request.value, handle(value, from: request.central) else {
@@ -424,6 +460,7 @@ extension LinkService: CBPeripheralManagerDelegate {
                 if others.isEmpty { connected[pairingID] = nil }
             }
             sessions[id] = nil
+            if id == inputCentral { inputDisconnected() }
         }
     }
 

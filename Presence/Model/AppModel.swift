@@ -126,6 +126,13 @@ final class AppModel {
     private(set) var pendingLock: PendingLock?
     /// 簡報開始時設的暫停到期時間（見 isPresenting）。
     private var presentingUntil: Date?
+    @ObservationIgnored private let remoteInput = RemoteInput()
+    /// 手機的觸控板畫面開著（用來記錄開始與結束）。
+    @ObservationIgnored private var remoteInputActive = false
+    /// 上一次確認可以接受遠端操作的時間。
+    @ObservationIgnored private var remoteInputChecked: Date?
+    /// 遠端操作設的暫停到什麼時候；使用者自己暫停、或正在簡報時不會設。
+    @ObservationIgnored private var remoteInputPausedUntil: Date?
     /// 簡報計時：手機設定，Mac 轉給所有連著的手機與手錶（見 LinkCommand.presentationTimer）。
     private var presentationStartedAt: Date?
     private var presentationMinutes: Int?
@@ -201,6 +208,8 @@ final class AppModel {
         link.statusProvider = { [weak self] in self?.linkStatus ?? LinkStatus(macName: "Mac", presence: .waiting, summary: "", locked: false) }
         link.onCommand = { [weak self] command in self?.handleRemote(command) ?? nil }
         link.onPointer = { [weak self] update in self?.showPointer(update) }
+        link.onInput = { [weak self] events, sentAt in self?.handleRemoteInput(events, sentAt: sentAt) }
+        link.onInputDisconnected = { [weak self] in self?.endRemoteInput() }
         link.onDeviceConnected = { [weak self] _ in self?.companionDidConnect() }
         link.start()
 
@@ -961,7 +970,8 @@ final class AppModel {
             pointer: preferences.allowPresenter ? true : nil,
             screenAspect: preferences.allowPresenter ? pointerScreenAspect : nil,
             highlighter: preferences.allowPresenter ? true : nil,
-            volume: preferences.allowPresenter ? SystemVolume.current : nil
+            volume: preferences.allowPresenter ? SystemVolume.current : nil,
+            remoteInput: remoteInputSupport.rawValue
         )
     }
 
@@ -995,7 +1005,7 @@ final class AppModel {
     /// 允許簡報遙控時才告訴手機 Mac 正在使用哪個 App（按鍵會送到那裡）。
     /// 只算一般的 App：關掉 Keynote 文件後，系統的背景程式（storeuid）曾短暫被當成最前面的 App（2026-10-16 實測）。
     private var front: (name: String?, presents: Bool?) {
-        guard preferences.allowPresenter, let app = NSWorkspace.shared.frontmostApplication,
+        guard preferences.allowPresenter || preferences.allowRemoteInput, let app = NSWorkspace.shared.frontmostApplication,
               app.activationPolicy == .regular else { return (nil, nil) }
         return (app.localizedName, app.bundleIdentifier.map(PresenterKeys.presentationApps.contains) ?? false)
     }
@@ -1031,6 +1041,10 @@ final class AppModel {
             // 不送按鍵，不需要輔助使用權限
             guard preferences.allowPresenter else { return .presenterNotAllowed }
             guard SystemVolume.change(change) else { return .volumeNotAdjustable }
+        case .remoteInput(let active):
+            // 能不能用由 `LinkStatus.remoteInput` 告訴手機，這裡只是開始或結束
+            if active, preferences.allowRemoteInput { beginRemoteInput() }
+            if !active { endRemoteInput() }
         case .hello, .status, .confirm:
             break
         }
@@ -1104,12 +1118,104 @@ final class AppModel {
         log.add(.info, String(localized: "結束簡報，恢復自動鎖定與解鎖"))
     }
 
+    // MARK: - 觸控板與鍵盤
+
+    private var remoteInputSupport: RemoteInputSupport {
+        guard preferences.allowRemoteInput else { return .disabled }
+        return accessibilityGranted ? .enabled : .noAccessibility
+    }
+
+    /// 最後一次操作後這麼久內不自動鎖定：坐在沙發上用手機操作接電視的 Mac，訊號弱也不該被鎖。
+    /// 手機放下、人走掉，過了這段時間就恢復。
+    private static let remoteInputPause: TimeInterval = 120
+
+    private func beginRemoteInput() {
+        guard !remoteInputActive else { return }
+        remoteInputActive = true
+        log.add(.info, String(localized: "iPhone 開始用觸控板與鍵盤操作這台 Mac"))
+    }
+
+    /// 關掉畫面或斷線：放開按著的鍵，恢復自動鎖定。
+    private func endRemoteInput() {
+        remoteInput.reset()
+        guard remoteInputActive else { return }
+        remoteInputActive = false
+        remoteInputChecked = nil
+        if let until = remoteInputPausedUntil, automation.pausedUntil == until {
+            // 游標在動時藍牙不掃描（`yieldRadio`），訊號可能斷了好一陣子。馬上恢復的話，
+            // 人坐在電腦前也會被當成離開而鎖定：多留幾秒，等掃描恢復、收到新訊號再判斷
+            automation.pause(until: Date().addingTimeInterval(Self.scanRecovery))
+            now = Date()
+        }
+        remoteInputPausedUntil = nil
+        log.add(.info, String(localized: "iPhone 結束操作這台 Mac"))
+    }
+
+    /// 只有移動和捲動時，檢查的結果可以沿用一下（一秒幾十筆）；按鍵、打字、點擊每一筆都重新檢查，
+    /// 寧可不送，也不要打進登入畫面。
+    private func remoteInputIsAllowed(for events: [InputEvent]) -> Bool {
+        let harmless = events.allSatisfy {
+            switch $0 {
+            case .move, .scroll, .scrollEnded, .stopScrolling: true
+            default: false
+            }
+        }
+        if harmless, let checked = remoteInputChecked, Date().timeIntervalSince(checked) < 0.25 { return true }
+        guard preferences.allowRemoteInput, Accessibility.isTrusted,
+              ScreenSession.queryLocked() == false, !ScreenSession.loginWindowIsFrontmost else {
+            remoteInputChecked = nil
+            return false
+        }
+        remoteInputChecked = Date()
+        return true
+    }
+
+    private func handleRemoteInput(_ events: [InputEvent], sentAt: Date) {
+        guard remoteInputIsAllowed(for: events) else {
+            remoteInput.reset()
+            return
+        }
+        beginRemoteInput()
+        extendRemoteInputPause()
+        if events.contains(where: Self.needsSmoothDelivery) {
+            bluetooth.yieldRadio(for: Self.radioYield)
+        }
+        remoteInput.handle(events, sentAt: sentAt)
+    }
+
+    /// 停止移動後多久恢復藍牙掃描。
+    private static let radioYield: TimeInterval = 3
+    /// 結束遠端操作後再暫停多久：要夠掃描恢復（`radioYield`）再收到幾筆訊號。
+    private static let scanRecovery: TimeInterval = 10
+
+    /// 游標和捲動才在意封包準不準時；打字晚幾十毫秒感覺不出來。
+    private static func needsSmoothDelivery(_ event: InputEvent) -> Bool {
+        switch event {
+        case .move, .scroll: true
+        default: false
+        }
+    }
+
+    private func extendRemoteInputPause() {
+        let until = Date().addingTimeInterval(Self.remoteInputPause)
+        if let current = automation.pausedUntil, current != remoteInputPausedUntil {
+            // 使用者自己暫停或正在簡報，時間比較長：不要蓋掉
+            if current > until { return }
+        } else if let mine = remoteInputPausedUntil, until.timeIntervalSince(mine) < 5 {
+            return // 一秒幾十筆，過幾秒才延長一次
+        }
+        automation.pause(until: until)
+        remoteInputPausedUntil = until
+        now = Date()
+    }
+
     /// 狀態有實質改變才推送（訊號強度每秒都在變，不算）。
     private func pushLinkStatusIfChanged() {
         let s = linkStatus
         let signature = [s.presence.rawValue, "\(s.locked)", "\(s.pausedUntil?.timeIntervalSince1970 ?? 0)", "\(nearDeviceNames)",
                          s.presenter?.rawValue ?? "", s.frontApp ?? "", "\(s.presentationStartedAt?.timeIntervalSince1970 ?? 0)",
-                         "\(s.presentationMinutes ?? 0)", s.volume.map { "\($0.level)\($0.muted)\($0.adjustable)" } ?? ""]
+                         "\(s.presentationMinutes ?? 0)", s.volume.map { "\($0.level)\($0.muted)\($0.adjustable)" } ?? "",
+                         s.remoteInput ?? ""]
             .joined(separator: "|")
         guard signature != lastLinkSignature else { return }
         lastLinkSignature = signature

@@ -143,7 +143,7 @@ private struct BlockedUnlockRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red).frame(width: 18)
-            Text("連續自動解鎖失敗，已停止自動解鎖。如果改過登入密碼，請到「鎖定與解鎖」重新設定。")
+            Text("自動解鎖已停止。改過密碼的話，請到「鎖定與解鎖」重新設定")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -197,13 +197,13 @@ private struct UnlockSecurityRow: View {
 
     private var message: String {
         if model.link.devices.isEmpty {
-            return String(localized: "自動解鎖只看訊號強弱。配對 iPhone 後，可以要求它先加密確認，比較安全。")
+            return String(localized: "配對 iPhone 可加上加密確認，比較安全")
         }
         guard model.requiresCompanionConfirmation else {
-            return String(localized: "自動解鎖只看訊號強弱，iPhone 加密確認已關閉。")
+            return String(localized: "iPhone 加密確認已關閉")
         }
         if connectedNames.isEmpty {
-            return String(localized: "已配對的 iPhone 目前沒有連上：回來時不會自動解鎖，要用 Apple Watch、Touch ID 或密碼。")
+            return String(localized: "iPhone 沒連上：回來時要用 Apple Watch、Touch ID 或密碼")
         }
         return String(localized: "自動解鎖前會先請 \(AppModel.list(connectedNames)) 加密確認。")
     }
@@ -272,7 +272,7 @@ private struct SignalChart: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Text("灰點是每一筆收到的訊號，線是取中位數後的結果。線要高於綠色虛線才會解鎖，低於橘色虛線一段時間就會鎖定。")
+            Text("線高於綠線解鎖，低於橘線一段時間鎖定")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -325,7 +325,7 @@ private struct CombinedSignalChart: View {
             .frame(height: 220)
             Text(unlock.count == 1 && lock.count == 1
                  ? String(localized: "綠色虛線是解鎖門檻，橘色虛線是鎖定門檻。")
-                 : String(localized: "各裝置的門檻不同，可以到「裝置」或「鎖定與解鎖」查看。"))
+                 : String(localized: "各裝置門檻不同，到「鎖定與解鎖」查看"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -441,11 +441,11 @@ private struct SetupChecklist: View {
 
     private func detail(_ item: AppModel.SetupItem) -> String {
         switch item {
-        case .bluetooth: String(localized: "到「系統設定 › 隱私權與安全性 › 藍牙」打開 Presence。")
-        case .device: String(localized: "通常是你的 iPhone，也可以再加上 Apple Watch。")
-        case .accessibility: String(localized: "自動解鎖要模擬鍵盤輸入密碼，需要這個權限。到「系統設定 › 隱私權與安全性 › 輔助使用」打開 Presence。")
-        case .password: String(localized: "自動解鎖時用來輸入。會先驗證是否正確，再存進鑰匙圈。")
-        case .legacyApp: String(localized: "兩個 App 同時執行會互相干擾。結束前，記得在舊版的選單關掉「登入時啟動」。")
+        case .bluetooth: String(localized: "到「系統設定 › 隱私權與安全性 › 藍牙」打開 Presence")
+        case .device: String(localized: "通常是 iPhone，也可加上 Apple Watch")
+        case .accessibility: String(localized: "到「系統設定 › 隱私權與安全性 › 輔助使用」打開 Presence")
+        case .password: String(localized: "驗證後存進鑰匙圈，自動解鎖時輸入")
+        case .legacyApp: String(localized: "兩個同時執行會互相干擾，請先在舊版關掉「登入時啟動」")
         case .location:
             moveError ?? String(localized: "Presence 目前在「\(InstallLocation.currentFolder)」。不在「應用程式」資料夾時，Mac 睡眠後可能被系統結束，登入時也可能開不起來。")
         }

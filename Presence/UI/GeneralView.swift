@@ -28,7 +28,7 @@ struct GeneralView: View {
             } header: {
                 Text("啟動")
             } footer: {
-                Text("打開後，Presence 意外結束（例如當機或被系統結束）時也會自動重新開啟；從選單結束則不會。")
+                Text("當機或被系統結束時自動重開，從選單結束則不會")
             }
 
             Section {
@@ -41,7 +41,10 @@ struct GeneralView: View {
             } header: {
                 Text("快捷鍵與捷徑")
             } footer: {
-                Text("在任何 App 裡按下快捷鍵就會立即鎖定。「捷徑」App 裡也有 Presence 的動作（立即鎖定、暫停、恢復、取得狀態），可以接進自動化，或在終端機用 shortcuts run 執行。")
+                Notes(
+                    ("keyboard", "在任何 App 按下就立即鎖定"),
+                    ("square.stack.3d.up", "「捷徑」App 也能鎖定、暫停、恢復、取得狀態")
+                )
             }
 
             Section {
@@ -56,13 +59,13 @@ struct GeneralView: View {
             } header: {
                 Text("自動執行捷徑")
             } footer: {
-                Text("Presence 鎖定時執行「離開時」的捷徑，之後解鎖時執行「回來時」的捷徑。例如離開時開啟專注模式、把 Slack 狀態改成離座、關燈，回來時再恢復。")
+                Text("鎖定時執行「離開時」，解鎖時執行「回來時」")
             }
 
             Section {
                 Toggle("裝置不在時有人手動解鎖，就拍一張照片", isOn: photoBinding)
                 if cameraDenied {
-                    Text("沒有相機權限，請到「系統設定 › 隱私權與安全性 › 相機」打開 Presence。")
+                    Text("到「系統設定 › 隱私權與安全性 › 相機」打開 Presence")
                         .font(.callout).foregroundStyle(.red)
                 }
                 LabeledContent("照片位置") {
@@ -76,7 +79,11 @@ struct GeneralView: View {
             } header: {
                 Text("拍照存證")
             } footer: {
-                Text("照片只存在這台 Mac 上，30 天後自動刪除，可以在「紀錄」頁查看。拍照時相機的綠燈會亮。如果你自己用 Touch ID 解鎖時剛好偵測不到裝置，也會拍到你自己。")
+                Notes(
+                    ("internaldrive", "照片只存在這台 Mac，30 天後刪除，可在「紀錄」查看"),
+                    ("video", "拍照時相機的綠燈會亮"),
+                    ("touchid", "自己用 Touch ID 解鎖時若偵測不到裝置，也會拍到你")
+                )
             }
 
             Section {
@@ -84,7 +91,7 @@ struct GeneralView: View {
             } header: {
                 Text("播放")
             } footer: {
-                Text("適用於 Music、Spotify、瀏覽器影片等出現在「正在播放」的內容。")
+                Text("Music、Spotify、瀏覽器影片都適用")
             }
 
             Section {
@@ -95,7 +102,10 @@ struct GeneralView: View {
             } header: {
                 Text("藍牙")
             } footer: {
-                Text("主動模式會連線到裝置定期讀取訊號，數值比較穩定，但可能干擾藍牙鍵盤、滑鼠、耳機或個人熱點。被動模式只收廣播訊號，不會干擾其他設備。")
+                Notes(
+                    ("bolt.horizontal", "主動模式較穩定，但可能干擾藍牙鍵盤、耳機或個人熱點"),
+                    ("ear", "被動模式只收廣播，不干擾其他裝置")
+                )
             }
 
             Section {
@@ -115,7 +125,11 @@ struct GeneralView: View {
             } header: {
                 Text("事件腳本")
             } footer: {
-                Text("在這個位置放一個名為 event 的可執行檔，鎖定或解鎖時會帶參數執行：away（訊號變弱而鎖定）、lost（收不到訊號而鎖定）、unlocked（自動解鎖）、intruded（裝置不在時被手動解鎖）。第二個參數是當時的訊號強度。與 BLEUnlock 相容。")
+                Notes(
+                    ("terminal", "放一個名為 event 的可執行檔，鎖定或解鎖時執行，與 BLEUnlock 相容"),
+                    ("1.circle", "參數一：away、lost、unlocked、intruded"),
+                    ("2.circle", "參數二：訊號強度")
+                )
             }
 
             Section("權限") {
