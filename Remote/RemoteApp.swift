@@ -12,11 +12,13 @@ struct RemoteApp: App {
         WindowGroup {
             Group {
                 if model.pairing == nil {
-                    OnboardingView(model: model)
+                    OnboardingView(model: model).transition(.opacity)
                 } else {
-                    ControlView(model: model)
+                    ControlView(model: model).transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
             }
+            // 配對成功、取消配對：兩個畫面淡入淡出，不要硬切
+            .animation(.smooth(duration: 0.45), value: model.pairing == nil)
             .task { await RemoteModel.requestNotificationPermission() }
             // 打開 App 就是要用：還沒連上的話不要只等系統的待命連線，馬上搜尋 Mac
             .onChange(of: scenePhase) { _, phase in
@@ -138,6 +140,8 @@ struct ControlView: View {
     @State private var showingIntro = false
     @State private var successCount = 0
     @AppStorage("seenPresenterIntro") private var seenPresenterIntro = false
+    /// 卡片放大成整個畫面、關掉時縮回卡片。
+    @Namespace private var zoom
     private var store: ProStore { .shared }
 
     var body: some View {
@@ -151,7 +155,7 @@ struct ControlView: View {
                     HStack(spacing: 12) {
                         Button { run(.lock) } label: {
                             ActionCard(title: "立即鎖定", detail: Text("鎖定 \(model.pairing?.macName ?? "Mac")"),
-                                       symbol: "lock.fill", style: .lock)
+                                       symbol: "lock.fill", style: .lock, bounce: successCount)
                         }
                         .buttonStyle(CardPressStyle())
 
@@ -160,23 +164,29 @@ struct ControlView: View {
                                        symbol: "play.rectangle.fill", style: .presenter, badge: store.isPro ? nil : "PRO")
                         }
                         .buttonStyle(CardPressStyle())
+                        .matchedTransitionSource(id: ZoomSource.presenter, in: zoom) { $0.clipShape(.rect(cornerRadius: 26)) }
                     }
 
                     Button { openRemoteInput() } label: {
                         RemoteInputCard(badge: store.isPro ? nil : "PRO")
                     }
                     .buttonStyle(CardPressStyle())
+                    .matchedTransitionSource(id: ZoomSource.remoteInput, in: zoom) { $0.clipShape(.rect(cornerRadius: 26)) }
 
                     PauseRow(status: status) { run($0) }
 
                     if model.busy {
-                        ProgressView()
+                        ProgressView().transition(.opacity)
                     } else if let error = model.lastError {
                         Text(error).font(.callout).foregroundStyle(.red).multilineTextAlignment(.center)
+                            .transition(.opacity.combined(with: .offset(y: 8)))
                     }
 
                 }
                 .padding()
+                .animation(.smooth(duration: 0.3), value: model.busy)
+                .animation(.smooth(duration: 0.3), value: model.lastError)
+                .animation(.smooth(duration: 0.35), value: status?.pausedUntil)
             }
             .navigationTitle(model.pairing?.macName ?? "Presence")
             .toolbar {
@@ -192,8 +202,17 @@ struct ControlView: View {
                     if wantsPresenter { openPresenter() }
                 }
             }
-            .fullScreenCover(isPresented: $presenting) { PresenterView(model: model) }
-            .fullScreenCover(isPresented: $controlling) { RemoteInputView(model: model) }
+            // 放大過場預設可以往下滑關掉；這兩個畫面整面都在收手勢（翻頁、移游標），要關掉
+            .fullScreenCover(isPresented: $presenting) {
+                PresenterView(model: model)
+                    .navigationTransition(.zoom(sourceID: ZoomSource.presenter, in: zoom))
+                    .interactiveDismissDisabled()
+            }
+            .fullScreenCover(isPresented: $controlling) {
+                RemoteInputView(model: model)
+                    .navigationTransition(.zoom(sourceID: ZoomSource.remoteInput, in: zoom))
+                    .interactiveDismissDisabled()
+            }
             .onAppear {
                 #if DEBUG
                 // 量藍牙表現時直接打開觸控板畫面，不用人點
@@ -255,6 +274,8 @@ private struct ActionCard: View {
     let symbol: String
     let style: Style
     var badge: String?
+    /// 數字變了，圖示彈一下（鎖定成功）。
+    var bounce = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -262,6 +283,7 @@ private struct ActionCard: View {
                 Image(systemName: symbol)
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(.white)
+                    .symbolEffect(.bounce, value: bounce)
                     .frame(width: 48, height: 48)
                     .background {
                         switch style {
@@ -276,7 +298,8 @@ private struct ActionCard: View {
                         .foregroundStyle(.black)
                         .padding(.horizontal, 7).padding(.vertical, 3)
                         .background(LinearGradient.stageOrange, in: Capsule())
-                } else {
+                } else if style == .presenter {
+                    // 鎖定是按了就做，不是進下一頁，所以不放箭頭
                     Image(systemName: "chevron.forward")
                         .font(.footnote.weight(.bold))
                         .foregroundStyle(.white.opacity(0.6))
@@ -314,6 +337,10 @@ private struct ActionCard: View {
         .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .combine)
     }
+}
+
+private enum ZoomSource: Hashable {
+    case presenter, remoteInput
 }
 
 private enum PaywallSource: Identifiable {
@@ -431,39 +458,48 @@ struct StatusCard: View {
     let lastUpdate: Date?
 
     var body: some View {
-        VStack(spacing: 12) {
-            let presence = status?.presence ?? .waiting
+        let presence = status?.presence ?? .waiting
+        // 一橫列：狀態只要瞄一眼，把畫面留給下面的按鈕
+        HStack(spacing: 14) {
             Image(systemName: presence.symbol)
-                .font(.system(size: 34, weight: .medium))
+                .font(.system(size: 24, weight: .medium))
                 .foregroundStyle(presence.tint)
-                .frame(width: 76, height: 76)
+                .frame(width: 56, height: 56)
                 .background(presence.tint.opacity(0.15), in: .circle)
                 .contentTransition(.symbolEffect(.replace))
-            Text(status?.displaySummary ?? String(localized: "還沒有收到 Mac 的狀態"))
-                .font(.title3.weight(.semibold))
-                .multilineTextAlignment(.center)
-            HStack(spacing: 8) {
-                if status?.locked == true {
-                    Label("Mac 已鎖定", systemImage: "lock.fill")
-                        .font(.caption.weight(.medium))
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(.orange.opacity(0.15), in: .capsule)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(status?.displayHeadline ?? String(localized: "還沒有收到 Mac 的狀態"))
+                    .font(.headline)
+                    .contentTransition(.opacity)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    if status?.locked == true {
+                        Label("Mac 已鎖定", systemImage: "lock.fill")
+                            .font(.caption.weight(.medium))
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(.orange.opacity(0.15), in: .capsule)
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    }
+                    Label(connection.title, systemImage: connection == .connected ? "dot.radiowaves.left.and.right" : "antenna.radiowaves.left.and.right.slash")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .contentTransition(.symbolEffect(.replace))
                 }
-                Label(connection.title, systemImage: connection == .connected ? "dot.radiowaves.left.and.right" : "antenna.radiowaves.left.and.right.slash")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                // 剛更新不用講，資料舊了才要提醒
+                if let lastUpdate, Date().timeIntervalSince(lastUpdate) > 60 {
+                    Text("更新於 \(lastUpdate.formatted(.relative(presentation: .named)))")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
             }
-            .frame(minHeight: 24) // 出現「Mac 已鎖定」時，卡片高度不變
-            // 剛更新不用講，資料舊了才要提醒
-            if let lastUpdate, Date().timeIntervalSince(lastUpdate) > 60 {
-                Text("更新於 \(lastUpdate.formatted(.relative(presentation: .named)))")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-            }
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(.background.secondary, in: .rect(cornerRadius: 20))
+        .animation(.smooth(duration: 0.35), value: status?.displayHeadline)
+        .animation(.smooth(duration: 0.35), value: status?.locked)
+        .animation(.smooth(duration: 0.35), value: connection)
     }
 }
 

@@ -11,10 +11,12 @@ struct OverviewView: View {
             VStack(alignment: .leading, spacing: 20) {
                 if !model.pendingSetup.isEmpty {
                     SetupChecklist(model: model, selection: $selection)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
                 }
                 StatusHeader(model: model)
                 if model.automation.isBlockedByFailures {
                     BlockedUnlockRow(model: model)
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
                 }
                 UnlockSecurityRow(model: model, selection: $selection)
                 switch model.preferences.devices.count {
@@ -25,6 +27,9 @@ struct OverviewView: View {
                 RecentEvents(log: model.log, selection: $selection)
             }
             .padding(24)
+            // 設定做完、解鎖被停用：整塊出現或消失時，下面的內容滑過去，不要跳
+            .animation(.smooth(duration: 0.35), value: model.pendingSetup)
+            .animation(.smooth(duration: 0.35), value: model.automation.isBlockedByFailures)
             .frame(maxWidth: 860, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
@@ -74,9 +79,11 @@ private struct StatusHeader: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.title2.weight(.semibold))
+                    .contentTransition(.opacity)
                 Text(detail)
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
             }
 
             Spacer()
@@ -103,6 +110,10 @@ private struct StatusHeader: View {
         }
         .padding(16)
         .background(.background.secondary, in: .rect(cornerRadius: 14))
+        // 狀態換了（在附近、離開中、已暫停）：圖示顏色、文字、按鈕一起漸變
+        .animation(.smooth(duration: 0.35), value: title)
+        .animation(.smooth(duration: 0.35), value: detail)
+        .animation(.smooth(duration: 0.35), value: model.isPaused)
     }
 
     private var title: String {
@@ -354,8 +365,11 @@ private struct RecentEvents: View {
             }
             ForEach(recent) { entry in
                 EventRow(entry: entry)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
+        // 新事件從上面滑進來
+        .animation(.smooth(duration: 0.35), value: log.entries.last?.id)
         .padding(16)
         .background(.background.secondary, in: .rect(cornerRadius: 14))
     }

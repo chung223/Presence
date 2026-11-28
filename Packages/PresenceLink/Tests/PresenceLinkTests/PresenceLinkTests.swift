@@ -348,6 +348,7 @@ struct StatusDetailTests {
         let decoded = try WatchMessage.decode(LinkStatus.self, from: JSONSerialization.data(withJSONObject: json))
         #expect(decoded.detail == nil)
         #expect(decoded.displaySummary == "Apple Watch 在附近 · -52 dBm")
+        #expect(decoded.displayHeadline == "Apple Watch 在附近")
     }
 
     @Test("認不得的種類（新版 Mac）退回 Mac 組好的文字")

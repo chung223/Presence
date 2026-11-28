@@ -75,4 +75,13 @@ extension LinkStatus {
     public var displaySummary: String {
         detail?.localizedSummary ?? summary
     }
+
+    /// 同一行狀態，但不帶訊號強度（「 · -52 dBm」）：給主畫面這種只要知道「在不在」的地方。
+    public var displayHeadline: String {
+        if var detail, detail.rssi != nil {
+            detail.rssi = nil
+            if let text = detail.localizedSummary { return text }
+        }
+        return displaySummary.replacing(/\ · -?\d+ dBm/, with: "")
+    }
 }
