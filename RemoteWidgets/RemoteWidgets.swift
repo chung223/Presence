@@ -76,13 +76,13 @@ struct MacStatusView: View {
         VStack(spacing: 4) {
             Image(systemName: "laptopcomputer.slash")
             if family != .accessoryCircular {
-                Text("先在 App 配對 Mac").font(.caption)
+                Text("請先打開 App 配對 Mac").font(.caption).multilineTextAlignment(.center)
             }
         }
     }
 
     private var summary: String {
-        guard let status else { return String(localized: "還沒有狀態") }
+        guard let status else { return String(localized: "還沒連上 Mac") }
         return status.displaySummary.isEmpty ? status.macName : status.displaySummary
     }
 
@@ -206,11 +206,11 @@ struct LockMacControl: ControlWidget {
 struct PausePresenceControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.chung.presence.remote.pause", provider: PausedValueProvider()) { paused in
-            ControlWidgetToggle("暫停 Presence", isOn: paused, action: SetPresencePausedIntent()) { isOn in
+            ControlWidgetToggle("暫停 1 小時", isOn: paused, action: SetPresencePausedIntent()) { isOn in
                 Label(isOn ? "暫停 1 小時" : "自動鎖定中", systemImage: isOn ? "pause.circle.fill" : "lock.shield")
             }
         }
-        .displayName("暫停 Presence")
+        .displayName("暫停 1 小時")
         .description("打開後一小時內，Mac 不會自動鎖定也不會自動解鎖。")
     }
 }

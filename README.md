@@ -38,8 +38,8 @@ https://github.com/user-attachments/assets/ed99e2bb-de2b-4e57-80bd-02ce0df88796
 
 | | |
 |---|---|
-| <img src="docs/images/mac/zh-Hant-overview.png" alt="總覽"> | <img src="docs/images/mac/zh-Hant-devices.png" alt="裝置"> |
-| **總覽**：誰在附近、最近 3 分鐘的訊號和最近的事件 | **裝置**：同時監控 iPhone 和 Apple Watch，各自的門檻 |
+| <img src="docs/images/mac/zh-Hant-overview.png" alt="總覽"> | <img src="docs/images/mac/zh-Hant-devices.png" alt="靠近感應"> |
+| **總覽**：誰在附近、最近 3 分鐘的訊號和最近的事件 | **靠近感應**：同時監控 iPhone 和 Apple Watch，各自的門檻 |
 | <img src="docs/images/mac/zh-Hant-lockUnlock.png" alt="鎖定與解鎖"> | <img src="docs/images/mac/zh-Hant-context.png" alt="情境"> |
 | **鎖定與解鎖**：鎖定方式、自動解鎖與 iPhone 加密確認 | **情境**：在家、接著電源或時段外不自動鎖定 |
 | <img src="docs/images/mac/zh-Hant-deskTime.png" alt="在座時間"> | <img src="docs/images/mac/zh-Hant-history.png" alt="紀錄"> |
@@ -72,7 +72,7 @@ xcodebuild -project Presence.xcodeproj -scheme Presence -configuration Release b
 打開 Presence 後，主視窗會列出還沒完成的步驟：
 
 1. **藍牙權限**：系統詢問時選「允許」。
-2. **選擇裝置**：在「裝置」頁拿著手機靠近或遠離 Mac，看哪一台的訊號跟著變。iPhone 和 Apple Watch 要登入和 Mac 相同的 Apple 帳號，Mac 才認得出同一台裝置。
+2. **選擇裝置**：在「靠近感應」頁拿著手機靠近或遠離 Mac，看哪一台的訊號跟著變。iPhone 和 Apple Watch 要登入和 Mac 相同的 Apple 帳號，Mac 才認得出同一台裝置。
 3. **輔助使用權限**：自動解鎖要模擬鍵盤輸入密碼，需要在「系統設定 › 隱私權與安全性 › 輔助使用」打開 Presence。
 4. **登入密碼**：Presence 會先確認密碼正確，再存進鑰匙圈。
 
@@ -93,17 +93,17 @@ Presence Remote 是 Presence 的配套 App，透過藍牙直接連到你的 Mac�
 - **通知**：Mac 因為你離開而自動鎖定、或你不在附近時被人手動解鎖，iPhone 會收到通知。
 - **解鎖前的加密確認**：Mac 要輸入密碼前，會先請 iPhone 用配對金鑰回應（見「運作方式與安全設計」）。
 
-**簡報遙控（Presence Pro）**：把 iPhone 和 Apple Watch 變成簡報筆。點一下或滑一下翻頁，也能跳頁、黑畫面、開始與結束播放；手機鎖著時在鎖定畫面與動態島翻頁；手錶點按、轉錶冠或兩指互點；演講倒數，剩 5 分鐘與時間到時震動提醒；簡報中 Mac 暫停自動鎖定。要先在 Mac 的「手機與手錶」打開「允許簡報遙控」。運作方式與給其他 App 的配合指引見 [docs/presenter-remote.md](docs/presenter-remote.md)。
+**簡報遙控（Presence Pro）**：把 iPhone 和 Apple Watch 變成簡報筆。點一下或滑一下翻頁，也能跳頁、黑畫面、開始與結束播放；手機鎖著時在鎖定畫面與動態島翻頁；手錶點按、轉錶冠或兩指互點；演講倒數，剩 5 分鐘與時間到時震動提醒；簡報中 Mac 暫停自動鎖定。要先在 Mac 的「iPhone 遙控」打開「允許簡報遙控」。運作方式與給其他 App 的配合指引見 [docs/presenter-remote.md](docs/presenter-remote.md)。
 
-**觸控板與鍵盤（Presence Pro）**：把 iPhone 當 Mac 的觸控板和鍵盤。手勢跟 Mac 的觸控板一樣；用手機的輸入法打字，打好的字直接出現在 Mac 上，也能按 ⌘C 這類快捷鍵。要先在 Mac 的「手機與手錶」打開「允許 iPhone 操作」（預設關閉）；螢幕鎖著時不接受任何操作。運作方式與安全設計見 [docs/remote-input.md](docs/remote-input.md)。
+**觸控板與鍵盤（Presence Pro）**：把 iPhone 當 Mac 的觸控板和鍵盤。手勢跟 Mac 的觸控板一樣；用手機的輸入法打字，打好的字直接出現在 Mac 上，也能按 ⌘C 這類快捷鍵。要先在 Mac 的「iPhone 遙控」打開「允許 iPhone 操作」（預設關閉）；螢幕鎖著時不接受任何操作。運作方式與安全設計見 [docs/remote-input.md](docs/remote-input.md)。
 
 Presence Pro 是 App 內購買：月訂閱、年訂閱（都可以免費試用 7 天）或一次買斷，三種都可以家人共享。鎖定、暫停、通知、小工具與 Mac 版都免費。
 
-**配對**：在 Mac 的 Presence 打開「手機與手錶」，按「配對新的 iPhone…」，再用 Presence Remote 掃描畫面上的 QR code。Apple Watch 會透過這支 iPhone 取得配對，不用另外設定。
+**配對**：在 Mac 的 Presence 打開「iPhone 遙控」，按「配對新的 iPhone…」，再用 Presence Remote 掃描畫面上的 QR code。Apple Watch 會透過這支 iPhone 取得配對，不用另外設定。
 
 需要 iOS 26、watchOS 26 以上。只在藍牙範圍內（大約同一個房間）有效。
 
-配對後如果把 App 刪掉，請在 Mac 的「手機與手錶」取消配對，或在「鎖定與解鎖」關掉「需要 iPhone 加密確認」。否則 Mac 會一直等不到 iPhone 的確認，就不會自動輸入密碼，只能用 Apple Watch、Touch ID 或密碼解鎖。
+配對後如果把 App 刪掉，請在 Mac 的「iPhone 遙控」解除配對，或在「鎖定與解鎖」關掉「需要 iPhone 加密確認」。否則 Mac 會一直等不到 iPhone 的確認，就不會自動輸入密碼，只能用 Apple Watch、Touch ID 或密碼解鎖。
 
 ## 運作方式與安全設計
 

@@ -29,6 +29,7 @@ struct CalibrationSheet: View {
     @State private var nearRSSI: [UUID: Int] = [:]
     @State private var farRSSI: [UUID: Int] = [:]
     @State private var failed = false
+    @State private var measureStart = Date()
 
     private static let duration: Double = 8
 
@@ -56,12 +57,15 @@ struct CalibrationSheet: View {
     private var content: some View {
         switch step {
         case .near:
-            instruction(1, "帶著\(devicesText)，坐在你平常使用 Mac 的位置。", "Apple Watch 請戴在手上。這個位置的訊號會用來決定解鎖門檻。")
+            instruction(1, "帶著\(devicesText)，坐在你平常使用 Mac 的位置", "Apple Watch 請戴在手上。這個位置的訊號會用來決定解鎖門檻。")
         case .measuringNear, .measuringFar:
             VStack(alignment: .leading, spacing: 10) {
-                ProgressView()
-                    .controlSize(.small)
-                Text("正在測量，請保持不動約 \(Int(Self.duration)) 秒…")
+                // 照實際測量的秒數走
+                ProgressView(timerInterval: measureStart...measureStart.addingTimeInterval(Self.duration), countsDown: false) {
+                    Text("正在測量，請保持不動約 \(Int(Self.duration)) 秒…")
+                } currentValueLabel: {
+                    EmptyView()
+                }
                 ForEach(model.preferences.devices) { device in
                     Text("\(device.displayName)：\(model.smoothedRSSI(for: device.id).map { "\($0) dBm" } ?? "—")")
                         .foregroundStyle(.secondary)
@@ -69,12 +73,12 @@ struct CalibrationSheet: View {
                 }
             }
         case .far:
-            instruction(2, "帶著\(devicesText)走到你希望 Mac 開始鎖定的地方。", "例如門口或隔壁座位。到了以後再按「開始測量」。")
+            instruction(2, "帶著\(devicesText)走到你希望 Mac 開始鎖定的地方", "例如門口或隔壁座位。到了以後再按「開始測量」。")
         case .result:
             result
         }
         if failed {
-            Text("沒有收到足夠的訊號，請確認裝置在附近、藍牙是開的，再試一次。")
+            Text("沒有收到足夠的訊號，請確認裝置在附近、藍牙是開的，再試一次")
                 .font(.callout)
                 .foregroundStyle(.red)
         }
@@ -149,6 +153,7 @@ struct CalibrationSheet: View {
 
     private func measure(near: Bool) {
         failed = false
+        measureStart = Date()
         step = near ? .measuringNear : .measuringFar
         Task {
             let values = await model.measureRSSI(for: Self.duration)
@@ -169,14 +174,9 @@ struct CalibrationSheet: View {
 
     private func apply() {
         for s in suggestions {
-            if let unlock = s.unlock {
-                model.preferences.unlockEnabled = true
-                model.preferences.setUnlockRSSI(unlock, for: s.device.id)
-            }
-            if let lock = s.lock {
-                model.preferences.lockEnabled = true
-                model.preferences.setLockRSSI(lock, for: s.device.id)
-            }
+            // 只改門檻，不動「自動鎖定／自動解鎖」開關
+            if let unlock = s.unlock { model.preferences.setUnlockRSSI(unlock, for: s.device.id) }
+            if let lock = s.lock { model.preferences.setLockRSSI(lock, for: s.device.id) }
         }
         dismiss()
     }

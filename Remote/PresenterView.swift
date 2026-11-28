@@ -7,7 +7,13 @@ import SwiftUI
 struct PresenterView: View {
     let model: RemoteModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var openedAt = Date()
+    /// 上次送出黑畫面後，投影現在應該是黑的。Mac 不回報這件事，只能本機記住：
+    /// 送出其他翻頁指令、重新連線、App 從背景回來、離開這個畫面時當成已經恢復。
+    @State private var blanked = false
+    /// 真的進過背景（不是拉下控制中心那種短暫的 inactive）：回到前景時才把黑畫面歸零。
+    @State private var wentToBackground = false
     @State private var taps = 0
     @State private var failures = 0
     @State private var alerts = 0
@@ -52,16 +58,19 @@ struct PresenterView: View {
                 }
         }
         .preferredColorScheme(.dark)
-        .animation(.snappy, value: model.lastError)
+        .animation(Motion.quick, value: model.lastError)
+        .animation(Motion.state, value: ready)
+        .animation(Motion.state, value: blanked)
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.8), trigger: taps)
         .sensoryFeedback(.error, trigger: failures)
         .sensoryFeedback(.impact(weight: .light), trigger: pointerTouches)
-        .animation(.snappy, value: tool)
+        .animation(Motion.quick, value: tool)
         .sensoryFeedback(.warning, trigger: alerts)
         .sheet(isPresented: $jumping) {
             JumpSheet { slide in
                 taps += 1
                 inkReset += 1
+                blanked = false
                 Task { if await !model.goToSlide(slide) { failures += 1 } }
             }
         }
@@ -79,12 +88,28 @@ struct PresenterView: View {
         .onAppear {
             // 簡報中手機不要自動鎖定；鎖了也還有鎖定畫面的翻頁按鈕
             UIApplication.shared.isIdleTimerDisabled = true
+            // 主畫面的錯誤不要帶進來
+            model.clearError()
             Task { await model.setPresentation(true) }
         }
         .onDisappear {
             model.endPointer()
             UIApplication.shared.isIdleTimerDisabled = false
+            // 這個畫面的錯誤也不要帶回主畫面
+            model.clearError()
             Task { await model.setPresentation(false) }
+        }
+        // 重新連線、從背景回來：不知道投影還是不是黑的，按鈕回到「黑畫面」。
+        // 拉下控制中心只會經過 inactive，那時投影還是黑的，不要歸零
+        .onChange(of: model.link.state) { _, state in if state == .connected { blanked = false } }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background: wentToBackground = true
+            case .active:
+                if wentToBackground { blanked = false }
+                wentToBackground = false
+            default: break
+            }
         }
         #if DEBUG
         // 宣傳影片：字幕、自動翻頁、結尾畫面（簡報畫面蓋在主畫面上，主畫面的字幕和結尾看不到）
@@ -132,8 +157,10 @@ struct PresenterView: View {
                     controls(ready: ready)
                     HStack(spacing: 10) {
                         tile(title: "開始播放", symbol: "play.fill") { send(.start) }
-                        tile(title: "黑畫面", symbol: "eye.slash.fill") { send(.blank) }
+                        tile(title: blankTitle, symbol: blanked ? "eye.fill" : "eye.slash.fill",
+                             lit: blanked) { send(.blank) }
                         tile(title: "跳頁", symbol: "number") { jumping = true }
+                        // 結束播放放最右邊，跟最常按的分開
                         tile(title: "結束播放", symbol: "stop.fill") { send(.end) }
                     }
                     .disabled(!ready)
@@ -156,9 +183,9 @@ struct PresenterView: View {
 
     @ViewBuilder
     private func notice(status: LinkStatus?, connected: Bool) -> some View {
-        if let message = guidance(model.presenterSupport, connected: connected) ?? model.lastError ?? wrongApp(status) {
+        if let message = guidance(status) ?? model.lastError ?? wrongApp(status) {
             Notice(message: message)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.appear)
         }
     }
 
@@ -167,7 +194,7 @@ struct PresenterView: View {
         let presenting = status?.presenter == .presenting
         let minutes = presenting ? status?.presentationMinutes : nil
         return HStack {
-            Button { dismiss() } label: {
+            Button { close() } label: {
                 Image(systemName: "xmark").font(.headline).frame(width: 44, height: 44)
             }
             .buttonStyle(.glass)
@@ -189,16 +216,26 @@ struct PresenterView: View {
         .padding(.top, 4)
     }
 
-    private func tile(title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
+    /// `lit`：亮起的狀態（黑畫面中），用橘色底、黑字。
+    private func tile(title: LocalizedStringKey, symbol: String, lit: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
+                    .contentTransition(.symbolEffect(.replace))
                 Text(title).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
             }
+            .foregroundStyle(lit ? Color.black : Color.white)
             .frame(maxWidth: .infinity, minHeight: 64)
-            .background(Card(radius: 20))
+            .background {
+                if lit {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous).fill(LinearGradient.stageOrange)
+                } else {
+                    Card(radius: 20)
+                }
+            }
         }
         .buttonStyle(PadStyle())
+        .accessibilityAddTraits(lit ? .isSelected : [])
     }
 
     @ViewBuilder
@@ -230,9 +267,7 @@ struct PresenterView: View {
                 // 點和滑用同一個手勢判斷；用 Button 加滑動手勢的話，滑一下會被當成點一下再滑一下，翻兩頁。
                 NextPad(done: nextDone)
                     .foregroundStyle(.white)
-                    .scaleEffect(padPressed ? 0.97 : 1)
-                    .brightness(padPressed ? 0.06 : 0)
-                    .animation(.spring(duration: 0.25, bounce: 0.4), value: padPressed)
+                    .pressScale(padPressed)
                     .gesture(DragGesture(minimumDistance: 0)
                         .updating($padPressed) { _, pressed, _ in pressed = true }
                         .onEnded { value in
@@ -312,7 +347,7 @@ struct PresenterView: View {
         let minutes = presenting ? status?.presentationMinutes : nil
 
         ToolbarItem(placement: .cancellationAction) {
-            Button("結束簡報", systemImage: "xmark") { dismiss() }
+            Button("結束簡報", systemImage: "xmark") { close() }
         }
 
         ToolbarItem(placement: .primaryAction) {
@@ -322,39 +357,67 @@ struct PresenterView: View {
             .disabled(!presenting)
         }
 
+        // 結束播放排在最後（最遠的一端），跟黑畫面、跳頁分開
         if #available(iOS 27, *) {
-            playbackItems(ready: ready).visibilityPriority(.low)
+            startItem(ready: ready).visibilityPriority(.low)
             ToolbarSpacer(.flexible, placement: .bottomBar)
             showItems(ready: ready).visibilityPriority(.high)
+            endItem(ready: ready).visibilityPriority(.low)
         } else {
-            playbackItems(ready: ready)
+            startItem(ready: ready)
             ToolbarSpacer(.flexible, placement: .bottomBar)
             showItems(ready: ready)
+            endItem(ready: ready)
         }
     }
 
-    private func playbackItems(ready: Bool) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .bottomBar) {
+    /// 黑畫面按鈕的字。明寫成 `LocalizedStringKey`：三元運算子可能被推成 String，就不會翻譯。
+    private var blankTitle: LocalizedStringKey {
+        blanked ? LocalizedStringKey("恢復畫面") : LocalizedStringKey("黑畫面")
+    }
+
+    private func startItem(ready: Bool) -> some ToolbarContent {
+        ToolbarItem(placement: .bottomBar) {
             Button("開始播放", systemImage: "play.fill") { send(.start) }.disabled(!ready)
+        }
+    }
+
+    private func endItem(ready: Bool) -> some ToolbarContent {
+        ToolbarItem(placement: .bottomBar) {
             Button("結束播放", systemImage: "stop.fill") { send(.end) }.disabled(!ready)
         }
     }
 
     private func showItems(ready: Bool) -> some ToolbarContent {
         ToolbarItemGroup(placement: .bottomBar) {
-            Button("黑畫面", systemImage: "eye.slash.fill") { send(.blank) }.disabled(!ready)
+            Button(blankTitle, systemImage: blanked ? "eye.fill" : "eye.slash.fill") { send(.blank) }
+                .disabled(!ready)
             Button("跳頁", systemImage: "number") { jumping = true }.disabled(!ready)
         }
     }
 
-    /// 還不能翻頁時的說明。
-    private func guidance(_ support: PresenterSupport?, connected: Bool) -> String? {
-        guard connected else { return String(localized: "正在連線到 Mac…") }
-        switch support {
+    /// 還不能翻頁時的說明。連線中（或連上了但狀態還沒到）不要先說連不上或要更新；
+    /// 收到狀態、裡面沒有簡報遙控的欄位，才是 Mac 上的 Presence 太舊。
+    private func guidance(_ status: LinkStatus?) -> String? {
+        switch model.link.state {
+        case .connected: break
+        // idle 是兩次重連之間的一瞬間，歸到連線中，提示才不會來回跳
+        case .idle, .searching, .connecting: return String(localized: "正在連線到 Mac…")
+        // 講出是藍牙的問題（藍牙沒有開啟、沒有藍牙權限）
+        case .bluetoothOff, .unauthorized: return model.link.state.title
+        case .notPaired: return String(localized: "連不上 Mac")
+        }
+        guard let status else { return String(localized: "正在連線到 Mac…") }
+        switch status.presenter {
         case nil: return String(localized: "請更新 Mac 上的 Presence")
         case .disabled: return CommandRefusal.presenterNotAllowed.message
         case .enabled, .presenting: return nil
         }
+    }
+
+    /// X：直接關（回主畫面的唯一出口；結束簡報不會遺失資料，誤按了再點一次卡片就回來）。
+    private func close() {
+        dismiss()
     }
 
     /// Mac 最前面不是簡報 App 時提醒：按鍵會送到那個 App。
@@ -366,6 +429,8 @@ struct PresenterView: View {
     private func send(_ action: PresenterAction) {
         taps += 1
         inkReset += 1
+        // 其他指令（翻頁、開始、結束）都會讓簡報 App 離開黑畫面
+        if action != .blank { blanked = false }
         Task {
             guard await model.present(action) else {
                 failures += 1
@@ -374,6 +439,7 @@ struct PresenterView: View {
             switch action {
             case .next: nextDone += 1
             case .previous: previousDone += 1
+            case .blank: blanked.toggle()
             default: break
             }
         }
@@ -508,7 +574,7 @@ private struct JumpSheet: View {
                 .monospacedDigit()
                 .frame(height: 64)
                 .contentTransition(.numericText())
-                .animation(.snappy, value: digits)
+                .animation(Motion.quick, value: digits)
 
             Grid(horizontalSpacing: 12, verticalSpacing: 12) {
                 ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], id: \.self) { row in
@@ -570,14 +636,12 @@ struct Card: View {
     }
 }
 
-/// 按下時縮一點、亮一點。
+/// 按下時縮一點。
 struct PadStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(.white)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .brightness(configuration.isPressed ? 0.06 : 0)
-            .animation(.spring(duration: 0.25, bounce: 0.4), value: configuration.isPressed)
+            .pressScale(configuration.isPressed)
     }
 }
 

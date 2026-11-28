@@ -1405,58 +1405,6 @@
         }
       }
     },
-    "Mac 鎖定時通知你": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benachrichtigt dich, wenn der Mac gesperrt wird"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notifies you when your Mac locks"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Te avisa cuando el Mac se bloquea"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous avertit quand votre Mac se verrouille"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Macがロックされたときに通知"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac이 잠기면 알림"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 锁定时通知你"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 鎖定時通知你"
-          }
-        }
-      }
-    },
     "Music、Spotify、瀏覽器影片都適用": {
       "localizations": {
         "de": {
@@ -1613,6 +1561,58 @@
         }
       }
     },
+    "Presence 不在「應用程式」資料夾": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence ist nicht im Ordner „Programme“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence isn’t in the Applications folder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence no está en la carpeta Aplicaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence n’est pas dans le dossier Applications"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presenceが「アプリケーション」フォルダにありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence가 응용 프로그램 폴더에 없음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence 不在“应用程序”文件夹中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence 不在「應用程式」資料夾"
+          }
+        }
+      }
+    },
     "Presence 已啟動": {
       "localizations": {
         "de": {
@@ -1717,54 +1717,54 @@
         }
       }
     },
-    "Presence 的想法來自 Takeshi Sone 的 BLEUnlock（MIT 授權），為新版 macOS 重新設計與實作。": {
+    "Presence 的想法來自 Takeshi Sone 的 BLEUnlock（MIT 授權），為新版 macOS 重新設計與實作": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence basiert auf der Idee von BLEUnlock von Takeshi Sone (MIT-Lizenz) und wurde für aktuelle macOS-Versionen neu gestaltet und entwickelt."
+            "value": "Presence basiert auf der Idee von BLEUnlock von Takeshi Sone (MIT-Lizenz) und wurde für aktuelle macOS-Versionen neu gestaltet und entwickelt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence is based on BLEUnlock by Takeshi Sone (MIT License), redesigned and rewritten for current macOS."
+            "value": "Presence is based on BLEUnlock by Takeshi Sone (MIT License), redesigned and rewritten for current macOS"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence se basa en BLEUnlock de Takeshi Sone (licencia MIT), rediseñado y reescrito para las versiones actuales de macOS."
+            "value": "Presence se basa en BLEUnlock de Takeshi Sone (licencia MIT), rediseñado y reescrito para las versiones actuales de macOS"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence s’inspire de BLEUnlock de Takeshi Sone (licence MIT) ; il a été repensé et réécrit pour les versions récentes de macOS."
+            "value": "Presence s’inspire de BLEUnlock de Takeshi Sone (licence MIT) ; il a été repensé et réécrit pour les versions récentes de macOS"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presenceは、Takeshi Sone氏のBLEUnlock（MITライセンス）をもとに、最新のmacOS向けに再設計・再実装したものです。"
+            "value": "Presenceは、Takeshi Sone氏のBLEUnlock（MITライセンス）をもとに、最新のmacOS向けに再設計・再実装したものです"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence는 Takeshi Sone의 BLEUnlock(MIT 라이선스)에서 아이디어를 얻어 최신 macOS에 맞게 새로 설계하고 구현했습니다."
+            "value": "Presence는 Takeshi Sone의 BLEUnlock(MIT 라이선스)에서 아이디어를 얻어 최신 macOS에 맞게 새로 설계하고 구현했습니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence 的灵感来自 Takeshi Sone 的 BLEUnlock（MIT 许可证），并针对新版 macOS 重新设计和实现。"
+            "value": "Presence 的灵感来自 Takeshi Sone 的 BLEUnlock（MIT 许可证），并针对新版 macOS 重新设计和实现"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence 的想法來自 Takeshi Sone 的 BLEUnlock（MIT 授權），為新版 macOS 重新設計與實作。"
+            "value": "Presence 的想法來自 Takeshi Sone 的 BLEUnlock（MIT 授權），為新版 macOS 重新設計與實作"
           }
         }
       }
@@ -2337,6 +2337,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone 連著但沒有回應，請更新 Presence Remote"
+          }
+        }
+      }
+    },
+    "iPhone 遙控": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone-Fernbedienung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Remote"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control remoto del iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécommande iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneリモコン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 리모컨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 遥控"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 遙控"
           }
         }
       }
@@ -3173,6 +3225,58 @@
         }
       }
     },
+    "不要再提醒": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mehr erinnern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t Remind Me"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No volver a recordar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne plus rappeler"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今後表示しない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 알리지 않음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再提醒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不要再提醒"
+          }
+        }
+      }
+    },
     "主動模式": {
       "localizations": {
         "de": {
@@ -3953,6 +4057,58 @@
         }
       }
     },
+    "保留": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유지"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留"
+          }
+        }
+      }
+    },
     "信任的網路": {
       "localizations": {
         "de": {
@@ -4157,6 +4313,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "允許 iPhone 操作"
+          }
+        }
+      }
+    },
+    "允許…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許…"
           }
         }
       }
@@ -4473,58 +4681,6 @@
         }
       }
     },
-    "共用位址：別處的網路可能被當成同一個，建議只信任自己的網路": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gemeinsame Adresse: Andere Netzwerke könnten dafür gehalten werden; vertraue am besten nur eigenen Netzwerken"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shared address: other networks might be mistaken for this one; only trust your own networks"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dirección compartida: otras redes podrían confundirse con esta; se recomienda confiar solo en tus redes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse partagée : d’autres réseaux pourraient être confondus avec celui-ci ; ne faites confiance qu’à vos propres réseaux"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "共有アドレス：他所のネットワークが同一と誤認される恐れがあるため、自身のネットワークのみを信頼することを推奨します"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "공유 주소: 다른 곳의 네트워크를 동일한 것으로 오인할 수 있으므로, 자신의 네트워크만 신뢰하는 것을 권장합니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "共享地址：其他地方的网络可能被误认成同一个，建议仅信任自己的网络"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "共用位址：別處的網路可能被當成同一個，建議只信任自己的網路"
-          }
-        }
-      }
-    },
     "其他廠牌的裝置若會換藍牙位址，無法持續追蹤": {
       "localizations": {
         "de": {
@@ -4625,6 +4781,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "分鐘"
+          }
+        }
+      }
+    },
+    "切換時 Presence 會重新開啟": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence wird beim Umschalten neu geöffnet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence reopens when you change this"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence se vuelve a abrir al cambiarlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence se rouvre lors du changement"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切り替えるとPresenceが開き直されます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경하면 Presence가 다시 열립니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换时 Presence 会重新打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換時 Presence 會重新開啟"
           }
         }
       }
@@ -4941,6 +5149,58 @@
         }
       }
     },
+    "加入信任": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertrauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trust"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confiar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire confiance"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信頼済みに追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신뢰 목록에 추가"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设为信任"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入信任"
+          }
+        }
+      }
+    },
     "加入信任…": {
       "localizations": {
         "de": {
@@ -5145,58 +5405,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "加密確認：iPhone 用金鑰回應才解鎖，偽造訊號解不開"
-          }
-        }
-      }
-    },
-    "匯入": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importer"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "読み込む"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "가져오기"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导入"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匯入"
           }
         }
       }
@@ -5461,58 +5669,6 @@
         }
       }
     },
-    "取消配對": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entkoppeln"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unpair"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desenlazar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dissocier"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ペアリングを解除"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "페어링 해제"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "取消配对"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "取消配對"
-          }
-        }
-      }
-    },
     "只喚醒螢幕，交給 Apple Watch 或 Touch ID": {
       "localizations": {
         "de": {
@@ -5769,58 +5925,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "只設定解鎖門檻"
-          }
-        }
-      }
-    },
-    "只送這幾個鍵，螢幕鎖著時不送": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sendet nur diese Tasten; sendet nicht bei gesperrtem Bildschirm"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sends only these keys; never sends while the screen is locked"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo envía estas teclas; no envía nada mientras la pantalla está bloqueada"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoie uniquement ces touches ; rien n’est envoyé quand l’écran est verrouillé"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "これらのキーのみ送信し、画面ロック中は送信しません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 키만 전송하며, 화면이 잠겨 있을 때는 전송하지 않습니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "仅发送这几个按键，屏幕锁定时不发送"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只送這幾個鍵，螢幕鎖著時不送"
           }
         }
       }
@@ -6345,54 +6449,54 @@
         }
       }
     },
-    "在「手機與手錶」配對 iPhone 後才能使用": {
+    "在「iPhone 遙控」配對 iPhone 後才能使用": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopple zuerst unter „iPhone & Watch“ ein iPhone"
+            "value": "Kopple zuerst unter „iPhone-Fernbedienung“ ein iPhone"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair an iPhone in Phone & Watch to use this"
+            "value": "Pair an iPhone in iPhone Remote to use this"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enlaza un iPhone en “iPhone y Watch” para usar esta función"
+            "value": "Enlaza un iPhone en “Control remoto del iPhone” para usar esta función"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jumelez un iPhone dans « iPhone et montre » pour utiliser cette fonction"
+            "value": "Jumelez un iPhone dans « Télécommande iPhone » pour utiliser cette fonction"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「iPhoneとWatch」でiPhoneをペアリングすると使用できます"
+            "value": "「iPhoneリモコン」でiPhoneをペアリングすると使用できます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "‘iPhone 및 Watch’에서 iPhone을 페어링해야 사용할 수 있습니다"
+            "value": "‘iPhone 리모컨’에서 iPhone을 페어링해야 사용할 수 있습니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在“手机与手表”中配对 iPhone 后才能使用"
+            "value": "在“iPhone 遥控”中配对 iPhone 后才能使用"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在「手機與手錶」配對 iPhone 後才能使用"
+            "value": "在「iPhone 遙控」配對 iPhone 後才能使用"
           }
         }
       }
@@ -6969,6 +7073,58 @@
         }
       }
     },
+    "已匯入": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込み済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가져옴"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已导入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已匯入"
+          }
+        }
+      }
+    },
     "已匯入舊版 BLEUnlock 的設定": {
       "localizations": {
         "de": {
@@ -7277,6 +7433,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "已更新登入密碼"
+          }
+        }
+      }
+    },
+    "已移除": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除"
           }
         }
       }
@@ -7697,106 +7905,106 @@
         }
       }
     },
-    "帶著%@走到你希望 Mac 開始鎖定的地方。": {
+    "帶著%@走到你希望 Mac 開始鎖定的地方": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geh mit %@ an die Stelle, ab der dein Mac sperren soll."
+            "value": "Geh mit %@ an die Stelle, ab der dein Mac sperren soll"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Take %@ to where you want your Mac to lock."
+            "value": "Take %@ to where you want your Mac to lock"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lleva %@ hasta donde quieras que el Mac se bloquee."
+            "value": "Lleva %@ hasta donde quieras que el Mac se bloquee"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Emportez %@ jusqu’à l’endroit où le Mac doit se verrouiller."
+            "value": "Emportez %@ jusqu’à l’endroit où le Mac doit se verrouiller"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@を持って、Macをロックしたい場所まで移動してください。"
+            "value": "%@を持って、Macをロックしたい場所まで移動してください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@을(를) 가지고 Mac이 잠기기를 원하는 위치로 이동하세요."
+            "value": "%@을(를) 가지고 Mac이 잠기기를 원하는 위치로 이동하세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "带着%@走到你希望 Mac 开始锁定的地方。"
+            "value": "带着%@走到你希望 Mac 开始锁定的地方"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "帶著%@走到你希望 Mac 開始鎖定的地方。"
+            "value": "帶著%@走到你希望 Mac 開始鎖定的地方"
           }
         }
       }
     },
-    "帶著%@，坐在你平常使用 Mac 的位置。": {
+    "帶著%@，坐在你平常使用 Mac 的位置": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setz dich mit %@ an deinen gewohnten Platz am Mac."
+            "value": "Setz dich mit %@ an deinen gewohnten Platz am Mac"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sit where you usually use your Mac, with %@."
+            "value": "Sit where you usually use your Mac, with %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con %@, siéntate donde sueles usar el Mac."
+            "value": "Con %@, siéntate donde sueles usar el Mac"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asseyez-vous à votre place habituelle devant le Mac, avec %@."
+            "value": "Asseyez-vous à votre place habituelle devant le Mac, avec %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@を持って、いつもMacを使う位置に座ってください。"
+            "value": "%@を持って、いつもMacを使う位置に座ってください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@을(를) 가지고 평소 Mac을 사용하는 자리에 앉으세요."
+            "value": "%@을(를) 가지고 평소 Mac을 사용하는 자리에 앉으세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "带着%@，坐在你平时使用 Mac 的位置。"
+            "value": "带着%@，坐在你平时使用 Mac 的位置"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "帶著%@，坐在你平常使用 Mac 的位置。"
+            "value": "帶著%@，坐在你平常使用 Mac 的位置"
           }
         }
       }
@@ -8009,54 +8217,54 @@
         }
       }
     },
-    "從手機、手錶、Siri 或「捷徑」鎖定、暫停": {
+    "復原": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Über iPhone, Watch, Siri oder Kurzbefehle sperren oder pausieren"
+            "value": "Widerrufen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lock or pause from your phone, watch, Siri, or Shortcuts"
+            "value": "Undo"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloquea o pausa desde el iPhone, el reloj, Siri o Atajos"
+            "value": "Deshacer"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verrouillez ou suspendez depuis l’iPhone, la montre, Siri ou Raccourcis"
+            "value": "Annuler"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone、Watch、Siri、「ショートカット」からロックや一時停止"
+            "value": "元に戻す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone, Watch, Siri 또는 ‘단축어’에서 잠금 및 일시 정지"
+            "value": "실행 취소"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从手机、手表、Siri 或“快捷指令”锁定、暂停"
+            "value": "撤销"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從手機、手錶、Siri 或「捷徑」鎖定、暫停"
+            "value": "復原"
           }
         }
       }
@@ -8789,214 +8997,6 @@
         }
       }
     },
-    "手機與手錶": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone & Watch"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone & Watch"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone y Watch"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone et montre"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhoneとWatch"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone 및 Watch"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手机与手表"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手機與手錶"
-          }
-        }
-      }
-    },
-    "手機與手錶需要 Presence Pro，Mac 免費": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone & Watch erfordern Presence Pro; Mac ist kostenlos"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone & Watch require Presence Pro; Mac is free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone y Watch requieren Presence Pro; Mac es gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presence Pro requis pour l’iPhone et la montre ; gratuit sur Mac"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhoneとWatchはPresence Proが必要です（Mac版は無料）"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone 및 Watch는 Presence Pro가 필요하며 Mac은 무료입니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手机与手表需要 Presence Pro，Mac 免费"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手機與手錶需要 Presence Pro，Mac 免費"
-          }
-        }
-      }
-    },
-    "手錶透過 iPhone 取得配對": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Watch übernimmt die Kopplung über das iPhone"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Watch gets its pairing through iPhone"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El Watch obtiene el enlace a través del iPhone"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La montre obtient le jumelage via l’iPhone"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WatchはiPhone経由でペアリング情報を取得します"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Watch는 iPhone을 통해 페어링을 가져옵니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手表通过 iPhone 获取配对"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "手錶透過 iPhone 取得配對"
-          }
-        }
-      }
-    },
-    "打的字不留紀錄": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Getippter Text wird nicht protokolliert"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Typed text isn’t logged"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que escribes no se registra"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le texte saisi n’est pas enregistré"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "入力した文字は記録されません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "입력 내용은 기록되지 않습니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "输入的文字不留记录"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打的字不留紀錄"
-          }
-        }
-      }
-    },
     "打開 Presence…": {
       "localizations": {
         "de": {
@@ -9045,6 +9045,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "打開 Presence…"
+          }
+        }
+      }
+    },
+    "打開加密確認": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschlüsselte Bestätigung aktivieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn On Encrypted Confirmation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar confirmación cifrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer la confirmation chiffrée"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化確認をオン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호화 확인 켜기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开加密确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開加密確認"
           }
         }
       }
@@ -9201,6 +9253,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "打開資料夾"
+          }
+        }
+      }
+    },
+    "找不到 BLEUnlock 的設定": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine BLEUnlock-Einstellungen gefunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLEUnlock settings not found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron los ajustes de BLEUnlock"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de BLEUnlock introuvables"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLEUnlockの設定が見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLEUnlock 설정을 찾을 수 없음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到 BLEUnlock 的设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到 BLEUnlock 的設定"
           }
         }
       }
@@ -9721,58 +9825,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放簡報時不自動鎖定"
-          }
-        }
-      }
-    },
-    "操作時不自動鎖定，停 2 分鐘後恢復": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine automatische Sperre bei Nutzung, nach 2 Minuten Pause wieder aktiv"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-lock pauses during use and resumes after 2 idle minutes"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin bloqueo automático durante el uso; vuelve tras 2 minutos sin actividad"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas de verrouillage auto pendant l’usage, reprise après 2 min d’inactivité"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "操作中は自動ロックせず、2分間操作がないと再開します"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "조작 중에는 자동 잠금이 멈추고, 2분간 조작이 없으면 다시 시작됩니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "操作时不自动锁定，停 2 分钟后恢复"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "操作時不自動鎖定，停 2 分鐘後恢復"
           }
         }
       }
@@ -10765,6 +10817,58 @@
         }
       }
     },
+    "會覆蓋目前的門檻與開關": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuelle Schwellenwerte und Schalter werden überschrieben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your current thresholds and toggles will be replaced"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplaza tus umbrales y opciones actuales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplace vos seuils et options actuels"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のしきい値とオン／オフの設定は上書きされます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 임계값과 켜기/끄기 설정을 덮어씁니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会覆盖当前的阈值与开关"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "會覆蓋目前的門檻與開關"
+          }
+        }
+      }
+    },
     "有裝置在兩個位置的訊號太接近，鎖定門檻已自動拉開。建議把鎖定位置再走遠一點重新校準。": {
       "localizations": {
         "de": {
@@ -11753,54 +11857,54 @@
         }
       }
     },
-    "沒有收到足夠的訊號，請確認裝置在附近、藍牙是開的，再試一次。": {
+    "沒有收到足夠的訊號，請確認裝置在附近、藍牙是開的，再試一次": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nicht genug Signal empfangen. Stelle sicher, dass deine Geräte in der Nähe sind und Bluetooth eingeschaltet ist, und versuche es erneut."
+            "value": "Nicht genug Signal empfangen. Stelle sicher, dass deine Geräte in der Nähe sind und Bluetooth eingeschaltet ist, und versuche es erneut"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not enough signal received. Make sure your devices are nearby and Bluetooth is on, then try again."
+            "value": "Not enough signal received. Make sure your devices are nearby and Bluetooth is on, then try again"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se ha recibido suficiente señal. Comprueba que tus dispositivos estén cerca y que el Bluetooth esté activado, y vuelve a intentarlo."
+            "value": "No se ha recibido suficiente señal. Comprueba que tus dispositivos estén cerca y que el Bluetooth esté activado, y vuelve a intentarlo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signal insuffisant. Vérifiez que vos appareils sont à proximité et que le Bluetooth est activé, puis réessayez."
+            "value": "Signal insuffisant. Vérifiez que vos appareils sont à proximité et que le Bluetooth est activé, puis réessayez"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "十分な信号を受信できませんでした。デバイスが近くにあり、Bluetoothがオンになっていることを確認して、もう一度お試しください。"
+            "value": "十分な信号を受信できませんでした。デバイスが近くにあり、Bluetoothがオンになっていることを確認して、もう一度お試しください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "신호를 충분히 받지 못했습니다. 기기가 근처에 있고 Bluetooth가 켜져 있는지 확인한 후 다시 시도하세요."
+            "value": "신호를 충분히 받지 못했습니다. 기기가 근처에 있고 Bluetooth가 켜져 있는지 확인한 후 다시 시도하세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未收到足够的信号，请确认设备在附近且蓝牙已打开，然后再试一次。"
+            "value": "未收到足够的信号，请确认设备在附近且蓝牙已打开，然后再试一次"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "沒有收到足夠的訊號，請確認裝置在附近、藍牙是開的，再試一次。"
+            "value": "沒有收到足夠的訊號，請確認裝置在附近、藍牙是開的，再試一次"
           }
         }
       }
@@ -12169,6 +12273,58 @@
         }
       }
     },
+    "沿用": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übernehmen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引き継ぐ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿用"
+          }
+        }
+      }
+    },
     "沿用 BLEUnlock 的設定": {
       "localizations": {
         "de": {
@@ -12221,54 +12377,54 @@
         }
       }
     },
-    "沿用裝置與門檻設定（不含密碼）": {
+    "沿用 BLEUnlock 的設定？": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geräte und Schwellenwerte übernehmen (ohne Passwort)"
+            "value": "BLEUnlock-Einstellungen übernehmen?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use its device and threshold settings (not the password)"
+            "value": "Use BLEUnlock Settings?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usar sus ajustes de dispositivos y umbrales (sin la contraseña)"
+            "value": "¿Usar los ajustes de BLEUnlock?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reprendre ses réglages d’appareils et de seuils (sans le mot de passe)"
+            "value": "Utiliser les réglages de BLEUnlock ?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "デバイスとしきい値の設定を引き継ぐ（パスワードは除く）"
+            "value": "BLEUnlockの設定を引き継ぎますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기기 및 임계값 설정 사용(암호 제외)"
+            "value": "BLEUnlock 설정을 사용하겠습니까?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "沿用设备与阈值设置（不含密码）"
+            "value": "沿用 BLEUnlock 的设置？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "沿用裝置與門檻設定（不含密碼）"
+            "value": "沿用 BLEUnlock 的設定？"
           }
         }
       }
@@ -12477,58 +12633,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "測量中"
-          }
-        }
-      }
-    },
-    "游標、點按、捲動、打字、快捷鍵": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeiger, Klicks, Scrollen, Tippen, Kurzbefehle"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pointer, clicks, scrolling, typing, shortcuts"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puntero, clics, desplazamiento, escritura, atajos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pointeur, clics, défilement, saisie, raccourcis"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ポインタ、クリック、スクロール、入力、ショートカット"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "포인터, 클릭, 스크롤, 입력, 단축키"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "指针、点按、滚动、打字、快捷键"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "游標、點按、捲動、打字、快捷鍵"
           }
         }
       }
@@ -13001,54 +13105,54 @@
         }
       }
     },
-    "用 Presence Remote 掃描，不要拍給別人。": {
+    "用 Presence Remote 掃描，不要拍給別人": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Presence Remote scannen; nicht mit anderen teilen."
+            "value": "Mit Presence Remote scannen; nicht mit anderen teilen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan with Presence Remote; do not share with others."
+            "value": "Scan with Presence Remote; do not share with others"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escanea con Presence Remote; no lo compartas con nadie."
+            "value": "Escanea con Presence Remote; no lo compartas con nadie"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannez avec Presence Remote ; ne le partagez pas avec d’autres."
+            "value": "Scannez avec Presence Remote ; ne le partagez pas avec d’autres"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence Remoteでスキャンしてください。他人に共有しないでください。"
+            "value": "Presence Remoteでスキャンしてください。他人に共有しないでください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Presence Remote로 스캔하세요. 다른 사람에게 공유하지 마세요."
+            "value": "Presence Remote로 스캔하세요. 다른 사람에게 공유하지 마세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请使用 Presence Remote 扫描，切勿分享给他人。"
+            "value": "请使用 Presence Remote 扫描，切勿分享给他人"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用 Presence Remote 掃描，不要拍給別人。"
+            "value": "用 Presence Remote 掃描，不要拍給別人"
           }
         }
       }
@@ -13101,6 +13205,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "用 Presence 鎖定這台 Mac。之後要離開一段時間再回來，才會自動解鎖。"
+          }
+        }
+      }
+    },
+    "用 iPhone、手錶鎖定或暫停，藍牙直連、全程加密": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit iPhone oder Watch sperren oder pausieren – direkt per Bluetooth, verschlüsselt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock or pause from iPhone or Watch; direct Bluetooth, fully encrypted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquea o pausa desde el iPhone o el reloj; Bluetooth directo y cifrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillez ou suspendez depuis l’iPhone ou la montre ; Bluetooth direct, entièrement chiffré"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneやWatchでロック・一時停止。Bluetooth直接接続、すべて暗号化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone, Watch로 잠금 및 일시 정지, Bluetooth 직접 연결, 모두 암호화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 iPhone、手表锁定或暂停，蓝牙直连、全程加密"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 iPhone、手錶鎖定或暫停，藍牙直連、全程加密"
+          }
+        }
+      }
+    },
+    "用來感應的裝置": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte zur Erkennung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices Used for Detection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivos de detección"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appareils de détection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検知に使うデバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "감지에 사용할 기기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于感应的设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用來感應的裝置"
           }
         }
       }
@@ -13361,58 +13569,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "登入時自動啟動"
-          }
-        }
-      }
-    },
-    "監控中的裝置": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Überwachte Geräte"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monitored Devices"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dispositivos vigilados"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appareils surveillés"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "監視中のデバイス"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모니터링 중인 기기"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在监控的设备"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "監控中的裝置"
           }
         }
       }
@@ -13833,6 +13989,110 @@
         }
       }
     },
+    "移除密碼？": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort entfernen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Password?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar la contraseña?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le mot de passe ?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードを削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호를 제거하겠습니까?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除密码？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除密碼？"
+          }
+        }
+      }
+    },
+    "移除後回來時不會自動解鎖": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach wird bei deiner Rückkehr nicht automatisch entsperrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Mac won’t unlock automatically when you return"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Mac ya no se desbloqueará automáticamente al volver"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Mac ne se déverrouillera plus automatiquement à votre retour"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除すると、戻ったときに自動でロック解除されません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거하면 돌아왔을 때 자동으로 잠금 해제되지 않습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除后回来时不会自动解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除後回來時不會自動解鎖"
+          }
+        }
+      }
+    },
     "立即鎖定": {
       "localizations": {
         "de": {
@@ -14193,58 +14453,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "簡報中"
-          }
-        }
-      }
-    },
-    "簡報時暫停自動鎖定，最多 3 小時": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausiert automatisches Sperren bei Präsentationen für bis zu 3 Stunden"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pauses auto-lock during presentations, up to 3 hours"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausa el bloqueo automático durante presentaciones, hasta 3 horas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suspend le verrouillage auto pendant les présentations, jusqu’à 3 heures"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレゼン中は自動ロックを一時停止（最長3時間）"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "슬라이드쇼 중에는 자동 잠금 일시 정지(최대 3시간)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "演示时暂停自动锁定，最多 3 小时"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "簡報時暫停自動鎖定，最多 3 小時"
           }
         }
       }
@@ -14769,54 +14977,54 @@
         }
       }
     },
-    "綠色虛線是解鎖門檻，橘色虛線是鎖定門檻。": {
+    "綠色虛線是解鎖門檻，橘色虛線是鎖定門檻": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die grün gestrichelte Linie ist die Entsperrschwelle, die orange die Sperrschwelle."
+            "value": "Die grün gestrichelte Linie ist die Entsperrschwelle, die orange die Sperrschwelle"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The green dashed line is the unlock threshold; the orange one is the lock threshold."
+            "value": "The green dashed line is the unlock threshold; the orange one is the lock threshold"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La línea discontinua verde es el umbral de desbloqueo, y la naranja, el de bloqueo."
+            "value": "La línea discontinua verde es el umbral de desbloqueo, y la naranja, el de bloqueo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le pointillé vert indique le seuil de déverrouillage, le pointillé orange celui de verrouillage."
+            "value": "Le pointillé vert indique le seuil de déverrouillage, le pointillé orange celui de verrouillage"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "緑の破線はロック解除のしきい値、オレンジの破線はロックのしきい値です。"
+            "value": "緑の破線はロック解除のしきい値、オレンジの破線はロックのしきい値です"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "녹색 점선은 잠금 해제 임계값, 주황색 점선은 잠금 임계값입니다."
+            "value": "녹색 점선은 잠금 해제 임계값, 주황색 점선은 잠금 임계값입니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "绿色虚线是解锁阈值，橙色虚线是锁定阈值。"
+            "value": "绿色虚线是解锁阈值，橙色虚线是锁定阈值"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "綠色虛線是解鎖門檻，橘色虛線是鎖定門檻。"
+            "value": "綠色虛線是解鎖門檻，橘色虛線是鎖定門檻"
           }
         }
       }
@@ -14925,54 +15133,54 @@
         }
       }
     },
-    "翻頁、開始與結束播放、黑畫面": {
+    "翻頁、開始與結束播放、黑畫面；iPhone 與手錶需要 Presence Pro，Mac 免費": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folien blättern, Start/Stopp der Präsentation, schwarzer Bildschirm"
+            "value": "Folien blättern, Präsentation starten/beenden, schwarzer Bildschirm; iPhone & Watch erfordern Presence Pro, Mac ist kostenlos"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change slides, start/stop slideshow, black screen"
+            "value": "Change slides, start/stop slideshow, black screen; iPhone & Watch require Presence Pro, Mac is free"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pasar diapositivas, iniciar/finalizar presentación, pantalla negra"
+            "value": "Pasar diapositivas, iniciar/finalizar presentación, pantalla negra; iPhone y Watch requieren Presence Pro, Mac es gratis"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Changement de diapositive, lecture/fin, écran noir"
+            "value": "Changement de diapositive, lecture/fin, écran noir ; Presence Pro requis pour l’iPhone et la montre, gratuit sur Mac"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スライド送り、再生開始・終了、ブラックアウト"
+            "value": "スライド送り、再生開始・終了、ブラックアウト。iPhoneとWatchはPresence Proが必要です（Mac版は無料）"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "슬라이드 넘기기, 재생 시작 및 종료, 블랙 스크린"
+            "value": "슬라이드 넘기기, 재생 시작 및 종료, 블랙 스크린. iPhone 및 Watch는 Presence Pro가 필요하며 Mac은 무료입니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻页、开始与结束放映、黑屏"
+            "value": "翻页、开始与结束放映、黑屏；iPhone 与手表需要 Presence Pro，Mac 免费"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻頁、開始與結束播放、黑畫面"
+            "value": "翻頁、開始與結束播放、黑畫面；iPhone 與手錶需要 Presence Pro，Mac 免費"
           }
         }
       }
@@ -15185,54 +15393,54 @@
         }
       }
     },
-    "自動解鎖前會先請 %@ 加密確認。": {
+    "自動解鎖前會先請 %@ 加密確認": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vor dem automatischen Entsperren fordert Presence von %@ eine verschlüsselte Bestätigung an."
+            "value": "Vor dem automatischen Entsperren fordert Presence von %@ eine verschlüsselte Bestätigung an"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Before unlocking automatically, Presence asks %@ for an encrypted confirmation."
+            "value": "Before unlocking automatically, Presence asks %@ for an encrypted confirmation"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Antes de desbloquear automáticamente, Presence pide a %@ una confirmación cifrada."
+            "value": "Antes de desbloquear automáticamente, Presence pide a %@ una confirmación cifrada"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avant de déverrouiller automatiquement, Presence demande une confirmation chiffrée à %@."
+            "value": "Avant de déverrouiller automatiquement, Presence demande une confirmation chiffrée à %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自動でロック解除する前に、%@に暗号化確認を求めます。"
+            "value": "自動でロック解除する前に、%@に暗号化確認を求めます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자동으로 잠금 해제하기 전에 %@에 암호화 확인을 요청합니다."
+            "value": "자동으로 잠금 해제하기 전에 %@에 암호화 확인을 요청합니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "自动解锁前会先请 %@ 进行加密确认。"
+            "value": "自动解锁前会先请 %@ 进行加密确认"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "自動解鎖前會先請 %@ 加密確認。"
+            "value": "自動解鎖前會先請 %@ 加密確認"
           }
         }
       }
@@ -15289,54 +15497,54 @@
         }
       }
     },
-    "自動解鎖已停止。改過密碼的話，請到「鎖定與解鎖」重新設定": {
+    "自動解鎖已停止。改過登入密碼的話，請重新輸入密碼": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automatisches Entsperren gestoppt. Wenn du dein Passwort geändert hast, richte es unter „Sperren & Entsperren“ neu ein"
+            "value": "Automatisches Entsperren gestoppt. Wenn du dein Anmeldepasswort geändert hast, gib es erneut ein"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auto-unlock stopped. If you changed your password, update it in Lock & Unlock"
+            "value": "Auto-unlock stopped. If you changed your login password, enter it again"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloqueo automático detenido. Si has cambiado la contraseña, vuelve a configurarla en “Bloqueo y desbloqueo”"
+            "value": "Desbloqueo automático detenido. Si has cambiado la contraseña de inicio de sesión, vuelve a introducirla"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déverrouillage automatique arrêté. Si vous avez changé de mot de passe, reconfigurez-le dans « Verrouillage »"
+            "value": "Déverrouillage automatique arrêté. Si vous avez changé votre mot de passe de session, saisissez-le à nouveau"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自動ロック解除が停止しました。パスワードを変更した場合は「ロックとロック解除」で再設定してください"
+            "value": "自動ロック解除が停止しました。ログインパスワードを変更した場合は、もう一度入力してください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자동 잠금 해제가 중지되었습니다. 암호를 변경했다면 ‘잠금 및 잠금 해제’에서 다시 설정하세요"
+            "value": "자동 잠금 해제가 중지되었습니다. 로그인 암호를 변경했다면 다시 입력하세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "自动解锁已停止。若更改过密码，请前往“锁定与解锁”重新设置"
+            "value": "自动解锁已停止。若更改过登录密码，请重新输入密码"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "自動解鎖已停止。改過密碼的話，請到「鎖定與解鎖」重新設定"
+            "value": "自動解鎖已停止。改過登入密碼的話，請重新輸入密碼"
           }
         }
       }
@@ -15809,58 +16017,6 @@
         }
       }
     },
-    "藍牙直連，指令全程加密": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Direkte Bluetooth-Verbindung, Befehle verschlüsselt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Direct Bluetooth connection, commands are encrypted"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conexión Bluetooth directa, comandos cifrados"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connexion Bluetooth directe, commandes entièrement chiffrées"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bluetooth直接接続、コマンドはすべて暗号化"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bluetooth 직접 연결, 모든 명령 암호화"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "蓝牙直连，指令全程加密"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "藍牙直連，指令全程加密"
-          }
-        }
-      }
-    },
     "螢幕保護程式啟動後沒有鎖定，已改用鎖定螢幕。請到系統設定把「螢幕保護程式啟動或螢幕關閉後要求密碼」設為「立即」。": {
       "localizations": {
         "de": {
@@ -16017,110 +16173,6 @@
         }
       }
     },
-    "螢幕鎖著時不接受操作": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bei gesperrtem Bildschirm keine Steuerung"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing works while the screen is locked"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con la pantalla bloqueada no funciona"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune commande quand l’écran est verrouillé"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "画面のロック中は操作を受け付けません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "화면이 잠겨 있으면 조작할 수 없습니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "屏幕锁定时不接受操作"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "螢幕鎖著時不接受操作"
-          }
-        }
-      }
-    },
-    "被動模式": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passiver Modus"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passive mode"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modo pasivo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mode passif"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "パッシブモード"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "패시브 모드"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "被动模式"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "被動模式"
-          }
-        }
-      }
-    },
     "被動模式只收廣播，不干擾其他裝置": {
       "localizations": {
         "de": {
@@ -16273,6 +16325,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "裝置不在時有人手動解鎖，就拍一張照片"
+          }
+        }
+      }
+    },
+    "裝置與門檻（不含密碼）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte und Schwellenwerte (ohne Passwort)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices and thresholds (not the password)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivos y umbrales (sin la contraseña)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appareils et seuils (sans le mot de passe)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスとしきい値（パスワードは除く）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 및 임계값(암호 제외)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备与阈值（不含密码）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置與門檻（不含密碼）"
           }
         }
       }
@@ -16481,6 +16585,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "解鎖門檻"
+          }
+        }
+      }
+    },
+    "解除配對": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entkoppeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unpair"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desenlazar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dissocier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングを解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 해제"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除配对"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除配對"
+          }
+        }
+      }
+    },
+    "解除配對「%@」？": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ entkoppeln?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unpair “%@”?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desenlazar “%@”?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dissocier « %@ » ?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」とのペアリングを解除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ 페어링을 해제하겠습니까?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除配对“%@”？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除配對「%@」？"
           }
         }
       }
@@ -16953,58 +17161,6 @@
         }
       }
     },
-    "請系統詢問": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berechtigung anfordern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Request Permission"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solicitar permiso"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demander l’autorisation"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アクセスを要求"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "권한 요청"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请求权限"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請系統詢問"
-          }
-        }
-      }
-    },
     "讀取鑰匙圈失敗（%d），這次沒有自動解鎖": {
       "localizations": {
         "de": {
@@ -17369,6 +17525,58 @@
         }
       }
     },
+    "這個網路的位址跟很多地方相同，在別處也可能被當成這裡": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse dieses Netzwerks ist weit verbreitet; andere Orte könnten dafür gehalten werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This network’s address is common, so other places might be mistaken for this one"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección de esta red es común; otros lugares podrían confundirse con este"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’adresse de ce réseau est courante ; d’autres lieux pourraient être confondus avec celui-ci"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このネットワークのアドレスは多くの場所と同じため、別の場所でもここと見なされる可能性があります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 네트워크의 주소는 여러 곳과 같아서 다른 곳도 이곳으로 오인될 수 있습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个网络的地址与很多地方相同，在别处也可能被当成这里"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個網路的位址跟很多地方相同，在別處也可能被當成這裡"
+          }
+        }
+      }
+    },
     "這台 Mac 不支援": {
       "localizations": {
         "de": {
@@ -17421,106 +17629,158 @@
         }
       }
     },
-    "這台 Mac 沒有電池，不適用。": {
+    "這支 iPhone 就不能再遙控這台 Mac": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Mac hat keine Batterie."
+            "value": "Dieses iPhone kann diesen Mac dann nicht mehr steuern"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Mac has no battery."
+            "value": "This iPhone will no longer be able to control this Mac"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este Mac no tiene batería."
+            "value": "Este iPhone ya no podrá controlar este Mac"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce Mac n’a pas de batterie."
+            "value": "Cet iPhone ne pourra plus contrôler ce Mac"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このMacにはバッテリーがないため、使用できません。"
+            "value": "このiPhoneからこのMacを操作できなくなります"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 Mac에는 배터리가 없어 해당되지 않습니다."
+            "value": "이 iPhone으로 더 이상 이 Mac을 제어할 수 없습니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这台 Mac 没有电池，不适用。"
+            "value": "这台 iPhone 将无法再遥控这台 Mac"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這台 Mac 沒有電池，不適用。"
+            "value": "這支 iPhone 就不能再遙控這台 Mac"
           }
         }
       }
     },
-    "這組快捷鍵已被其他 App 使用，請換一組。": {
+    "這支 iPhone 就不能再遙控這台 Mac。之後自動解鎖不會先經過 iPhone 確認": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Tastaturkurzbefehl wird bereits von einer anderen App verwendet. Wähle einen anderen."
+            "value": "Dieses iPhone kann diesen Mac dann nicht mehr steuern. Automatisches Entsperren fragt danach nicht mehr zuerst beim iPhone nach"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This shortcut is used by another app. Choose a different one."
+            "value": "This iPhone will no longer be able to control this Mac. Auto-unlock will no longer ask iPhone for confirmation first"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otra app ya usa esta combinación. Elige otra."
+            "value": "Este iPhone ya no podrá controlar este Mac. El desbloqueo automático ya no pedirá confirmación al iPhone"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce raccourci est déjà utilisé par une autre app. Choisissez-en un autre."
+            "value": "Cet iPhone ne pourra plus contrôler ce Mac. Le déverrouillage automatique ne demandera plus de confirmation à l’iPhone"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このキーボードショートカットはほかのAppで使用されています。別の組み合わせを選んでください。"
+            "value": "このiPhoneからこのMacを操作できなくなります。今後、自動ロック解除の前にiPhoneでの確認は行われません"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 단축키는 다른 앱에서 사용 중입니다. 다른 조합을 선택하세요."
+            "value": "이 iPhone으로 더 이상 이 Mac을 제어할 수 없습니다. 이후 자동 잠금 해제 시 iPhone 확인을 거치지 않습니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这组快捷键已被其他 App 使用，请换一组。"
+            "value": "这台 iPhone 将无法再遥控这台 Mac。之后自动解锁不会先经过 iPhone 确认"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這組快捷鍵已被其他 App 使用，請換一組。"
+            "value": "這支 iPhone 就不能再遙控這台 Mac。之後自動解鎖不會先經過 iPhone 確認"
+          }
+        }
+      }
+    },
+    "這組快捷鍵已被其他 App 使用，請換一組": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Tastaturkurzbefehl wird bereits von einer anderen App verwendet. Wähle einen anderen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This shortcut is used by another app. Choose a different one"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra app ya usa esta combinación. Elige otra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce raccourci est déjà utilisé par une autre app. Choisissez-en un autre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このキーボードショートカットはほかのAppで使用されています。別の組み合わせを選んでください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 단축키는 다른 앱에서 사용 중입니다. 다른 조합을 선택하세요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这组快捷键已被其他 App 使用，请换一组"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這組快捷鍵已被其他 App 使用，請換一組"
           }
         }
       }
@@ -17889,58 +18149,6 @@
         }
       }
     },
-    "連續解鎖失敗，已停止自動解鎖。如果改過登入密碼，請重新設定。": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisches Entsperren nach wiederholten Fehlern gestoppt. Falls du dein Anmeldepasswort geändert hast, lege es neu fest."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatic unlock stopped after repeated failures. If you changed your login password, set it again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloqueo automático detenido tras varios fallos. Si has cambiado la contraseña de inicio de sesión, vuelve a configurarla."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déverrouillage auto arrêté après plusieurs échecs. Si vous avez changé votre mot de passe de session, saisissez-le à nouveau."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ロック解除に連続で失敗したため、自動ロック解除を停止しました。ログインパスワードを変更した場合は設定し直してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "잠금 해제가 계속 실패하여 자동 잠금 해제를 중단했습니다. 로그인 암호를 변경했다면 다시 설정하세요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "解锁连续失败，已停止自动解锁。如果更改过登录密码，请重新设置。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連續解鎖失敗，已停止自動解鎖。如果改過登入密碼，請重新設定。"
-          }
-        }
-      }
-    },
     "進入設定的時段": {
       "localizations": {
         "de": {
@@ -18097,6 +18305,58 @@
         }
       }
     },
+    "選擇用來感應的裝置": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät zur Erkennung auswählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a device for detection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un dispositivo de detección"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un appareil de détection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検知に使うデバイスを選択"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "감지에 사용할 기기 선택"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择用于感应的设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇用來感應的裝置"
+          }
+        }
+      }
+    },
     "選擇裝置": {
       "localizations": {
         "de": {
@@ -18145,58 +18405,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "選擇裝置"
-          }
-        }
-      }
-    },
-    "選擇要監控的裝置": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerät zum Überwachen auswählen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a device to monitor"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige un dispositivo para vigilar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez un appareil à surveiller"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "監視するデバイスを選択"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모니터링할 기기 선택"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择要监控的设备"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選擇要監控的裝置"
           }
         }
       }
@@ -18357,106 +18565,106 @@
         }
       }
     },
-    "還沒有監控任何裝置，從下面的列表加入。": {
+    "還沒有用來感應的裝置，從下面的列表加入": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch keine Geräte. Füge eins aus der Liste unten hinzu."
+            "value": "Noch keine Geräte. Füge eins aus der Liste unten hinzu"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No devices yet. Add one from the list below."
+            "value": "No devices yet. Add one from the list below"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no hay dispositivos. Añade uno de la lista de abajo."
+            "value": "Aún no hay dispositivos. Añade uno de la lista de abajo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun appareil pour l’instant. Ajoutez-en un depuis la liste ci-dessous."
+            "value": "Aucun appareil pour l’instant. Ajoutez-en un depuis la liste ci-dessous"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだデバイスを監視していません。下のリストから追加してください。"
+            "value": "検知に使うデバイスがまだありません。下のリストから追加してください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모니터링 중인 기기가 없습니다. 아래 목록에서 추가하세요."
+            "value": "감지에 사용할 기기가 없습니다. 아래 목록에서 추가하세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "尚未监控任何设备，请从下方列表添加。"
+            "value": "尚无用于感应的设备，请从下方列表添加"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "還沒有監控任何裝置，從下面的列表加入。"
+            "value": "還沒有用來感應的裝置，從下面的列表加入"
           }
         }
       }
     },
-    "還沒有配對任何裝置。": {
+    "還沒有配對任何裝置": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch keine gekoppelten Geräte."
+            "value": "Noch keine gekoppelten Geräte"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No paired devices yet."
+            "value": "No paired devices yet"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no hay dispositivos enlazados."
+            "value": "Aún no hay dispositivos enlazados"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun appareil jumelé pour l’instant."
+            "value": "Aucun appareil jumelé pour l’instant"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ペアリング済みのデバイスはまだありません。"
+            "value": "ペアリング済みのデバイスはまだありません"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "페어링된 기기가 없습니다."
+            "value": "페어링된 기기가 없습니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "尚未配对任何设备。"
+            "value": "尚未配对任何设备"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "還沒有配對任何裝置。"
+            "value": "還沒有配對任何裝置"
           }
         }
       }
@@ -18873,6 +19081,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新啟動中"
+          }
+        }
+      }
+    },
+    "重新輸入密碼…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort erneut eingeben …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-enter Password…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a introducir contraseña…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ressaisir le mot de passe…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードを再入力…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호 다시 입력…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新输入密码…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新輸入密碼…"
           }
         }
       }
@@ -20073,54 +20333,54 @@
         }
       }
     },
-    "附近的裝置（依訊號強弱排序）": {
+    "附近的裝置": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geräte in der Nähe (stärkstes Signal zuerst)"
+            "value": "Geräte in der Nähe"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nearby Devices (Strongest First)"
+            "value": "Nearby Devices"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dispositivos cercanos (de más a menos señal)"
+            "value": "Dispositivos cercanos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appareils à proximité (signal le plus fort en premier)"
+            "value": "Appareils à proximité"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "近くのデバイス（信号の強い順）"
+            "value": "近くのデバイス"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "근처 기기(신호 세기순)"
+            "value": "근처 기기"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "附近的设备（按信号强弱排序）"
+            "value": "附近的设备"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "附近的裝置（依訊號強弱排序）"
+            "value": "附近的裝置"
           }
         }
       }
@@ -20589,6 +20849,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要輔助使用權限才能翻頁"
+          }
+        }
+      }
+    },
+    "靠近感應": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annäherung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proximity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proximidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proximité"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近接検知"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "근접 감지"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靠近感应"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靠近感應"
           }
         }
       }

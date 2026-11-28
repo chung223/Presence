@@ -16,6 +16,16 @@ final class RemoteModel {
     private(set) var pairing: PairingInfo?
     private(set) var busy = false
     private(set) var lastError: String?
+    /// 這次簡報是不是 iPhone 開始的：只有自己開始的才由自己結束（手錶或 Mac 開始的，離開簡報畫面時不去結束）。
+    /// 存在 UserDefaults：送出「開始簡報」時就設好（不等回覆，Mac 做了但回覆逾時也算），結束成功才清掉，
+    /// Mac 回報「沒有在簡報」時也清掉。結束失敗就留著，下次進簡報畫面、Mac 還在簡報時仍視為自己的。
+    private static let startedHereKey = "presentationStartedHere"
+    private var presentationStartedHere: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.startedHereKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.startedHereKey) }
+    }
+    /// 開始簡報的指令送出中：這段期間收到的舊狀態（還沒開始簡報）不要清掉旗標。
+    @ObservationIgnored private var startingPresentation = false
     /// 宣傳影片的字幕與結尾畫面（只有開發版的示範腳本會設定）。
     private(set) var demoCaption: String?
     private(set) var demoEndCard = false
@@ -86,6 +96,8 @@ final class RemoteModel {
         watch.sync(pairing: info, status: nil)
         lastError = nil
         publishWidgetStatus()
+        // 配對成功才要通知權限：還沒配對時跳出來，使用者不知道通知是要做什麼
+        Task { await Self.requestNotificationPermission() }
         return true
     }
 
@@ -106,16 +118,27 @@ final class RemoteModel {
         ControlCenter.shared.reloadAllControls()
     }
 
+    /// `quiet`：背景更新（打開 App、下拉更新的狀態查詢），不轉圈、失敗也不顯示錯誤；連不上由狀態卡的連線標籤表達。
     @discardableResult
-    func perform(_ command: LinkCommand) async -> Result<LinkStatus, LinkCentral.Failure> {
-        busy = true
-        defer { busy = false }
+    func perform(_ command: LinkCommand, quiet: Bool = false) async -> Result<LinkStatus, LinkCentral.Failure> {
+        if !quiet { busy = true }
+        defer { if !quiet { busy = false } }
         let result = await link.send(command)
-        switch result {
-        case .success(let status): lastError = status.refusalMessage
-        case .failure(let failure): lastError = failure.message
+        if !quiet {
+            switch result {
+            case .success(let status): lastError = status.refusalMessage
+            case .failure(let failure): lastError = failure.message
+            }
+        } else if case .success(let status) = result, status.refusal == nil {
+            // 下拉更新成功：之前留下的紅字已經過時了
+            lastError = nil
         }
         return result
+    }
+
+    /// 換畫面時清掉錯誤：錯誤只屬於發生它的那個畫面。
+    func clearError() {
+        lastError = nil
     }
 
     // MARK: - 簡報遙控
@@ -126,9 +149,15 @@ final class RemoteModel {
     /// 翻頁等按鍵：不轉圈，做不成時把原因放在 `lastError`。
     @discardableResult
     func present(_ action: PresenterAction) async -> Bool {
+        // 一開始 Mac 還沒允許、後來才打開：第一次翻頁時 Mac 才開始簡報，這也算 iPhone 開始的
+        let starting = presenterSupport != .presenting
+        if starting { beginStartingPresentation() }
+        defer { if starting { startingPresentation = false } }
         switch await link.send(.presenter(action), timeout: 5) {
         case .success(let status):
             lastError = status.refusalMessage
+            // 有回覆而 Mac 沒開始簡報（例如還沒允許）：不是這裡開始的
+            if starting, status.presenter != .presenting { presentationStartedHere = false }
             // 一開始 Mac 還沒允許、後來才打開：第一次翻頁時 Mac 會開始簡報，這裡補上鎖定畫面的按鈕
             if status.refusal == nil { startPresenterActivity() }
             return status.refusal == nil
@@ -161,19 +190,38 @@ final class RemoteModel {
     }
 
     /// 開始或結束簡報：Mac 暫停或恢復自動鎖定，鎖定畫面顯示或收起翻頁按鈕。
+    /// 結束時只結束自己開始的簡報（`presentationStartedHere`），而且不寫錯誤：畫面已經關了，錯誤會跑到主畫面。
     func setPresentation(_ active: Bool) async {
         if !active {
             endPresenterActivity()
-            // 沒在簡報（例如 Mac 還沒允許）就不必通知 Mac，免得多一則錯誤訊息
-            guard presenterSupport == .presenting else { return }
+            // 手錶、Mac 開始的簡報就不去結束；沒在簡報時 Mac 的狀態已經把旗標清掉了
+            guard presentationStartedHere else { return }
+            // 結束成功才清掉；失敗就留著，下次還能由這裡結束
+            if case .success(let status) = await link.send(.presentation(active: false)), status.refusal == nil {
+                presentationStartedHere = false
+            }
+            return
         }
-        switch await link.send(.presentation(active: active)) {
+        // Mac 已經在簡報時：旗標是 true 就是之前這裡開始、還沒結束成功的那一場，維持原樣
+        let starting = presenterSupport != .presenting
+        if starting { beginStartingPresentation() }
+        defer { if starting { startingPresentation = false } }
+        switch await link.send(.presentation(active: true)) {
         case .success(let status):
             lastError = status.refusalMessage
-            if active, status.refusal == nil { startPresenterActivity() }
+            if starting, status.presenter != .presenting { presentationStartedHere = false }
+            if status.refusal == nil {
+                startPresenterActivity()
+            }
         case .failure(let failure):
             lastError = failure.message
         }
+    }
+
+    /// 送出開始簡報的指令前：先記下是這裡開始的（不等回覆）。
+    private func beginStartingPresentation() {
+        startingPresentation = true
+        presentationStartedHere = true
     }
 
     private func startPresenterActivity() {
@@ -352,6 +400,8 @@ final class RemoteModel {
     /// App 在前景時系統不顯示通知（簡報畫面自己會震動）；手機鎖著時通知會轉到手錶，輕敲手腕。
     private func presentationChanged(_ status: LinkStatus) {
         let presenting = status.presenter == .presenting
+        // Mac 沒有在簡報：不管是誰結束的，旗標都不再有意義（開始的指令送出中除外，那時收到的是舊狀態）
+        if !presenting, !startingPresentation, presentationStartedHere { presentationStartedHere = false }
         if presenting, presenterActivity != nil, let start = status.presentationStartedAt {
             let state = PresenterAttributes.ContentState(startedAt: start, endsAt: status.presentationEndsAt)
             if state != activityState {

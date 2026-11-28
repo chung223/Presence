@@ -37,7 +37,7 @@ struct MenuBarMenu: View {
         Button("立即鎖定") { model.lockNow() }
             .keyboardShortcut("l")
         if model.isPaused {
-            Button("恢復自動鎖定與解鎖") { model.resume() }
+            Button(model.isPresenting ? String(localized: "結束簡報") : String(localized: "恢復自動鎖定與解鎖")) { model.resume() }
         } else {
             Menu("暫停") {
                 Button("15 分鐘") { model.pause(for: 15 * 60) }

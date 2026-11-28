@@ -26,6 +26,9 @@ struct RemoteInputView: View {
     @State private var modifiers: InputModifiers = []
     /// 動了游標或點了別的地方：Mac 的游標不在原本的位置了，手機上打到一半的字重新算起。
     @State private var textReset = 0
+    /// 斷線太久、剛才打的字沒送出：觸控區顯示一下提醒。
+    @State private var droppedNotice = false
+    @State private var droppedWarnings = 0
     @GestureState private var leftHeld = false
     @GestureState private var rightHeld = false
 
@@ -40,8 +43,10 @@ struct RemoteInputView: View {
             if #available(iOS 27.1, *) { HingeReader { foldable = $0 } }
         }
         .preferredColorScheme(.dark)
-        .animation(.snappy, value: typing)
-        .animation(.snappy, value: folded)
+        .animation(Motion.quick, value: typing)
+        .animation(Motion.quick, value: folded)
+        .animation(Motion.state, value: ready)
+        .sensoryFeedback(.warning, trigger: droppedWarnings)
         .persistentSystemOverlays(.hidden)
         // 從邊緣開始滑動時先給觸控板，不要叫出主畫面或控制中心
         .defersSystemGestures(on: .all)
@@ -51,8 +56,17 @@ struct RemoteInputView: View {
         .onChange(of: model.link.state) { _, state in
             if state == .connected { Task { await model.setRemoteInput(true) } }
         }
-        // 斷線太久，打的字沒送到：文字框清掉，才不會跟 Mac 上的對不起來
-        .onChange(of: model.link.droppedInput) { textReset += 1 }
+        // 斷線太久，打的字沒送到：文字框清掉，才不會跟 Mac 上的對不起來；震一下並說一聲，不要默默消失
+        .onChange(of: model.link.droppedInput) {
+            textReset += 1
+            droppedWarnings += 1
+            droppedNotice = true
+        }
+        .task(id: droppedWarnings) {
+            guard droppedNotice else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { droppedNotice = false }
+        }
         .onChange(of: scenePhase) { _, phase in
             // 切到背景時手機鎖住也不會有人繼續操作：先放開，回來再開始
             if phase == .active {
@@ -64,6 +78,8 @@ struct RemoteInputView: View {
         .onAppear {
             // 操作到一半手機自動鎖定很煩，關掉畫面就恢復
             UIApplication.shared.isIdleTimerDisabled = true
+            // 主畫面的錯誤不要帶進來
+            model.clearError()
             Task { await model.setRemoteInput(true) }
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "PresenceTrackpadDrive") { Task { await model.driveTrackpadForTest() } }
@@ -73,6 +89,7 @@ struct RemoteInputView: View {
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
+            model.clearError()
             Task { await model.setRemoteInput(false) }
         }
         #if DEBUG
@@ -232,9 +249,19 @@ struct RemoteInputView: View {
 
     /// 現在不能操作的原因；nil 表示可以。畫在觸控區中間，版面不會因此跳動。
     private var block: PadBlock? {
+        let state = model.link.state
         // 斷一下正在連回來：不顯示，藍牙偶爾斷一兩秒，畫面跟著閃很煩
-        guard model.link.state == .connected || model.link.inputOnHold else { return .offline }
-        guard let status = model.link.status else { return nil }
+        if state != .connected, !model.link.inputOnHold {
+            switch state {
+            // 正在找或正在連，還不算連不上；idle 是兩次重連之間的一瞬間，也歸到連線中，提示才不會來回跳
+            case .idle, .searching, .connecting: return .connecting
+            // 講出是藍牙的問題（藍牙沒有開啟、沒有藍牙權限）
+            case .bluetoothOff, .unauthorized: return .bluetooth(state.title)
+            case .notPaired, .connected: return .offline
+            }
+        }
+        // 連上了但狀態還沒到：還在連線，不是 Mac 太舊
+        guard let status = model.link.status else { return .connecting }
         switch status.remoteInputSupport {
         case nil: return .outdated
         case .disabled: return .notAllowed
@@ -248,11 +275,14 @@ struct RemoteInputView: View {
     private func trackpad(ready: Bool) -> some View {
         ZStack {
             Card(radius: 26)
-            if let block {
-                PadBlockView(block: block).transition(.opacity)
+            // 字丟掉多半是斷線太久：先說字沒送出（約 3 秒），再顯示連不上的原因
+            if droppedNotice {
+                DroppedTextNotice().transition(.appear)
+            } else if let block {
+                PadBlockView(block: block).transition(.appear)
             } else if !typing, !guideSeen || guideRequested {
                 // 打字時要的是一塊空白的觸控區，手勢圖只會跟文字框搶注意力
-                GestureGuide(compact: verticalSizeClass == .compact).transition(.opacity)
+                GestureGuide(compact: verticalSizeClass == .compact).transition(.appear)
             }
             TrackpadSurface(trackingSpeed: speed) { events in
                 // 手指每動一下都會進來：沒有變才寫，不然每一筆都寫一次設定、重畫一次畫面
@@ -264,9 +294,10 @@ struct RemoteInputView: View {
             .accessibilityLabel("觸控板")
         }
         .allowsHitTesting(ready)
-        .animation(.easeOut(duration: 0.2), value: guideSeen)
-        .animation(.easeOut(duration: 0.2), value: guideRequested)
-        .animation(.easeOut(duration: 0.2), value: block)
+        .animation(Motion.quick, value: guideSeen)
+        .animation(Motion.quick, value: guideRequested)
+        .animation(Motion.quick, value: block)
+        .animation(Motion.state, value: droppedNotice)
     }
 
     /// 像筆電的實體按鍵，一條分成左右兩半：按住左鍵，再用手指滑觸控板就是拖曳。
@@ -360,13 +391,34 @@ private struct HingeReader: View {
     }
 }
 
+/// 斷線太久、打的字丟掉時，觸控區中間顯示幾秒。
+private struct DroppedTextNotice: View {
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "exclamationmark.bubble.fill")
+                .font(.system(size: 34, weight: .medium))
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            Text("剛才打的字沒送出")
+                .font(.headline)
+                .multilineTextAlignment(.center)
+        }
+        .padding(20)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// 現在不能操作的原因：一個圖示、一行字，不寫成句子。
 private enum PadBlock: Equatable {
-    case offline, outdated, notAllowed, noAccessibility, locked
+    case connecting, offline, outdated, notAllowed, noAccessibility, locked
+    /// 藍牙的問題：帶著連線狀態的文案（已經翻譯好的「藍牙沒有開啟」「沒有藍牙權限」）。
+    case bluetooth(String)
 
     var symbol: String {
         switch self {
-        case .offline: "antenna.radiowaves.left.and.right.slash"
+        case .connecting: "antenna.radiowaves.left.and.right"
+        case .offline, .bluetooth: "antenna.radiowaves.left.and.right.slash"
         case .outdated: "arrow.down.circle"
         case .notAllowed: "switch.2"
         case .noAccessibility: "accessibility"
@@ -374,13 +426,15 @@ private enum PadBlock: Equatable {
         }
     }
 
-    var title: LocalizedStringKey {
+    var title: Text {
         switch self {
-        case .offline: "連不上 Mac"
-        case .outdated: "請更新 Mac 上的 Presence"
-        case .notAllowed: "在 Mac 上打開"
-        case .noAccessibility: "Mac 需要輔助使用權限"
-        case .locked: "Mac 已鎖定"
+        case .connecting: Text("正在連線到 Mac…")
+        case .offline: Text("連不上 Mac")
+        case .bluetooth(let message): Text(message)
+        case .outdated: Text("請更新 Mac 上的 Presence")
+        case .notAllowed: Text("在 Mac 上打開")
+        case .noAccessibility: Text("Mac 需要輔助使用權限")
+        case .locked: Text("Mac 已鎖定")
         }
     }
 }
@@ -394,7 +448,7 @@ private struct PadBlockView: View {
                 .font(.system(size: 34, weight: .medium))
                 .foregroundStyle(.orange)
                 .accessibilityHidden(true)
-            Text(block.title)
+            block.title
                 .font(.headline)
                 .multilineTextAlignment(.center)
             if block == .notAllowed {
@@ -415,7 +469,7 @@ private struct PadBlockView: View {
 
     @ViewBuilder
     private func path(arrow: String) -> some View {
-        Text("手機與手錶").lineLimit(1)
+        Text("iPhone 遙控").lineLimit(1)
         Image(systemName: arrow).font(.caption.weight(.bold)).foregroundStyle(.orange)
         Text("允許 iPhone 操作").lineLimit(1)
     }

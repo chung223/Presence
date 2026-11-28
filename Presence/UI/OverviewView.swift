@@ -1,5 +1,6 @@
 import Charts
 import PresenceCore
+import PresenceLink
 import SwiftUI
 
 struct OverviewView: View {
@@ -11,14 +12,17 @@ struct OverviewView: View {
             VStack(alignment: .leading, spacing: 20) {
                 if !model.pendingSetup.isEmpty {
                     SetupChecklist(model: model, selection: $selection)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                        .transition(.appear)
                 }
                 StatusHeader(model: model)
                 if model.automation.isBlockedByFailures {
                     BlockedUnlockRow(model: model)
-                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                        .transition(.appear)
                 }
-                UnlockSecurityRow(model: model, selection: $selection)
+                if UnlockSecurityRow.isShown(for: model) {
+                    UnlockSecurityRow(model: model, selection: $selection)
+                        .transition(.appear)
+                }
                 switch model.preferences.devices.count {
                 case 0: SignalChart(model: model, device: nil)
                 case 1: SignalChart(model: model, device: model.preferences.devices[0])
@@ -28,8 +32,9 @@ struct OverviewView: View {
             }
             .padding(24)
             // 設定做完、解鎖被停用：整塊出現或消失時，下面的內容滑過去，不要跳
-            .animation(.smooth(duration: 0.35), value: model.pendingSetup)
-            .animation(.smooth(duration: 0.35), value: model.automation.isBlockedByFailures)
+            .animation(Motion.state, value: model.pendingSetup)
+            .animation(Motion.state, value: model.automation.isBlockedByFailures)
+            .animation(Motion.state, value: UnlockSecurityRow.isShown(for: model))
             .frame(maxWidth: 860, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
@@ -77,9 +82,11 @@ private struct StatusHeader: View {
                 .contentTransition(.symbolEffect(.replace))
 
             VStack(alignment: .leading, spacing: 4) {
+                // 離開中只讓秒數跳動，標題其他字不每秒淡入淡出
                 Text(title)
                     .font(.title2.weight(.semibold))
-                    .contentTransition(.opacity)
+                    .contentTransition(leavingSeconds != nil ? .numericText(countsDown: true) : .opacity)
+                    .animation(Motion.state, value: leavingSeconds)
                 Text(detail)
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -92,7 +99,7 @@ private struct StatusHeader: View {
                     if model.isPresenting {
                         Button("結束簡報", systemImage: "stop.fill") { model.resume() }
                     } else {
-                        Button("恢復", systemImage: "play.fill") { model.resume() }
+                        Button("恢復自動鎖定與解鎖", systemImage: "play.fill") { model.resume() }
                     }
                 } else {
                     Menu("暫停", systemImage: "pause.fill") {
@@ -101,17 +108,29 @@ private struct StatusHeader: View {
                         Button("4 小時") { model.pause(for: 4 * 60 * 60) }
                     }
                     .fixedSize()
+                    // 暫停才需要裝置；立即鎖定隨時都能按（跟選單列一樣）
+                    .disabled(!model.hasDevices)
                 }
                 Button("立即鎖定", systemImage: "lock.fill") { model.lockNow() }
             }
             .controlSize(.large)
-            .disabled(!model.hasDevices)
         }
         .padding(16)
         .background(.background.secondary, in: .rect(cornerRadius: 14))
-        // 狀態換了（在附近、離開中、已暫停）：圖示顏色、文字、按鈕一起漸變
-        .animation(.smooth(duration: 0.35), value: title)
-        .animation(.smooth(duration: 0.35), value: model.isPaused)
+        // 狀態換了（在附近、離開中、已暫停）：圖示顏色、文字、按鈕一起漸變；離開中每秒的倒數不算
+        .animation(Motion.state, value: titleKey)
+        .animation(Motion.state, value: model.isPaused)
+    }
+
+    /// 離開中倒數的秒數；不是離開中就是 nil。
+    private var leavingSeconds: Int? {
+        if case .leaving(let remaining) = model.status { return Int(remaining.rounded(.up)) }
+        return nil
+    }
+
+    /// 決定整個狀態列要不要漸變：跟標題一樣，但離開中的秒數不算（只有秒數自己跳動）。
+    private var titleKey: String {
+        leavingSeconds != nil ? "leaving \(model.subject)" : title
     }
 
     private var title: String {
@@ -137,7 +156,7 @@ private struct StatusHeader: View {
         }
         if !p.lockEnabled { parts.append(String(localized: "不自動鎖定")) }
         if !p.unlockEnabled { parts.append(String(localized: "不自動解鎖")) }
-        parts.append(p.activeMode ? String(localized: "主動模式") : String(localized: "被動模式"))
+        if p.activeMode { parts.append(String(localized: "主動模式")) }
         if model.automation.manualHold { parts.append(String(localized: "手動鎖定中")) }
         return parts.joined(separator: " · ")
     }
@@ -148,19 +167,22 @@ private struct StatusHeader: View {
 /// 連續解鎖失敗兩次後就停用，免得密碼錯誤一直累積；直接在總覽說明並提供恢復。
 private struct BlockedUnlockRow: View {
     let model: AppModel
+    @State private var showingPassword = false
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red).frame(width: 18)
-            Text("自動解鎖已停止。改過密碼的話，請到「鎖定與解鎖」重新設定")
+            Text("自動解鎖已停止。改過登入密碼的話，請重新輸入密碼")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
+            Button("重新輸入密碼…") { showingPassword = true }
             Button("恢復自動解鎖") { model.resumeAutoUnlock() }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.red.opacity(0.1), in: .rect(cornerRadius: 10))
+        .sheet(isPresented: $showingPassword) { PasswordSheet(model: model) }
     }
 }
 
@@ -171,9 +193,14 @@ private struct UnlockSecurityRow: View {
     let model: AppModel
     @Binding var selection: MainView.Section?
 
+    static func isShown(for model: AppModel) -> Bool {
+        let p = model.preferences
+        return p.unlockEnabled && p.unlockMode == .typePassword && model.hasDevices
+    }
+
     var body: some View {
         let p = model.preferences
-        if p.unlockEnabled, p.unlockMode == .typePassword, model.hasDevices {
+        if Self.isShown(for: model) {
             HStack(spacing: 10) {
                 Image(systemName: symbol).foregroundStyle(tint).frame(width: 18)
                 Text(message).font(.callout).fixedSize(horizontal: false, vertical: true)
@@ -181,7 +208,13 @@ private struct UnlockSecurityRow: View {
                 if model.link.devices.isEmpty {
                     Button("配對 iPhone") { selection = .remote }
                 } else if !p.requireCompanionConfirmation {
-                    Button("設定") { selection = .lockUnlock }
+                    // iPhone 現在連著才一鍵打開；沒連著（藍牙關、iPhone 不在身邊）時打開，
+                    // 自動解鎖會一直等不到確認而失敗，改到「鎖定與解鎖」頁看清楚再決定
+                    if connectedNames.isEmpty {
+                        Button("設定") { selection = .lockUnlock }
+                    } else {
+                        Button("打開加密確認") { model.preferences.requireCompanionConfirmation = true }
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -214,7 +247,7 @@ private struct UnlockSecurityRow: View {
         if connectedNames.isEmpty {
             return String(localized: "iPhone 沒連上：回來時要用 Apple Watch、Touch ID 或密碼")
         }
-        return String(localized: "自動解鎖前會先請 \(AppModel.list(connectedNames)) 加密確認。")
+        return String(localized: "自動解鎖前會先請 \(AppModel.list(connectedNames)) 加密確認")
     }
 }
 
@@ -333,7 +366,7 @@ private struct CombinedSignalChart: View {
             .chartPlotStyle { $0.clipped() }
             .frame(height: 220)
             Text(unlock.count == 1 && lock.count == 1
-                 ? String(localized: "綠色虛線是解鎖門檻，橘色虛線是鎖定門檻。")
+                 ? String(localized: "綠色虛線是解鎖門檻，橘色虛線是鎖定門檻")
                  : String(localized: "各裝置門檻不同，到「鎖定與解鎖」查看"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -363,11 +396,11 @@ private struct RecentEvents: View {
             }
             ForEach(recent) { entry in
                 EventRow(entry: entry)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .transition(.appear)
             }
         }
-        // 新事件從上面滑進來
-        .animation(.smooth(duration: 0.35), value: log.entries.last?.id)
+        // 新事件出現
+        .animation(Motion.state, value: log.entries.last?.id)
         .padding(16)
         .background(.background.secondary, in: .rect(cornerRadius: 14))
     }
@@ -443,7 +476,7 @@ private struct SetupChecklist: View {
     private func title(_ item: AppModel.SetupItem) -> String {
         switch item {
         case .bluetooth: String(localized: "允許使用藍牙")
-        case .device: String(localized: "選擇要監控的裝置")
+        case .device: String(localized: "選擇用來感應的裝置")
         case .accessibility: String(localized: "允許輔助使用")
         case .password: String(localized: "設定登入密碼")
         case .legacyApp: String(localized: "結束舊版 BLEUnlock")
@@ -467,11 +500,7 @@ private struct SetupChecklist: View {
     private func actions(_ item: AppModel.SetupItem) -> some View {
         switch item {
         case .bluetooth:
-            Button("打開設定") {
-                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth") {
-                    NSWorkspace.shared.open(url)
-                }
-            }
+            Button("打開設定") { BluetoothSettings.open() }
         case .device:
             HStack {
                 if LegacyBLEUnlock.hasSettings {
@@ -480,23 +509,23 @@ private struct SetupChecklist: View {
                 Button("選擇裝置") { selection = .devices }
             }
         case .accessibility:
-            HStack {
-                Button("請系統詢問") { Accessibility.request() }
-                Button("打開設定") { Accessibility.openSettings() }
-            }
+            Button("允許…") { Accessibility.allow() }
         case .password:
             Button("設定密碼…") { showingPassword = true }
         case .legacyApp:
             Button("結束舊版") { model.quitLegacyApp() }
         case .location:
-            Button("移過去並重新開啟") {
-                moving = true
-                Task {
-                    moveError = await model.moveToApplications()
-                    moving = false
+            HStack {
+                Button("不要再提醒") { model.dismissedLocationReminder = true }
+                Button("移過去並重新開啟") {
+                    moving = true
+                    Task {
+                        moveError = await model.moveToApplications()
+                        moving = false
+                    }
                 }
+                .disabled(moving)
             }
-            .disabled(moving)
         }
     }
 }

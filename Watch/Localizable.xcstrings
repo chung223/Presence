@@ -105,58 +105,6 @@
         }
       }
     },
-    "Mac 正在使用「%@」": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Am Mac aktiv: „%@“"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac is using “%@”"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El Mac usa “%@”"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le Mac utilise « %@ »"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Macで使用中：「%@」"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac에서 사용 중: ‘%@’"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 正在使用“%@”"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac 正在使用「%@」"
-          }
-        }
-      }
-    },
     "Mac 的音量": {
       "localizations": {
         "de": {
@@ -469,58 +417,6 @@
         }
       }
     },
-    "尚未取得狀態": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch kein Status"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No status yet"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún sin estado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun état pour l’instant"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだ状態がありません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아직 상태 없음"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "尚未获取状态"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "尚未取得狀態"
-          }
-        }
-      }
-    },
     "恢復": {
       "localizations": {
         "de": {
@@ -729,58 +625,6 @@
         }
       }
     },
-    "直接連線": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Direkt verbunden"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Direct connection"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conexión directa"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connexion directe"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直接接続"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "직접 연결"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直接连接"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直接連線"
-          }
-        }
-      }
-    },
     "簡報": {
       "localizations": {
         "de": {
@@ -833,54 +677,54 @@
         }
       }
     },
-    "經由 iPhone": {
+    "翻頁會送到「%@」": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Über iPhone"
+            "value": "Blättern wird an „%@“ gesendet"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Via iPhone"
+            "value": "Page turns will be sent to “%@”"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vía iPhone"
+            "value": "Las diapositivas se enviarán a “%@”"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Via l’iPhone"
+            "value": "Les commandes seront envoyées à « %@ »"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone経由"
+            "value": "スライド送りは「%@」に送信されます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone 경유"
+            "value": "슬라이드 넘기기가 ‘%@’(으)로 전송됩니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过 iPhone"
+            "value": "翻页操作将发送至“%@”"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "經由 iPhone"
+            "value": "翻頁會送到「%@」"
           }
         }
       }
@@ -1037,6 +881,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個聲音輸出不能調音量"
+          }
+        }
+      }
+    },
+    "還沒連上 Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht mit dem Mac verbunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not connected to your Mac yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no conectado al Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore connecté au Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだMacに接続していません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 Mac에 연결되지 않음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未连接 Mac"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒連上 Mac"
           }
         }
       }

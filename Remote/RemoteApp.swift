@@ -1,12 +1,14 @@
 import PresenceLink
 import StoreKit
 import SwiftUI
+import UserNotifications
 import VisionKit
 
 @main
 struct RemoteApp: App {
     @State private var model = RemoteModel.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some Scene {
         WindowGroup {
@@ -14,15 +16,17 @@ struct RemoteApp: App {
                 if model.pairing == nil {
                     OnboardingView(model: model).transition(.opacity)
                 } else {
-                    ControlView(model: model).transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    // 減少動態效果時不縮放，只淡入淡出
+                    ControlView(model: model).transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
                 }
             }
-            // 配對成功、取消配對：兩個畫面淡入淡出，不要硬切
-            .animation(.smooth(duration: 0.45), value: model.pairing == nil)
+            // 配對成功、解除配對：兩個畫面淡入淡出，不要硬切
+            .animation(Motion.screen, value: model.pairing == nil)
             .task {
                 // 冷啟動時 scenePhase 不一定會「變成」active，這裡也叫一次
                 model.link.refresh(eager: true)
-                await RemoteModel.requestNotificationPermission()
+                // 通知權限在配對成功時才要；已經配對過的（例如重新安裝、配對還在鑰匙圈裡）在這裡補問，問過的不會再跳
+                if model.pairing != nil { await RemoteModel.requestNotificationPermission() }
             }
             // 打開 App 就是要用：還沒連上的話不要只等系統的待命連線，馬上搜尋 Mac
             .onChange(of: scenePhase) { _, phase in
@@ -63,24 +67,33 @@ struct OnboardingView: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 10) {
-                Label("Mac：手機與手錶 › 配對新的 iPhone", systemImage: "1.circle")
+                Label("Mac：iPhone 遙控 › 配對新的 iPhone", systemImage: "1.circle")
                 Label("掃描 Mac 上的 QR code", systemImage: "2.circle")
             }
             .font(.callout)
             Spacer()
             if invalidCode {
                 Text("這不是 Presence 的配對 QR code。").foregroundStyle(.red)
+                    .transition(.appear)
             }
-            Button {
-                scanning = true
-            } label: {
-                Label("掃描 QR code", systemImage: "qrcode.viewfinder")
-                    .frame(maxWidth: .infinity)
+            if scannerAvailable {
+                Button {
+                    scanning = true
+                } label: {
+                    Label("掃描 QR code", systemImage: "qrcode.viewfinder")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+            } else {
+                // 按鈕灰掉看不出原因，直接說
+                Text("這台裝置不能用相機掃描 QR code")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(!scannerAvailable)
         }
+        .animation(Motion.state, value: invalidCode)
         .padding(28)
         .sheet(isPresented: $scanning) {
             QRScannerView { code in
@@ -134,6 +147,7 @@ struct QRScannerView: UIViewControllerRepresentable {
 
 /// 主畫面：上面是 Mac 的狀態，下面兩張大卡片並排（立即鎖定、簡報遙控），再下面是暫停。
 /// 簡報遙控是 Presence Pro 的功能：沒有 Pro 時卡片上有「PRO」標記，點了打開付費畫面。
+/// 寬度夠（iPhone Duo 展開的內螢幕）時排成兩欄：左欄狀態與暫停，右欄三張卡片。
 struct ControlView: View {
     let model: RemoteModel
     @State private var showingSettings = false
@@ -141,9 +155,17 @@ struct ControlView: View {
     @State private var controlling = false
     /// 從哪個功能打開付費畫面。跟顯示狀態是同一個值：分成兩個 @State 時，sheet 裡讀到的是舊的值（2026-11-07 實測）。
     @State private var paywall: PaywallSource?
-    @State private var showingIntro = false
+    /// 付費畫面是從哪個功能打開的：關掉時已經是 Pro，就直接打開那個功能（`paywall` 那時已經是 nil）。
+    @State private var paywallSource: PaywallSource?
     @State private var successCount = 0
-    @AppStorage("seenPresenterIntro") private var seenPresenterIntro = false
+    /// 「立即鎖定」送出中：卡片上的鎖頭換成轉圈。
+    @State private var locking = false
+    /// 暫停或恢復送出中：那一列的圖示換成轉圈，再按不會重送。
+    @State private var pausing = false
+    /// 可用寬度夠排兩欄。
+    @State private var wide = false
+    /// 兩欄時把畫面的高度用滿：捲動區扣掉安全區域後的高度。
+    @State private var viewportHeight: CGFloat = 0
     /// 卡片放大成整個畫面、關掉時縮回卡片。
     @Namespace private var zoom
     private var store: ProStore { .shared }
@@ -153,59 +175,56 @@ struct ControlView: View {
         let status = link.status
         NavigationStack {
             ScrollView {
-                VStack(spacing: 14) {
-                    StatusCard(status: status, connection: link.state, lastUpdate: link.lastUpdate)
-
-                    HStack(spacing: 12) {
-                        Button { run(.lock) } label: {
-                            ActionCard(title: "立即鎖定", detail: Text("鎖定 \(model.pairing?.macName ?? "Mac")"),
-                                       symbol: "lock.fill", style: .lock, bounce: successCount)
+                Group {
+                    if wide {
+                        // 展開的大螢幕：兩欄都撐滿高度。左邊是放大的狀態，右邊的卡片跟著變高，不留半個畫面的空白。
+                        // 錯誤可能來自任一欄（鎖定在右、暫停在左），放在兩欄下方、橫跨整個寬度
+                        VStack(spacing: 14) {
+                            HStack(alignment: .top, spacing: 14) {
+                                VStack(spacing: 14) {
+                                    StatusCard(status: model.link.status, connection: model.link.state,
+                                               lastUpdate: model.link.lastUpdate, hero: true)
+                                        .frame(maxHeight: .infinity)
+                                    pauseRow
+                                }
+                                VStack(spacing: 14) {
+                                    actionCards(fill: true)
+                                        .frame(maxHeight: .infinity)
+                                    remoteInputCard
+                                }
+                            }
+                            errorText
                         }
-                        .buttonStyle(CardPressStyle())
-
-                        Button { openPresenter() } label: {
-                            ActionCard(title: "簡報遙控", detail: Text("翻頁、計時，手錶也能用"),
-                                       symbol: "play.rectangle.fill", style: .presenter, badge: store.isPro ? nil : "PRO")
+                        .frame(minHeight: max(viewportHeight - 32, 0))
+                    } else {
+                        VStack(spacing: 14) {
+                            statusCard
+                            actionCards(fill: false)
+                            remoteInputCard
+                            errorText
+                            pauseRow
                         }
-                        .buttonStyle(CardPressStyle())
-                        .matchedTransitionSource(id: ZoomSource.presenter, in: zoom) { $0.clipShape(.rect(cornerRadius: 26)) }
                     }
-
-                    Button { openRemoteInput() } label: {
-                        RemoteInputCard(badge: store.isPro ? nil : "PRO")
-                    }
-                    .buttonStyle(CardPressStyle())
-                    .matchedTransitionSource(id: ZoomSource.remoteInput, in: zoom) { $0.clipShape(.rect(cornerRadius: 26)) }
-
-                    PauseRow(status: status) { run($0) }
-
-                    if model.busy {
-                        ProgressView().transition(.opacity)
-                    } else if let error = model.lastError {
-                        Text(error).font(.callout).foregroundStyle(.red).multilineTextAlignment(.center)
-                            .transition(.opacity.combined(with: .offset(y: 8)))
-                    }
-
                 }
                 .padding()
-                .animation(.smooth(duration: 0.3), value: model.busy)
-                .animation(.smooth(duration: 0.3), value: model.lastError)
-                .animation(.smooth(duration: 0.35), value: status?.pausedUntil)
+                .animation(Motion.state, value: model.lastError)
+                .animation(Motion.state, value: locking)
+                .animation(Motion.state, value: pausing)
+                .animation(Motion.state, value: status?.pausedUntil)
             }
+            // 量可用寬度（扣掉左右邊距）決定排一欄或兩欄，不看裝置型號
+            .onGeometryChange(for: Bool.self) { $0.size.width - 32 >= 700 } action: { wide = $0 }
+            // 這裡量到的高度已經扣掉安全區域（標題列、底部橫條）
+            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { viewportHeight = $0 }
             .navigationTitle(model.pairing?.macName ?? "Presence")
             .toolbar {
                 Button("設定", systemImage: "gearshape") { showingSettings = true }
             }
-            .refreshable { await model.perform(.status) }
-            .task { await model.perform(.status) }
+            // 打開 App、下拉更新只是看狀態：不轉圈、不留錯誤，連不上看狀態卡的連線標籤
+            .refreshable { await model.perform(.status, quiet: true) }
+            .task { await model.perform(.status, quiet: true) }
             .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
-            .sheet(item: $paywall) { PaywallView(forRemoteInput: $0 == .remoteInput) }
-            .sheet(isPresented: $showingIntro) {
-                PresenterIntroView(isPro: store.isPro) { wantsPresenter in
-                    showingIntro = false
-                    if wantsPresenter { openPresenter() }
-                }
-            }
+            .sheet(item: $paywall, onDismiss: paywallDismissed) { PaywallView(forRemoteInput: $0 == .remoteInput) }
             // 放大過場預設可以往下滑關掉；這兩個畫面整面都在收手勢（翻頁、移游標），要關掉
             .fullScreenCover(isPresented: $presenting) {
                 PresenterView(model: model)
@@ -217,8 +236,8 @@ struct ControlView: View {
                     .navigationTransition(.zoom(sourceID: ZoomSource.remoteInput, in: zoom))
                     .interactiveDismissDisabled()
             }
+            #if DEBUG
             .onAppear {
-                #if DEBUG
                 // 量藍牙表現時直接打開觸控板畫面，不用人點
                 if UserDefaults.standard.bool(forKey: "PresenceTrackpadDrive") { controlling = true }
                 if RemoteModel.isDemo {
@@ -226,19 +245,12 @@ struct ControlView: View {
                     case "presenter": presenting = true
                     case "trackpad": controlling = true
                     case "paywall": paywall = .presenter
-                    case "intro": showingIntro = true
                     case "settings": showingSettings = true
                     default: break
                     }
-                    return
-                }
-                #endif
-                // 更新後第一次打開：介紹簡報遙控（只出現一次）
-                if !seenPresenterIntro {
-                    seenPresenterIntro = true
-                    showingIntro = true
                 }
             }
+            #endif
             .sensoryFeedback(.success, trigger: successCount)
             #if DEBUG
             .overlay(alignment: .bottom) { DemoCaption(text: model.demoCaption) }
@@ -248,23 +260,97 @@ struct ControlView: View {
         }
     }
 
+    // MARK: 區塊
+
+    private var statusCard: some View {
+        StatusCard(status: model.link.status, connection: model.link.state, lastUpdate: model.link.lastUpdate)
+    }
+
+    private func actionCards(fill: Bool) -> some View {
+        HStack(spacing: 12) {
+            Button { lock() } label: {
+                ActionCard(title: "立即鎖定", detail: Text("鎖定 \(model.pairing?.macName ?? "Mac")"),
+                           symbol: "lock.fill", style: .lock, bounce: successCount, busy: locking, fill: fill)
+            }
+            .buttonStyle(CardPressStyle())
+
+            Button { openPresenter() } label: {
+                ActionCard(title: "簡報遙控", detail: Text("翻頁、計時，手錶也能用"),
+                           symbol: "play.rectangle.fill", style: .presenter, badge: store.isPro ? nil : "PRO", fill: fill)
+            }
+            .buttonStyle(CardPressStyle())
+            .matchedTransitionSource(id: ZoomSource.presenter, in: zoom) { $0.clipShape(.rect(cornerRadius: 26)) }
+        }
+    }
+
+    private var remoteInputCard: some View {
+        Button { openRemoteInput() } label: {
+            RemoteInputCard(badge: store.isPro ? nil : "PRO")
+        }
+        .buttonStyle(CardPressStyle())
+        .matchedTransitionSource(id: ZoomSource.remoteInput, in: zoom) { $0.clipShape(.rect(cornerRadius: 26)) }
+    }
+
+    private var pauseRow: some View {
+        PauseRow(status: model.link.status, busy: pausing) { run($0) }
+    }
+
+    /// 錯誤放在卡片正下方：按了卡片，眼睛就在那附近。
+    @ViewBuilder
+    private var errorText: some View {
+        if let error = model.lastError {
+            Text(error).font(.callout).foregroundStyle(.red).multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .transition(.appear)
+        }
+    }
+
+    // MARK: 動作
+
+    /// 暫停、恢復：比照「立即鎖定」，送出中忽略再按。
     private func run(_ command: LinkCommand) {
+        guard !pausing else { return }
+        pausing = true
         Task {
             if case .success = await model.perform(command) { successCount += 1 }
+            pausing = false
+        }
+    }
+
+    private func lock() {
+        guard !locking else { return }
+        locking = true
+        Task {
+            if case .success = await model.perform(.lock) { successCount += 1 }
+            locking = false
         }
     }
 
     private func openPresenter() {
         Task {
-            // 從介紹頁的按鈕過來時，等介紹頁收起來再打開下一個畫面
-            try? await Task.sleep(for: .milliseconds(showingIntro ? 450 : 0))
-            if await store.checkPro() { presenting = true } else { paywall = .presenter }
+            if await store.checkPro() { presenting = true } else { showPaywall(.presenter) }
         }
     }
 
     private func openRemoteInput() {
         Task {
-            if await store.checkPro() { controlling = true } else { paywall = .remoteInput }
+            if await store.checkPro() { controlling = true } else { showPaywall(.remoteInput) }
+        }
+    }
+
+    private func showPaywall(_ source: PaywallSource) {
+        paywallSource = source
+        paywall = source
+    }
+
+    /// 買完（或恢復購買）關掉付費畫面：直接打開剛才點的功能，不用再點一次卡片。
+    private func paywallDismissed() {
+        let source = paywallSource
+        paywallSource = nil
+        guard store.isPro, let source else { return }
+        switch source {
+        case .presenter: presenting = true
+        case .remoteInput: controlling = true
         }
     }
 }
@@ -280,21 +366,33 @@ private struct ActionCard: View {
     var badge: String?
     /// 數字變了，圖示彈一下（鎖定成功）。
     var bounce = 0
+    /// 送出中：圖示換成轉圈。
+    var busy = false
+    /// 把上層給的高度用滿（展開的大螢幕）。
+    var fill = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .symbolEffect(.bounce, value: bounce)
-                    .frame(width: 48, height: 48)
-                    .background {
-                        switch style {
-                        case .lock: Circle().fill(.white.opacity(0.22))
-                        case .presenter: Circle().fill(LinearGradient.stageOrange)
-                        }
+                ZStack {
+                    if busy {
+                        ProgressView().tint(.white).transition(.opacity)
+                    } else {
+                        Image(systemName: symbol)
+                            .font(.system(size: 22, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .symbolEffect(.bounce, value: bounce)
+                            .transition(.opacity)
                     }
+                }
+                .frame(width: 48, height: 48)
+                .background {
+                    switch style {
+                    case .lock: Circle().fill(.white.opacity(0.22))
+                    case .presenter: Circle().fill(LinearGradient.stageOrange)
+                    }
+                }
+                .animation(Motion.state, value: busy)
                 Spacer(minLength: 4)
                 if let badge {
                     Text(badge)
@@ -322,7 +420,7 @@ private struct ActionCard: View {
                 .padding(.top, 2)
         }
         .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 168, maxHeight: fill ? .infinity : nil, alignment: .topLeading)
         .background {
             let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
             switch style {
@@ -404,15 +502,15 @@ private struct RemoteInputCard: View {
 /// 卡片按下時縮一點。
 private struct CardPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(.spring(duration: 0.25, bounce: 0.4), value: configuration.isPressed)
+        configuration.label.pressScale(configuration.isPressed)
     }
 }
 
 /// 暫停或恢復自動鎖定與解鎖：一整列，看得出現在的狀態。
 private struct PauseRow: View {
     let status: LinkStatus?
+    /// 送出中：圖示換成轉圈。
+    var busy = false
     let run: (LinkCommand) -> Void
 
     var body: some View {
@@ -437,9 +535,18 @@ private struct PauseRow: View {
 
     private func row(symbol: String, tint: Color, title: LocalizedStringKey, detail: Text, trailing: String?) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.title2)
-                .foregroundStyle(tint)
+            ZStack {
+                if busy {
+                    ProgressView().transition(.opacity)
+                } else {
+                    Image(systemName: symbol)
+                        .font(.title2)
+                        .foregroundStyle(tint)
+                        .transition(.opacity)
+                }
+            }
+            .frame(width: 28, height: 28)
+            .animation(Motion.state, value: busy)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.semibold)).foregroundStyle(.primary)
                 detail.font(.footnote).foregroundStyle(.secondary)
@@ -460,10 +567,14 @@ struct StatusCard: View {
     let status: LinkStatus?
     let connection: LinkCentral.State
     let lastUpdate: Date?
+    /// 展開的大螢幕：狀態放大、置中，把卡片的高度用滿。
+    var hero = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
             statusRow
+                .frame(maxHeight: hero ? .infinity : nil)
             // 新版 Mac 才會送；沒有就只有上面那一列
             if let mac = status?.mac, !mac.isEmpty {
                 Divider().padding(.horizontal, 16)
@@ -472,22 +583,24 @@ struct StatusCard: View {
             }
         }
         .background(.background.secondary, in: .rect(cornerRadius: 20))
-        .animation(.smooth(duration: 0.35), value: status?.mac?.isEmpty)
+        .animation(Motion.state, value: status?.mac?.isEmpty)
     }
 
     private var statusRow: some View {
         let presence = status?.presence ?? .waiting
-        // 一橫列：狀態只要瞄一眼
-        return HStack(spacing: 14) {
+        // 一橫列：狀態只要瞄一眼。大螢幕改成直排置中
+        let layout = hero ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(spacing: 14))
+        return layout {
             Image(systemName: presence.symbol)
-                .font(.system(size: 24, weight: .medium))
+                .font(.system(size: hero ? 44 : 24, weight: .medium))
                 .foregroundStyle(presence.tint)
-                .frame(width: 56, height: 56)
+                .frame(width: hero ? 104 : 56, height: hero ? 104 : 56)
                 .background(presence.tint.opacity(0.15), in: .circle)
                 .contentTransition(.symbolEffect(.replace))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(status?.displayHeadline ?? String(localized: "還沒有收到 Mac 的狀態"))
-                    .font(.headline)
+            VStack(alignment: hero ? .center : .leading, spacing: hero ? 8 : 4) {
+                Text(status?.displayHeadline ?? String(localized: "還沒連上 Mac"))
+                    .font(hero ? .title2.weight(.semibold) : .headline)
+                    .multilineTextAlignment(hero ? .center : .leading)
                     .contentTransition(.opacity)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -496,7 +609,7 @@ struct StatusCard: View {
                             .font(.caption.weight(.medium))
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .background(.orange.opacity(0.15), in: .capsule)
-                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                            .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
                     }
                     Label(connection.title, systemImage: connection == .connected ? "dot.radiowaves.left.and.right" : "antenna.radiowaves.left.and.right.slash")
                         .font(.caption)
@@ -510,13 +623,13 @@ struct StatusCard: View {
                         .foregroundStyle(.tertiary)
                 }
             }
-            Spacer(minLength: 0)
+            if !hero { Spacer(minLength: 0) }
         }
         .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(.smooth(duration: 0.35), value: status?.displayHeadline)
-        .animation(.smooth(duration: 0.35), value: status?.locked)
-        .animation(.smooth(duration: 0.35), value: connection)
+        .frame(maxWidth: .infinity, alignment: hero ? .center : .leading)
+        .animation(Motion.state, value: status?.displayHeadline)
+        .animation(Motion.state, value: status?.locked)
+        .animation(Motion.state, value: connection)
     }
 }
 
@@ -548,6 +661,9 @@ private struct MacInfoRow: View {
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 8)
+        // numericText 要有動畫交易才會真的滾動數字
+        .animation(Motion.state, value: mac)
+        .animation(Motion.state, value: locked)
     }
 
     private func item(symbol: String, tint: Color, value: Text, label: LocalizedStringKey) -> some View {
@@ -593,6 +709,10 @@ private struct MacInfoRow: View {
 struct SettingsView: View {
     let model: RemoteModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    /// 通知的權限：還沒問過（`.notDetermined`）按鈕直接請系統詢問，被關掉（`.denied`）才帶去系統設定。
+    /// nil 是還沒查到，或已經允許：整段不顯示。
+    @State private var notificationStatus: UNAuthorizationStatus?
     @State private var confirmingUnpair = false
     @State private var showingPaywall = false
     @State private var managingSubscription = false
@@ -607,18 +727,31 @@ struct SettingsView: View {
                 Section("配對的 Mac") {
                     LabeledContent("名稱", value: model.pairing?.macName ?? "—")
                     LabeledContent("連線", value: model.link.state.title)
-                    Button("取消配對", role: .destructive) { confirmingUnpair = true }
+                    Button("解除配對", role: .destructive) { confirmingUnpair = true }
                 }
-                Section {
-                    Button("打開通知設定") {
-                        if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                            UIApplication.shared.open(url)
+                // 通知已經允許就整段不顯示：沒有要使用者做的事
+                if let notificationStatus {
+                    Section {
+                        if notificationStatus == .notDetermined {
+                            // 還沒問過時，系統設定裡還沒有這個 App 的通知選項，帶過去也找不到，直接請系統問
+                            Button("允許通知") {
+                                Task {
+                                    await RemoteModel.requestNotificationPermission()
+                                    await checkNotifications()
+                                }
+                            }
+                        } else {
+                            Button("打開通知設定") {
+                                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                                    UIApplication.shared.open(url)
+                                }
+                            }
                         }
+                    } header: {
+                        Text("通知")
+                    } footer: {
+                        Text("自動鎖定、有人手動解鎖、簡報快結束時通知你")
                     }
-                } header: {
-                    Text("通知")
-                } footer: {
-                    Text("自動鎖定、有人手動解鎖、簡報快結束時通知你")
                 }
                 Section {
                     Link("隱私權政策", destination: LegalLinks.privacy)
@@ -636,14 +769,27 @@ struct SettingsView: View {
             .sheet(isPresented: $showingPaywall) { PaywallView() }
             .manageSubscriptionsSheet(isPresented: $managingSubscription)
             .task { await store.refresh() }
-            .confirmationDialog("要取消與這台 Mac 的配對嗎？", isPresented: $confirmingUnpair, titleVisibility: .visible) {
-                Button("取消配對", role: .destructive) {
+            .task { await checkNotifications() }
+            // 從系統設定回來：看通知打開了沒有
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await checkNotifications() } }
+            }
+            .confirmationDialog("解除與這台 Mac 的配對？", isPresented: $confirmingUnpair, titleVisibility: .visible) {
+                Button("解除配對", role: .destructive) {
                     model.unpair()
                     dismiss()
                 }
             } message: {
-                Text("之後要重新掃描 QR code，Apple Watch 也會一起取消。")
+                Text("之後要重新掃描 QR code，Apple Watch 也會一起解除配對")
             }
+        }
+    }
+
+    private func checkNotifications() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral: notificationStatus = nil
+        case let status: notificationStatus = status
         }
     }
 

@@ -521,58 +521,6 @@
         }
       }
     },
-    "先在 App 配對 Mac": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zuerst Mac in der App koppeln"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pair a Mac in the app first"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enlaza un Mac en la app"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jumelez d’abord un Mac dans l’app"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AppでMacをペアリングしてください"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "먼저 앱에서 Mac을 페어링하세요"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先在 App 中配对 Mac"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先在 App 配對 Mac"
-          }
-        }
-      }
-    },
     "分鐘": {
       "localizations": {
         "de": {
@@ -1769,6 +1717,58 @@
         }
       }
     },
+    "請先打開 App 配對 Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App öffnen und Mac koppeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the app to pair a Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la app para enlazar un Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez l’app pour jumeler un Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appを開いてMacをペアリング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 열어 Mac 페어링"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先打开 App 配对 Mac"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先打開 App 配對 Mac"
+          }
+        }
+      }
+    },
     "請打開 Presence Remote 再試一次": {
       "localizations": {
         "de": {
@@ -1925,54 +1925,54 @@
         }
       }
     },
-    "還沒有狀態": {
+    "還沒連上 Mac": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch kein Status"
+            "value": "Noch nicht mit dem Mac verbunden"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No status yet"
+            "value": "Not connected to your Mac yet"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún sin estado"
+            "value": "Aún no conectado al Mac"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun état"
+            "value": "Pas encore connecté au Mac"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ状態がありません"
+            "value": "まだMacに接続していません"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 상태 없음"
+            "value": "아직 Mac에 연결되지 않음"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暂无状态"
+            "value": "尚未连接 Mac"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "還沒有狀態"
+            "value": "還沒連上 Mac"
           }
         }
       }

@@ -1,5 +1,6 @@
 import Charts
 import PresenceCore
+import PresenceLink
 import SwiftUI
 
 /// 在座時間：今天坐了多久、最近 7 天的趨勢，以及久坐提醒。
@@ -78,6 +79,7 @@ struct DeskTimeView: View {
                 .font(.title2.weight(.semibold))
                 .monospacedDigit()
                 .contentTransition(.numericText())
+                .animation(Motion.state, value: Self.format(duration))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)

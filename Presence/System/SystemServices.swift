@@ -124,6 +124,44 @@ enum Accessibility {
             NSWorkspace.shared.open(url)
         }
     }
+
+    private static let promptedKey = "accessibility.prompted"
+
+    /// 舊版升上來的：以前的版本已經請系統問過輔助使用權限，系統不會再跳窗，但這個「問過了」的旗標是新加的、還是空的，
+    /// 第一次按「允許…」只會呼叫 request、看起來像按了沒反應。所以不是全新安裝就當成問過，按鈕直接打開系統設定。
+    ///
+    /// 判斷方式：App 啟動、還沒存任何偏好設定前，看 UserDefaults 裡有沒有舊版存的偏好設定（`preferences.v1`）。
+    /// 全新安裝在這個時間點一定沒有（第一次存是在這之後）；只要開過任何一版的 Presence 就一定有。
+    /// 旗標已經有值（新版開過）就不動。在 `AppModel.init` 載入偏好設定之前呼叫。
+    static func adoptEarlierInstall() {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: promptedKey) == nil else { return }
+        defaults.set(defaults.data(forKey: PreferencesStore.key) != nil, forKey: promptedKey)
+    }
+
+    /// 打開需要輔助使用的功能時呼叫：還沒問過就請系統詢問，問過就不再吵（系統只會問一次）。
+    static func requestIfNeeded() {
+        guard !isTrusted, !UserDefaults.standard.bool(forKey: promptedKey) else { return }
+        UserDefaults.standard.set(true, forKey: promptedKey)
+        request()
+    }
+
+    /// 「允許…」按鈕：第一次請系統詢問；系統已經問過（再按一次）就直接打開系統設定。
+    static func allow() {
+        let prompted = UserDefaults.standard.bool(forKey: promptedKey)
+        UserDefaults.standard.set(true, forKey: promptedKey)
+        // 一律先向系統登記：沒問過的會跳系統的詢問，問過的不會再跳，但系統設定的清單裡會有 Presence（不用自己按「+」）
+        request()
+        if prompted { openSettings() }
+    }
+}
+
+enum BluetoothSettings {
+    static func open() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth") {
+            NSWorkspace.shared.open(url)
+        }
+    }
 }
 
 enum Notifier {

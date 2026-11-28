@@ -181,6 +181,8 @@ final class AppModel {
     private static let warningDuration: TimeInterval = 10
 
     init() {
+        // 要在下面第一次存偏好設定之前判斷：這時候還有偏好設定，就是舊版用過的 Mac
+        Accessibility.adoptEarlierInstall()
         #if DEBUG
         store = Demo.isActive ? PreferencesStore(defaults: Demo.defaults) : PreferencesStore()
         let prefs = Demo.isActive ? Demo.preferences : store.load()
@@ -309,8 +311,23 @@ final class AppModel {
         }
     }
 
-    /// 啟動時是否該直接打開主視窗。
-    var needsAttentionAtLaunch: Bool { !pendingSetup.isEmpty }
+    /// 啟動時是否該直接打開主視窗：不設就完全不能用的項目，以及舊版 BLEUnlock 還在執行（兩個同時執行會互相干擾）。
+    /// 「不在應用程式資料夾」照樣列在清單，但不在啟動時搶焦點。
+    var needsAttentionAtLaunch: Bool {
+        pendingSetup.contains { [.bluetooth, .device, .accessibility, .password, .legacyApp].contains($0) }
+    }
+
+    /// 按過「不要再提醒」、Presence 仍不在「應用程式」資料夾：「一般」頁留一個搬移的入口。
+    var showsMoveToApplicationsInGeneral: Bool {
+        dismissedLocationReminder && !InstallLocation.isInApplications && !Demo.isActive
+    }
+
+    /// 「移到應用程式資料夾」按過「不要再提醒」。
+    var dismissedLocationReminder = UserDefaults.standard.bool(forKey: AppModel.dismissedLocationKey) {
+        didSet { UserDefaults.standard.set(dismissedLocationReminder, forKey: Self.dismissedLocationKey) }
+    }
+
+    private static let dismissedLocationKey = "setup.dismissedLocationReminder"
 
     var pendingSetup: [SetupItem] {
         var items: [SetupItem] = []
@@ -321,7 +338,7 @@ final class AppModel {
             if !hasPassword { items.append(.password) }
         }
         if legacyAppRunning { items.append(.legacyApp) }
-        if !InstallLocation.isInApplications, !Demo.isActive { items.append(.location) }
+        if !InstallLocation.isInApplications, !Demo.isActive, !dismissedLocationReminder { items.append(.location) }
         return items
     }
 
@@ -371,6 +388,25 @@ final class AppModel {
         let name = preferences.device(id)?.displayName ?? String(localized: "未命名裝置")
         preferences.removeDevice(id)
         log.add(.info, String(localized: "不再監控 \(name)"))
+    }
+
+    /// 「靠近感應」頁的移除：馬上停止監控，但整筆設定（名稱、門檻）交給頁面保管，按「復原」就原樣放回。
+    /// 離開那一頁時才呼叫 `confirmRemoval` 寫進紀錄。
+    func takeDevice(_ id: UUID) -> (device: MonitoredDevice, index: Int)? {
+        guard let index = preferences.devices.firstIndex(where: { $0.id == id }) else { return nil }
+        let device = preferences.devices[index]
+        preferences.removeDevice(id)
+        return (device, index)
+    }
+
+    func restoreDevice(_ device: MonitoredDevice, at index: Int) {
+        guard preferences.device(device.id) == nil else { return }
+        preferences.devices.insert(device, at: min(max(0, index), preferences.devices.count))
+    }
+
+    func confirmRemoval(of device: MonitoredDevice) {
+        guard preferences.device(device.id) == nil else { return }
+        log.add(.info, String(localized: "不再監控 \(device.displayName)"))
     }
 
     /// 驗證是正確的登入密碼才存進鑰匙圈。
@@ -429,10 +465,13 @@ final class AppModel {
         }
     }
 
-    func importLegacySettings() {
-        guard let imported = LegacyBLEUnlock.imported(into: preferences) else { return }
+    /// 回傳 false 表示找不到可以匯入的舊版設定。
+    @discardableResult
+    func importLegacySettings() -> Bool {
+        guard let imported = LegacyBLEUnlock.imported(into: preferences) else { return false }
         preferences = imported
         log.add(.info, String(localized: "已匯入舊版 BLEUnlock 的設定"))
+        return true
     }
 
     func quitLegacyApp() {
@@ -702,7 +741,8 @@ final class AppModel {
         if preferences.unlockMode == .handOff {
             // 不碰密碼：喚醒螢幕，讓 macOS 內建的 Apple Watch 解鎖或 Touch ID 接手
             automation.didAttemptUnlock(at: Date())
-            guard CGDisplayIsAsleep(CGMainDisplayID()) != 0, preferences.wakeOnProximity else { return }
+            // 這個模式一定要喚醒螢幕，否則回來時什麼都不會發生（所以不看「靠近時喚醒螢幕」，畫面上也不顯示那個開關）
+            guard CGDisplayIsAsleep(CGMainDisplayID()) != 0 else { return }
             Unlocker.dismissScreensaver()
             ScreenControl.keepDisplayAwake(for: 60)
             ScreenControl.wakeDisplay()
@@ -806,7 +846,7 @@ final class AppModel {
         ScreenControl.wakeDisplay()
     }
 
-    /// 「手機與手錶」頁的測試按鈕：跟解鎖前一樣請 iPhone 加密確認，回傳結果並寫進紀錄。
+    /// 「iPhone 遙控」頁的測試按鈕：跟解鎖前一樣請 iPhone 加密確認，回傳結果並寫進紀錄。
     func testCompanionConfirmation() async -> String {
         let started = Date()
         let result = await link.confirmPresence(within: Self.confirmationTimeout)
@@ -1370,7 +1410,7 @@ extension AppModel {
                 // 截圖要作用中的樣子：背景啟動的 App 系統不一定讓它到前景，再要求一次
                 NSApp.activate(ignoringOtherApps: true)
                 window.makeKeyAndOrderFront(nil)
-                // 「裝置」頁的名稱欄位會自動取得焦點、文字反白；改讓側邊欄取得焦點（選取的項目才是藍色）
+                // 「靠近感應」頁的名稱欄位會自動取得焦點、文字反白；改讓側邊欄取得焦點（選取的項目才是藍色）
                 func sidebar(in view: NSView) -> NSTableView? {
                     if let table = view as? NSTableView { return table }
                     return view.subviews.lazy.compactMap(sidebar(in:)).first

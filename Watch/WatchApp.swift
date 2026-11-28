@@ -32,7 +32,6 @@ final class WatchModel: NSObject {
     private(set) var lastUpdate: Date?
     private(set) var busy = false
     private(set) var lastError: String?
-    private(set) var lastRoute: String?
     /// iPhone 同步過來的 Presence Pro 狀態（存起來，手錶 App 重開也記得）。
     private(set) var phonePro = UserDefaults.standard.bool(forKey: "proFromPhone")
     /// 手錶自己向 App Store 查到的 Presence Pro（同一個 App 紀錄，iPhone 上買的手錶也查得到）。
@@ -52,6 +51,17 @@ final class WatchModel: NSObject {
         return nil
     }()
 
+    /// 這次簡報是不是手錶開始的：只有自己開始的，離開簡報頁時才結束（iPhone 正在進行的簡報不要被手錶關掉）。
+    /// 存在 UserDefaults：送出開始的指令時就設好（不等回覆，Mac 做了但回覆逾時也算），結束成功才清掉，
+    /// 收到「沒有在簡報」的狀態時也清掉。結束失敗就留著，下次進簡報頁、Mac 還在簡報時仍視為自己的。
+    private static let startedHereKey = "watchPresentationStartedHere"
+    private var presentationStartedHere: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.startedHereKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.startedHereKey) }
+    }
+    /// 可能讓 Mac 開始簡報的指令送出中：這段期間收到的舊狀態（還沒開始簡報）不要清掉旗標。
+    @ObservationIgnored private var startingPresentation = false
+
     @ObservationIgnored private let link = LinkCentral(deviceName: "Apple Watch", keepConnected: false)
     @ObservationIgnored private let launchedAt = Date()
     #if DEBUG
@@ -68,7 +78,6 @@ final class WatchModel: NSObject {
                                 summary: String(localized: "Apple Watch 在附近 · -52 dBm"),
                                 locked: false)
             lastUpdate = Date()
-            lastRoute = String(localized: "經由 iPhone")
             if UserDefaults.standard.string(forKey: "PresenceDemoState") == "presenter" {
                 // 講了 12 分半、預定 20 分鐘，Keynote 在最前面
                 status?.presenter = .presenting
@@ -112,10 +121,11 @@ final class WatchModel: NSObject {
     }
 
     /// `quiet`：背景更新，不轉圈、失敗也不顯示錯誤，保留手上的狀態。回傳 Mac 有沒有做成。
+    /// `showsError` 是 false：照樣送（也會直接連 Mac），只是不留錯誤，例如離開簡報頁時結束簡報，錯誤會跑到主畫面。
     @discardableResult
-    func perform(_ command: LinkCommand, quiet: Bool = false) async -> Bool {
+    func perform(_ command: LinkCommand, quiet: Bool = false, showsError: Bool = true) async -> Bool {
         guard pairing != nil else {
-            lastError = String(localized: "請先在 iPhone 配對 Mac")
+            if showsError { lastError = String(localized: "請先在 iPhone 配對 Mac") }
             return false
         }
         #if DEBUG
@@ -134,7 +144,7 @@ final class WatchModel: NSObject {
         if session.activationState == .activated, session.isReachable {
             if let result = await sendThroughPhone(command) {
                 LinkLog.write("[手錶] 經由 iPhone 成功")
-                return apply(result, route: String(localized: "經由 iPhone"))
+                return apply(result, showsError: showsError)
             }
             LinkLog.write("[手錶] 經由 iPhone 失敗，改直接連線")
         }
@@ -143,11 +153,39 @@ final class WatchModel: NSObject {
         switch await link.send(command) {
         case .success(let status):
             LinkLog.write("[手錶] 直接連線成功")
-            return apply(.success(status), route: String(localized: "直接連線"))
+            return apply(.success(status), showsError: showsError)
         case .failure(let failure):
             LinkLog.write("[手錶] 直接連線失敗：\(failure)")
-            return apply(.failure(failure.message), route: nil)
+            return apply(.failure(failure.message), showsError: showsError)
         }
+    }
+
+    /// 送出可能讓 Mac 開始簡報的指令（開始簡報；Mac 還沒在簡報時的翻頁，一開始沒允許、後來才打開時會由第一次翻頁開始）。
+    /// Mac 還沒在簡報時，送出前就記下是手錶開始的；Mac 已經在簡報就維持原樣（旗標是 true 表示之前手錶開始、還沒結束成功）。
+    @discardableResult
+    func performStartingPresentation(_ command: LinkCommand) async -> Bool {
+        let starting = status?.presenter != .presenting
+        if starting {
+            startingPresentation = true
+            presentationStartedHere = true
+        }
+        defer { if starting { startingPresentation = false } }
+        let before = lastUpdate
+        let done = await perform(command)
+        // 有收到回覆而 Mac 沒開始簡報（例如還沒允許）：不是手錶開始的。沒回覆（逾時）就留著，Mac 可能已經做了
+        if starting, lastUpdate != before, status?.presenter != .presenting { presentationStartedHere = false }
+        return done
+    }
+
+    /// 離開簡報頁：手錶開始的才結束，結束成功才清掉旗標。錯誤不顯示（會跑到主畫面）。
+    func endPresentationIfMine() async {
+        guard presentationStartedHere else { return }
+        if await perform(.presentation(active: false), showsError: false) { presentationStartedHere = false }
+    }
+
+    /// 收到 Mac 的狀態：沒有在簡報，旗標就不再有意義（開始的指令送出中除外，那時收到的可能是舊狀態）。
+    private func noteStatus(_ status: LinkStatus) {
+        if status.presenter != .presenting, !startingPresentation, presentationStartedHere { presentationStartedHere = false }
     }
 
     @ObservationIgnored private var volumeTarget: Double?
@@ -173,19 +211,24 @@ final class WatchModel: NSObject {
 
     /// 回傳 Mac 有沒有做成：收到回覆但 Mac 拒絕（例如沒允許簡報遙控）也算失敗。
     @discardableResult
-    private func apply(_ outcome: Outcome, route: String?) -> Bool {
+    private func apply(_ outcome: Outcome, showsError: Bool = true) -> Bool {
         switch outcome {
         case .success(let status):
             self.status = status
             lastUpdate = Date()
-            lastError = status.refusalMessage
-            lastRoute = route
+            noteStatus(status)
+            if showsError { lastError = status.refusalMessage }
             publishWidgetStatus()
             return status.refusal == nil
         case .failure(let message):
-            lastError = message
+            if showsError { lastError = message }
             return false
         }
+    }
+
+    /// 換頁時清掉錯誤：主畫面與簡報頁不要看到對方的錯誤。
+    func clearError() {
+        lastError = nil
     }
 
     /// 錶面複雜功能只能讀 App 存下的狀態；顯示的內容變了才請系統重畫。
@@ -233,6 +276,7 @@ final class WatchModel: NSObject {
         if let data = context["status"] as? Data, let status = try? WatchMessage.decode(LinkStatus.self, from: data) {
             self.status = status
             lastUpdate = Date()
+            noteStatus(status)
         }
         if let pro = context["pro"] as? Bool, pro != phonePro {
             LinkLog.write("[手錶] iPhone 說 Pro=\(pro)")
@@ -294,11 +338,13 @@ struct WatchControlView: View {
                     HStack(spacing: 8) {
                         Image(systemName: model.status?.locked == true ? "lock.fill" : presence.symbol)
                             .foregroundStyle(model.status?.locked == true ? .orange : presence.tint)
+                            .contentTransition(.symbolEffect(.replace))
                             .frame(width: 22)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(model.status?.displaySummary ?? String(localized: "尚未取得狀態"))
+                            Text(model.status?.displayHeadline ?? String(localized: "還沒連上 Mac"))
                                 .font(.footnote)
                                 .lineLimit(2)
+                                .contentTransition(.opacity)
                             if let updated = model.lastUpdate {
                                 Text("\(Text(updated, style: .relative))前更新").font(.caption2).foregroundStyle(.secondary)
                             }
@@ -309,35 +355,47 @@ struct WatchControlView: View {
                     // 跟 iPhone 主畫面一樣，兩個主要動作並排
                     HStack(spacing: 6) {
                         Button {
-                            Task { await model.perform(.lock) }
+                            Task {
+                                let done = await model.perform(.lock)
+                                WKInterfaceDevice.current().play(done ? .success : .failure)
+                            }
                         } label: {
                             WatchTile(title: "鎖定", symbol: "lock.fill", prominent: true)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(WatchPressStyle())
 
                         Button {
                             showingPresenter = true
                         } label: {
                             WatchTile(title: "簡報", symbol: "play.rectangle.fill", prominent: false, badge: model.isPro ? nil : "PRO")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(WatchPressStyle())
                     }
 
                     if let until = model.status?.pausedUntil, until > Date() {
                         Button("恢復", systemImage: "play.fill") { Task { await model.perform(.resume) } }
+                            .transition(.opacity)
                     } else {
-                        Button("暫停 15 分鐘", systemImage: "pause.fill") { Task { await model.perform(.pause(minutes: 15)) } }
-                        Button("暫停 1 小時", systemImage: "pause.fill") { Task { await model.perform(.pause(minutes: 60)) } }
+                        Group {
+                            Button("暫停 15 分鐘", systemImage: "pause.fill") { Task { await model.perform(.pause(minutes: 15)) } }
+                            Button("暫停 1 小時", systemImage: "pause.fill") { Task { await model.perform(.pause(minutes: 60)) } }
+                        }
+                        .transition(.opacity)
                     }
 
                     if model.busy {
-                        ProgressView()
+                        ProgressView().transition(.opacity)
                     } else if let error = model.lastError {
                         Text(error).font(.caption2).foregroundStyle(.red).multilineTextAlignment(.center)
-                    } else if let route = model.lastRoute {
-                        Text(route).font(.caption2).foregroundStyle(.secondary)
+                            .transition(.appear)
                     }
                 }
+                .animation(Motion.state, value: model.status?.locked)
+                .animation(Motion.state, value: model.status?.presence)
+                .animation(Motion.state, value: model.status?.displayHeadline)
+                .animation(Motion.state, value: model.status?.pausedUntil)
+                .animation(Motion.state, value: model.busy)
+                .animation(Motion.state, value: model.lastError)
             }
             .navigationTitle(model.pairing?.macName ?? "Presence")
             .navigationDestination(isPresented: $showingPresenter) {
@@ -463,7 +521,9 @@ struct WatchPresenterView: View {
                            minutes: presenting ? status?.presentationMinutes : nil)
             }
         }
-        .task { await model.perform(.presentation(active: true)) }
+        .onAppear { model.clearError() }
+        // 只有手錶開始的簡報，離開這頁時才結束（見 `WatchModel.performStartingPresentation`）
+        .task { await model.performStartingPresentation(.presentation(active: true)) }
         // 剩 5 分鐘、時間到時輕敲手腕（手錶 App 開著時；手機鎖著時 iPhone 的通知也會轉到手錶）
         .task(id: endsAt) {
             guard let endsAt else { return }
@@ -476,9 +536,9 @@ struct WatchPresenterView: View {
             }
         }
         .onDisappear {
-            // 沒在簡報（例如 Mac 還沒允許）就不必通知 Mac
-            guard model.status?.presenter == .presenting else { return }
-            Task { await model.perform(.presentation(active: false)) }
+            model.clearError()
+            // 不是手錶開始的（iPhone、Mac 開始的），就不去結束
+            Task { await model.endPresentationIfMine() }
         }
     }
 
@@ -489,8 +549,10 @@ struct WatchPresenterView: View {
                 Label(notice, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption2)
                     .foregroundStyle(.orange)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.appear)
             }
 
             Button { send(.next) } label: {
@@ -528,17 +590,19 @@ struct WatchPresenterView: View {
         // 下面留給頁面的小圓點
         .padding(.bottom, 14)
         .ignoresSafeArea(edges: .bottom)
+        .animation(Motion.quick, value: model.lastError ?? wrongApp(status))
     }
 
     /// Mac 最前面不是簡報 App 時提醒：翻頁的按鍵會送到那裡。
     private func wrongApp(_ status: LinkStatus?) -> String? {
         guard status?.frontAppPresents == false, let app = status?.frontApp else { return nil }
-        return String(localized: "Mac 正在使用「\(app)」")
+        return String(localized: "翻頁會送到「\(app)」")
     }
 
     private func send(_ action: PresenterAction) {
         Task {
-            let done = await model.perform(.presenter(action))
+            // 一開始 Mac 還沒允許、後來才打開：第一次翻頁時 Mac 才開始簡報，這也算手錶開始的
+            let done = await model.performStartingPresentation(.presenter(action))
             WKInterfaceDevice.current().play(done ? .click : .failure)
             if done, action == .next { nextDone += 1 }
         }
@@ -627,17 +691,14 @@ private struct WatchVolumeView: View {
             syncing = true
             level = value
         }
-        .animation(.snappy, value: level)
+        .animation(Motion.quick, value: level)
     }
 }
 
-/// 按下時縮一點、亮一點。
+/// 按下時縮一點。
 private struct WatchPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .brightness(configuration.isPressed ? 0.08 : 0)
-            .animation(.spring(duration: 0.2, bounce: 0.4), value: configuration.isPressed)
+        configuration.label.pressScale(configuration.isPressed)
     }
 }
 

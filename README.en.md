@@ -38,8 +38,8 @@ https://github.com/user-attachments/assets/f8fd2d65-7006-4385-b623-b9ada55b9a47
 
 | | |
 |---|---|
-| <img src="docs/images/mac/en-overview.png" alt="Overview"> | <img src="docs/images/mac/en-devices.png" alt="Devices"> |
-| **Overview**: who's nearby, the last 3 minutes of signal, and recent events | **Devices**: watch your iPhone and Apple Watch together, each with its own thresholds |
+| <img src="docs/images/mac/en-overview.png" alt="Overview"> | <img src="docs/images/mac/en-devices.png" alt="Proximity"> |
+| **Overview**: who's nearby, the last 3 minutes of signal, and recent events | **Proximity**: watch your iPhone and Apple Watch together, each with its own thresholds |
 | <img src="docs/images/mac/en-lockUnlock.png" alt="Lock & Unlock"> | <img src="docs/images/mac/en-context.png" alt="Conditions"> |
 | **Lock & Unlock**: how to lock, auto-unlock, and iPhone confirmation | **Conditions**: don't lock at home, on power, or outside set hours |
 | <img src="docs/images/mac/en-deskTime.png" alt="Desk Time"> | <img src="docs/images/mac/en-history.png" alt="History"> |
@@ -72,7 +72,7 @@ xcodebuild -project Presence.xcodeproj -scheme Presence -configuration Release b
 When you open Presence, the main window lists the steps you haven't finished yet:
 
 1. **Bluetooth**: choose Allow when macOS asks.
-2. **Choose devices**: on the Devices page, move your phone closer to and farther from the Mac and watch which signal follows it. Your iPhone and Apple Watch must be signed in to the same Apple Account as the Mac for the Mac to recognize them.
+2. **Choose devices**: on the Proximity page, move your phone closer to and farther from the Mac and watch which signal follows it. Your iPhone and Apple Watch must be signed in to the same Apple Account as the Mac for the Mac to recognize them.
 3. **Accessibility**: automatic unlocking types your password, so turn on Presence in System Settings › Privacy & Security › Accessibility.
 4. **Login password**: Presence checks that the password is correct, then saves it in your Keychain.
 
@@ -93,17 +93,17 @@ Presence Remote is the companion app for Presence. It connects straight to your 
 - **Notifications** when your Mac locks because you left, or someone unlocks it by hand while you're away.
 - **Encrypted confirmation before unlocking**: your Mac asks your iPhone to answer with the pairing key before it types your password (see [How it works](#how-it-works-and-security)).
 
-**Presenter Remote (Presence Pro)**: turn your iPhone and Apple Watch into a presentation clicker. Tap or swipe to change slides; jump to a slide, black out the screen, start and end the show; change slides from the Lock Screen and Dynamic Island while your phone is locked; on the watch, tap, turn the Digital Crown, or double tap; a talk timer taps you at 5 minutes left and when time is up; and automatic locking pauses during the talk. Turn on Allow Presenter Remote under iPhone & Watch on your Mac first. How it works, and how other apps can support it: [docs/presenter-remote.md](docs/presenter-remote.md) (in Chinese).
+**Presenter Remote (Presence Pro)**: turn your iPhone and Apple Watch into a presentation clicker. Tap or swipe to change slides; jump to a slide, black out the screen, start and end the show; change slides from the Lock Screen and Dynamic Island while your phone is locked; on the watch, tap, turn the Digital Crown, or double tap; a talk timer taps you at 5 minutes left and when time is up; and automatic locking pauses during the talk. Turn on Allow Presenter Remote under iPhone Remote on your Mac first. How it works, and how other apps can support it: [docs/presenter-remote.md](docs/presenter-remote.md) (in Chinese).
 
-**Trackpad and keyboard (Presence Pro)**: use your iPhone as your Mac's trackpad and keyboard. Gestures match the Mac trackpad; type with your iPhone's own keyboard and the text appears on your Mac, and shortcuts like ⌘C work too. Turn on "Allow iPhone Control" under iPhone & Watch on your Mac first (off by default). Nothing is accepted while the screen is locked.
+**Trackpad and keyboard (Presence Pro)**: use your iPhone as your Mac's trackpad and keyboard. Gestures match the Mac trackpad; type with your iPhone's own keyboard and the text appears on your Mac, and shortcuts like ⌘C work too. Turn on "Allow iPhone Control" under iPhone Remote on your Mac first (off by default). Nothing is accepted while the screen is locked.
 
 Presence Pro is an in-app purchase: monthly or yearly (both with a 7-day free trial) or a one-time purchase, all shareable with Family Sharing. Locking, pausing, notifications, widgets, and the Mac app are free.
 
-**Pairing**: in Presence on your Mac, open iPhone & Watch, click Pair New iPhone…, and scan the QR code with Presence Remote. Your Apple Watch gets the pairing through that iPhone, so there's nothing else to set up.
+**Pairing**: in Presence on your Mac, open iPhone Remote, click Pair New iPhone…, and scan the QR code with Presence Remote. Your Apple Watch gets the pairing through that iPhone, so there's nothing else to set up.
 
 Requires iOS 26 and watchOS 26 or later. It works only within Bluetooth range, roughly the same room.
 
-If you delete the app after pairing, unpair it in iPhone & Watch on your Mac, or turn off Require iPhone Encrypted Confirmation in Lock & Unlock. Otherwise your Mac keeps waiting for a confirmation that never comes and won't type your password, so you'll have to unlock with your Apple Watch, Touch ID, or password.
+If you delete the app after pairing, unpair it in iPhone Remote on your Mac, or turn off Require iPhone Encrypted Confirmation in Lock & Unlock. Otherwise your Mac keeps waiting for a confirmation that never comes and won't type your password, so you'll have to unlock with your Apple Watch, Touch ID, or password.
 
 ## How it works and security
 

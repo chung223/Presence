@@ -235,21 +235,22 @@ extension Preferences: Codable {
 
 struct PreferencesStore {
     private let defaults: UserDefaults
-    private let key = "preferences.v1"
+    /// 偏好設定存在 UserDefaults 的鍵。`Accessibility.adoptEarlierInstall` 也用它判斷是不是舊版升上來的。
+    static let key = "preferences.v1"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
     }
 
     func load() -> Preferences {
-        guard let data = defaults.data(forKey: key),
+        guard let data = defaults.data(forKey: Self.key),
               let prefs = try? JSONDecoder().decode(Preferences.self, from: data) else { return Preferences() }
         return prefs
     }
 
     func save(_ prefs: Preferences) {
         if let data = try? JSONEncoder().encode(prefs) {
-            defaults.set(data, forKey: key)
+            defaults.set(data, forKey: Self.key)
         }
     }
 }

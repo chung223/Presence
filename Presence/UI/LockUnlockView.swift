@@ -1,9 +1,11 @@
+import PresenceLink
 import SwiftUI
 
 struct LockUnlockView: View {
     @Bindable var model: AppModel
     @State private var showingPassword = false
     @State private var showingCalibration = false
+    @State private var confirmingRemovePassword = false
 
     var body: some View {
         Form {
@@ -43,25 +45,26 @@ struct LockUnlockView: View {
                     ForEach(UnlockMode.allCases) { Text($0.title).tag($0) }
                 }
                 .disabled(!model.preferences.unlockEnabled)
-                Toggle("靠近時喚醒螢幕", isOn: $model.preferences.wakeOnProximity)
-                    .disabled(!model.preferences.unlockEnabled)
+                // 「只喚醒螢幕」一定會喚醒（不喚醒的話回來時什麼都不會發生），所以只有輸入密碼時才能選
                 if model.preferences.unlockMode == .typePassword {
-                LabeledContent("登入密碼") {
-                    HStack {
-                        Text(model.hasPassword ? String(localized: "已設定") : String(localized: "未設定"))
-                            .foregroundStyle(model.hasPassword ? Color.secondary : Color.red)
-                        Button(model.hasPassword ? String(localized: "更改…") : String(localized: "設定…")) { showingPassword = true }
-                        if model.hasPassword {
-                            Button("移除") { model.removePassword() }
+                    Toggle("靠近時喚醒螢幕", isOn: $model.preferences.wakeOnProximity)
+                        .disabled(!model.preferences.unlockEnabled)
+                    LabeledContent("登入密碼") {
+                        HStack {
+                            Text(model.hasPassword ? String(localized: "已設定") : String(localized: "未設定"))
+                                .foregroundStyle(model.hasPassword ? Color.secondary : Color.red)
+                            Button(model.hasPassword ? String(localized: "更改…") : String(localized: "設定…")) { showingPassword = true }
+                            if model.hasPassword {
+                                Button("移除") { confirmingRemovePassword = true }
+                            }
                         }
                     }
-                }
                 }
                 if model.preferences.unlockMode == .typePassword {
                     Toggle(isOn: $model.preferences.requireCompanionConfirmation) {
                         Text("需要 iPhone 加密確認")
                         if model.link.devices.isEmpty {
-                            Text("在「手機與手錶」配對 iPhone 後才能使用")
+                            Text("在「iPhone 遙控」配對 iPhone 後才能使用")
                         }
                     }
                     .disabled(!model.preferences.unlockEnabled || model.link.devices.isEmpty)
@@ -70,15 +73,18 @@ struct LockUnlockView: View {
                     LabeledContent("輔助使用權限") {
                         HStack {
                             Text("未允許").foregroundStyle(.red)
-                            Button("打開設定") { Accessibility.openSettings() }
+                            Button("允許…") { Accessibility.allow() }
                         }
                     }
                 }
                 if model.automation.isBlockedByFailures {
                     LabeledContent {
-                        Button("恢復自動解鎖") { model.resumeAutoUnlock() }
+                        HStack {
+                            Button("重新輸入密碼…") { showingPassword = true }
+                            Button("恢復自動解鎖") { model.resumeAutoUnlock() }
+                        }
                     } label: {
-                        Label("連續解鎖失敗，已停止自動解鎖。如果改過登入密碼，請重新設定。", systemImage: "exclamationmark.triangle.fill")
+                        Label("自動解鎖已停止。改過登入密碼的話，請重新輸入密碼", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.red)
                     }
                 }
@@ -128,6 +134,18 @@ struct LockUnlockView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("鎖定與解鎖")
+        // 換解鎖方式帶出或收起密碼那幾列
+        .animation(Motion.state, value: model.preferences.unlockMode)
+        .onChange(of: model.preferences.unlockEnabled && model.preferences.unlockMode == .typePassword) { _, typesPassword in
+            // 輸入密碼解鎖需要輔助使用：打開時就直接請系統詢問
+            if typesPassword { Accessibility.requestIfNeeded() }
+        }
+        .confirmationDialog("移除密碼？", isPresented: $confirmingRemovePassword) {
+            Button("移除", role: .destructive) { model.removePassword() }
+            Button("保留", role: .cancel) {}
+        } message: {
+            Text("移除後回來時不會自動解鎖")
+        }
         .sheet(isPresented: $showingPassword) { PasswordSheet(model: model) }
         .sheet(isPresented: $showingCalibration) { CalibrationSheet(model: model) }
     }

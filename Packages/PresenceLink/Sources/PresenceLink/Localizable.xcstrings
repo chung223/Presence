@@ -1353,54 +1353,54 @@
         }
       }
     },
-    "請在 Mac 的 Presence 打開「手機與手錶 › 允許簡報遙控」": {
+    "請在 Mac 的 Presence 打開「iPhone 遙控 › 允許簡報遙控」": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktiviere in Presence auf dem Mac „iPhone & Watch › Präsentationssteuerung erlauben“"
+            "value": "Aktiviere in Presence auf dem Mac „iPhone-Fernbedienung › Präsentationssteuerung erlauben“"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Presence on your Mac, turn on iPhone & Watch › Allow Presenter Remote."
+            "value": "In Presence on your Mac, turn on iPhone Remote › Allow Presenter Remote"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En Presence en el Mac, activa “iPhone y Watch › Permitir mando de presentaciones”"
+            "value": "En Presence en el Mac, activa “Control remoto del iPhone › Permitir mando de presentaciones”"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Presence sur le Mac, activez « iPhone et montre › Autoriser la télécommande de présentation »"
+            "value": "Dans Presence sur le Mac, activez « Télécommande iPhone › Autoriser la télécommande de présentation »"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MacのPresenceで「iPhoneとWatch › プレゼンリモコンを許可」をオンにしてください"
+            "value": "MacのPresenceで「iPhoneリモコン › プレゼンリモコンを許可」をオンにしてください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac의 Presence에서 ‘iPhone 및 Watch › 프레젠테이션 리모컨 허용’을 켜세요"
+            "value": "Mac의 Presence에서 ‘iPhone 리모컨 › 프레젠테이션 리모컨 허용’을 켜세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请在 Mac 上的 Presence 中打开“手机与手表 › 允许演示遥控”"
+            "value": "请在 Mac 上的 Presence 中打开“iPhone 遥控 › 允许演示遥控”"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請在 Mac 的 Presence 打開「手機與手錶 › 允許簡報遙控」"
+            "value": "請在 Mac 的 Presence 打開「iPhone 遙控 › 允許簡報遙控」"
           }
         }
       }

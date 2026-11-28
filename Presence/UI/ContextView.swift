@@ -1,4 +1,5 @@
 import PresenceCore
+import PresenceLink
 import SwiftUI
 
 /// 依情境暫停自動鎖定：播放簡報時、信任的網路、接著電源、指定時段。
@@ -54,15 +55,26 @@ struct ContextView: View {
                         HStack {
                             Text(current.ssid ?? String(localized: "路由器 \(current.id)")).foregroundStyle(.secondary)
                             if !isTrusted(current) {
-                                Button("加入信任…") {
-                                    networkName = current.ssid ?? ""
-                                    namingNetwork = true
+                                if let ssid = current.ssid, !current.isShared {
+                                    // 讀得到 Wi-Fi 名稱：一鍵加入，名稱就用 Wi-Fi 名稱
+                                    Button("加入信任") { model.trustCurrentNetwork(named: ssid) }
+                                } else {
+                                    // 讀不到名稱，或位址跟很多地方相同：走取名對話框，先看到警告再決定
+                                    Button("加入信任…") {
+                                        networkName = current.ssid ?? ""
+                                        namingNetwork = true
+                                    }
                                 }
                             }
                         }
                     } else {
                         Text("沒有連上網路").foregroundStyle(.secondary)
                     }
+                }
+                if let current = model.currentNetwork, current.isShared, !isTrusted(current) {
+                    Text("這個網路的位址跟很多地方相同，在別處也可能被當成這裡")
+                        .font(.callout)
+                        .foregroundStyle(.orange)
                 }
             } header: {
                 Text("信任的網路")
@@ -73,16 +85,15 @@ struct ContextView: View {
                 )
             }
 
-            Section {
-                if model.hasBattery {
+            // 沒有電池的 Mac 用不到
+            if model.hasBattery {
+                Section {
                     Toggle("只在使用電池時自動鎖定", isOn: $model.preferences.context.onlyOnBattery)
-                } else {
-                    Text("這台 Mac 沒有電池，不適用。").foregroundStyle(.secondary)
+                } header: {
+                    Text("電源")
+                } footer: {
+                    Text("接著電源時不自動鎖定，用電池才鎖定")
                 }
-            } header: {
-                Text("電源")
-            } footer: {
-                Text("接著電源時不自動鎖定，用電池才鎖定")
             }
 
             Section {
@@ -116,6 +127,8 @@ struct ContextView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("情境")
+        // 打開時段開關帶出時間欄位
+        .animation(Motion.state, value: model.preferences.context.scheduleEnabled)
         .task { await model.refreshNetwork() }
         .alert("為這個網路取個名字", isPresented: $namingNetwork) {
             TextField("例如：家裡", text: $networkName)
@@ -123,7 +136,7 @@ struct ContextView: View {
             Button("取消", role: .cancel) {}
         } message: {
             if model.currentNetwork?.isShared == true {
-                Text("共用位址：別處的網路可能被當成同一個，建議只信任自己的網路")
+                Text("這個網路的位址跟很多地方相同，在別處也可能被當成這裡")
             } else {
                 Text("連上時不自動鎖定")
             }

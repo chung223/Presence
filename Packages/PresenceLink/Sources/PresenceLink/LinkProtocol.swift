@@ -25,7 +25,7 @@ public enum LinkCommand: Codable, Sendable, Equatable {
     /// 回應 Mac 的在場確認：原樣送回 `LinkStatus.challenge`。指令本身用配對金鑰加密，
     /// Mac 收到就知道是配對過的裝置、而且此刻真的連著。
     case confirm(challenge: Data)
-    /// 簡報遙控：翻頁、開始與結束播放、黑畫面。Mac 要先在「手機與手錶」允許。
+    /// 簡報遙控：翻頁、開始與結束播放、黑畫面。Mac 要先在「iPhone 遙控」允許。
     case presenter(PresenterAction)
     /// 開始或結束簡報：簡報時 Mac 暫停自動鎖定，拿著手機走到台前也不會鎖。
     case presentation(active: Bool)
@@ -102,7 +102,7 @@ public enum CommandRefusal: String, Codable, Sendable {
     public var message: String {
         switch self {
         case .presenterNotAllowed:
-            String(localized: "請在 Mac 的 Presence 打開「手機與手錶 › 允許簡報遙控」", bundle: .module)
+            String(localized: "請在 Mac 的 Presence 打開「iPhone 遙控 › 允許簡報遙控」", bundle: .module)
         case .noAccessibility:
             String(localized: "Mac 上的 Presence 沒有輔助使用權限，不能翻頁", bundle: .module)
         case .screenLocked:

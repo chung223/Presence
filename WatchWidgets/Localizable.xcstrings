@@ -261,54 +261,106 @@
         }
       }
     },
-    "還沒有狀態": {
+    "請先在 iPhone 配對 Mac": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch kein Status"
+            "value": "Zuerst Mac auf dem iPhone koppeln"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No status yet"
+            "value": "Pair a Mac on your iPhone first"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún sin estado"
+            "value": "Enlaza primero un Mac en el iPhone"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun état"
+            "value": "Jumelez d’abord un Mac sur l’iPhone"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ状態がありません"
+            "value": "先にiPhoneでMacをペアリングしてください"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 상태 없음"
+            "value": "먼저 iPhone에서 Mac을 페어링하세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暂无状态"
+            "value": "请先在 iPhone 上配对 Mac"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "還沒有狀態"
+            "value": "請先在 iPhone 配對 Mac"
+          }
+        }
+      }
+    },
+    "還沒連上 Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht mit dem Mac verbunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not connected to your Mac yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no conectado al Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore connecté au Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだMacに接続していません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 Mac에 연결되지 않음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未连接 Mac"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒連上 Mac"
           }
         }
       }

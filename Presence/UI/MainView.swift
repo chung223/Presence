@@ -8,11 +8,11 @@ struct MainView: View {
         var title: String {
             switch self {
             case .overview: String(localized: "總覽")
-            case .devices: String(localized: "裝置")
+            case .devices: String(localized: "靠近感應")
             case .lockUnlock: String(localized: "鎖定與解鎖")
             case .context: String(localized: "情境")
             case .deskTime: String(localized: "在座時間")
-            case .remote: String(localized: "手機與手錶")
+            case .remote: String(localized: "iPhone 遙控")
             case .general: String(localized: "一般")
             case .history: String(localized: "紀錄")
             }

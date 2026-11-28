@@ -1,4 +1,5 @@
 import Carbon.HIToolbox
+import PresenceLink
 import SwiftUI
 import UserNotifications
 
@@ -9,14 +10,21 @@ struct GeneralView: View {
     @State private var shortcuts: [String] = []
     @State private var cameraDenied = false
     @State private var autoUpdate = Updater.shared.automaticallyChecks
+    @State private var confirmingImport = false
+    @State private var importResult: Bool?
+    @State private var moving = false
+    @State private var moveError: String?
 
     var body: some View {
         Form {
             Section {
-                Toggle("登入時自動啟動", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { model.loginItemEnabled },
                     set: { loginError = model.setLaunchAtLogin($0) }
-                ))
+                )) {
+                    Text("登入時自動啟動")
+                    Text("切換時 Presence 會重新開啟")
+                }
                 if model.loginItemNeedsApproval {
                     LabeledContent("需要你在系統設定允許") {
                         Button("打開登入項目設定") { LoginItem.openSettings() }
@@ -24,6 +32,22 @@ struct GeneralView: View {
                 }
                 if let loginError {
                     Text(loginError).font(.callout).foregroundStyle(.red)
+                }
+                // 總覽按過「不要再提醒」後，這裡是唯一的入口
+                if model.showsMoveToApplicationsInGeneral {
+                    LabeledContent("Presence 不在「應用程式」資料夾") {
+                        Button("移過去並重新開啟") {
+                            moving = true
+                            Task {
+                                moveError = await model.moveToApplications()
+                                moving = false
+                            }
+                        }
+                        .disabled(moving)
+                    }
+                    if let moveError {
+                        Text(moveError).font(.callout).foregroundStyle(.red)
+                    }
                 }
             } header: {
                 Text("啟動")
@@ -36,7 +60,7 @@ struct GeneralView: View {
                     HotKeyRecorder(hotKey: $model.preferences.lockHotKey)
                 }
                 if model.hotKeyConflict {
-                    Text("這組快捷鍵已被其他 App 使用，請換一組。").font(.callout).foregroundStyle(.red)
+                    Text("這組快捷鍵已被其他 App 使用，請換一組").font(.callout).foregroundStyle(.red)
                 }
             } header: {
                 Text("快捷鍵與捷徑")
@@ -68,11 +92,13 @@ struct GeneralView: View {
                     Text("到「系統設定 › 隱私權與安全性 › 相機」打開 Presence")
                         .font(.callout).foregroundStyle(.red)
                 }
-                LabeledContent("照片位置") {
-                    Button("打開資料夾") {
-                        if let dir = CameraCapture.directory {
-                            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                            NSWorkspace.shared.open(dir)
+                if model.preferences.capturePhotoOnIntrusion {
+                    LabeledContent("照片位置") {
+                        Button("打開資料夾") {
+                            if let dir = CameraCapture.directory {
+                                try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                                NSWorkspace.shared.open(dir)
+                            }
                         }
                     }
                 }
@@ -109,36 +135,44 @@ struct GeneralView: View {
             }
 
             Section {
-                LabeledContent("腳本位置") {
-                    Text(EventScript.url?.path(percentEncoded: false) ?? "—")
-                        .textSelection(.enabled)
-                        .font(.callout.monospaced())
-                }
-                LabeledContent("狀態") {
-                    HStack {
-                        Text(EventScript.isInstalled ? String(localized: "已安裝") : String(localized: "未安裝")).foregroundStyle(.secondary)
-                        Button("打開資料夾") {
-                            if let dir = EventScript.directory { NSWorkspace.shared.open(dir) }
+                // 進階功能，平常收起來
+                DisclosureGroup("事件腳本") {
+                    LabeledContent("腳本位置") {
+                        Text(EventScript.url?.path(percentEncoded: false) ?? "—")
+                            .textSelection(.enabled)
+                            .font(.callout.monospaced())
+                    }
+                    LabeledContent("狀態") {
+                        HStack {
+                            Text(EventScript.isInstalled ? String(localized: "已安裝") : String(localized: "未安裝")).foregroundStyle(.secondary)
+                            Button("打開資料夾") {
+                                if let dir = EventScript.directory { NSWorkspace.shared.open(dir) }
+                            }
                         }
                     }
+                    Notes(
+                        ("terminal", "放一個名為 event 的可執行檔，鎖定或解鎖時執行，與 BLEUnlock 相容"),
+                        ("1.circle", "參數一：away、lost、unlocked、intruded"),
+                        ("2.circle", "參數二：訊號強度")
+                    )
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
                 }
-            } header: {
-                Text("事件腳本")
-            } footer: {
-                Notes(
-                    ("terminal", "放一個名為 event 的可執行檔，鎖定或解鎖時執行，與 BLEUnlock 相容"),
-                    ("1.circle", "參數一：away、lost、unlocked、intruded"),
-                    ("2.circle", "參數二：訊號強度")
-                )
             }
 
             Section("權限") {
-                LabeledContent("藍牙", value: model.bluetooth.availability.description)
+                LabeledContent("藍牙") {
+                    if model.bluetooth.availability == .unauthorized {
+                        Button("打開設定") { BluetoothSettings.open() }
+                    } else {
+                        Text(model.bluetooth.availability.description).foregroundStyle(.secondary)
+                    }
+                }
                 LabeledContent("輔助使用") {
                     if model.accessibilityGranted {
                         Text("已允許").foregroundStyle(.secondary)
                     } else {
-                        Button("打開設定") { Accessibility.openSettings() }
+                        Button("允許…") { Accessibility.allow() }
                     }
                 }
                 LabeledContent("通知") {
@@ -165,8 +199,14 @@ struct GeneralView: View {
             if LegacyBLEUnlock.hasSettings || model.legacyAppRunning {
                 Section("舊版 BLEUnlock") {
                     if LegacyBLEUnlock.hasSettings {
-                        LabeledContent("沿用裝置與門檻設定（不含密碼）") {
-                            Button("匯入") { model.importLegacySettings() }
+                        LabeledContent("裝置與門檻（不含密碼）") {
+                            HStack {
+                                if let importResult {
+                                    Text(importResult ? String(localized: "已匯入") : String(localized: "找不到 BLEUnlock 的設定"))
+                                        .foregroundStyle(importResult ? Color.secondary : Color.red)
+                                }
+                                Button("沿用 BLEUnlock 的設定") { confirmingImport = true }
+                            }
                         }
                     }
                     if model.legacyAppRunning {
@@ -186,13 +226,22 @@ struct GeneralView: View {
                 }
                 Toggle("自動檢查更新", isOn: $autoUpdate)
                     .onChange(of: autoUpdate) { Updater.shared.automaticallyChecks = autoUpdate }
-                Text("Presence 的想法來自 Takeshi Sone 的 BLEUnlock（MIT 授權），為新版 macOS 重新設計與實作。")
+                Text("Presence 的想法來自 Takeshi Sone 的 BLEUnlock（MIT 授權），為新版 macOS 重新設計與實作")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
         .navigationTitle("一般")
+        // 自己切開關帶出或收起的欄位
+        .animation(Motion.state, value: model.preferences.activeMode)
+        .animation(Motion.state, value: model.preferences.capturePhotoOnIntrusion)
+        .confirmationDialog("沿用 BLEUnlock 的設定？", isPresented: $confirmingImport) {
+            Button("沿用") { importResult = model.importLegacySettings() }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("會覆蓋目前的門檻與開關")
+        }
         .task {
             model.refreshStatus()
             notificationStatus = await Notifier.authorizationStatus()

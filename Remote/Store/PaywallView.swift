@@ -24,6 +24,8 @@ struct PaywallView: View {
                     header
                     // 方案放在功能前面：小螢幕打開也看得到價格
                     plans
+                        .animation(Motion.state, value: store.plans.isEmpty)
+                        .animation(Motion.state, value: selected)
                     features
                     finePrint
                 }
@@ -130,10 +132,12 @@ struct PaywallView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background { Card(radius: 16) }
+            .transition(.opacity)
         } else {
             VStack(spacing: 10) {
                 ForEach(store.plans) { plan in planRow(plan) }
             }
+            .transition(.appear)
         }
     }
 
@@ -145,6 +149,7 @@ struct PaywallView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .contentTransition(.symbolEffect(.replace))
                     .font(.title3)
                     .foregroundStyle(isSelected ? Color.orange : Color.secondary)
                     .frame(width: 24)
@@ -236,8 +241,9 @@ struct PaywallView: View {
                 Task { await buy() }
             } label: {
                 Group {
-                    if purchasing { ProgressView().tint(.black) } else { Text(buttonTitle) }
+                    if purchasing { ProgressView().tint(.black).transition(.opacity) } else { Text(buttonTitle).transition(.opacity) }
                 }
+                .animation(Motion.state, value: purchasing)
                 .font(.headline)
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity, minHeight: 52)

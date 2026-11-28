@@ -48,8 +48,11 @@ struct WatchStatusView: View {
         return status?.locked == true ? "lock.fill" : presence.symbol
     }
     private var text: String {
-        guard entry.shared?.isPaired == true else { return String(localized: "尚未配對") }
-        guard let status else { return String(localized: "還沒有狀態") }
+        // 錶面角落、單行放不下長句，維持短的「尚未配對」
+        guard entry.shared?.isPaired == true else {
+            return family == .accessoryRectangular ? String(localized: "請先在 iPhone 配對 Mac") : String(localized: "尚未配對")
+        }
+        guard let status else { return String(localized: "還沒連上 Mac") }
         if status.locked { return String(localized: "Mac 已鎖定") }
         return status.displaySummary.isEmpty ? status.macName : status.displaySummary
     }

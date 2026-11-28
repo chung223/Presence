@@ -30,7 +30,9 @@ enum PresenterKeys {
     /// 開始播放的快捷鍵依 App 不同；其他 App（例如瀏覽器裡的 Google 簡報）用 ⌘↩。
     private static func startKey(for bundleID: String?) -> Key {
         if let bundleID, keynote.contains(bundleID) { return Key(code: 35, flags: [.maskCommand, .maskAlternate]) }  // ⌥⌘P 播放幻燈片秀
-        if bundleID == powerPoint { return Key(code: 36, flags: [.maskCommand, .maskShift]) }                        // ⇧⌘↩ 從頭播放
+        // PowerPoint：⌘↩ 是從目前這一頁播放（⇧⌘↩ 才是從頭）；尚未在實機的 PowerPoint 驗證。
+        // 目前跟預設相同，分開寫是為了標明這個差異，之後要改成從頭播放只改這一行
+        if bundleID == powerPoint { return Key(code: 36, flags: .maskCommand) }
         return Key(code: 36, flags: .maskCommand)                                                                    // ⌘↩
     }
 
