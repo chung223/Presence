@@ -458,9 +458,23 @@ struct StatusCard: View {
     let lastUpdate: Date?
 
     var body: some View {
+        VStack(spacing: 0) {
+            statusRow
+            // 新版 Mac 才會送；沒有就只有上面那一列
+            if let mac = status?.mac, !mac.isEmpty {
+                Divider().padding(.horizontal, 16)
+                MacInfoRow(mac: mac, locked: status?.locked == true)
+                    .transition(.opacity)
+            }
+        }
+        .background(.background.secondary, in: .rect(cornerRadius: 20))
+        .animation(.smooth(duration: 0.35), value: status?.mac?.isEmpty)
+    }
+
+    private var statusRow: some View {
         let presence = status?.presence ?? .waiting
-        // 一橫列：狀態只要瞄一眼，把畫面留給下面的按鈕
-        HStack(spacing: 14) {
+        // 一橫列：狀態只要瞄一眼
+        return HStack(spacing: 14) {
             Image(systemName: presence.symbol)
                 .font(.system(size: 24, weight: .medium))
                 .foregroundStyle(presence.tint)
@@ -496,10 +510,79 @@ struct StatusCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background.secondary, in: .rect(cornerRadius: 20))
         .animation(.smooth(duration: 0.35), value: status?.displayHeadline)
         .animation(.smooth(duration: 0.35), value: status?.locked)
         .animation(.smooth(duration: 0.35), value: connection)
+    }
+}
+
+/// 配對的 Mac 的基本資訊：電量、今天在座多久、上次鎖定或解鎖。沒有的項目不顯示（桌機沒有電量）。
+private struct MacInfoRow: View {
+    let mac: MacInfo
+    let locked: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            if let battery = mac.battery {
+                item(symbol: batterySymbol(battery), tint: battery <= 20 && mac.charging != true ? .red : .green,
+                     value: Text(Double(battery) / 100, format: .percent),
+                     label: mac.charging == true ? "充電中" : "電量")
+            }
+            if let seconds = mac.deskSecondsToday {
+                item(symbol: "chair", tint: .blue,
+                     value: Text(Duration.seconds(max(seconds, 0) / 60 * 60),
+                                 format: .units(allowed: [.hours, .minutes], width: .narrow)),
+                     label: "今天在座")
+            }
+            // 鎖著就看什麼時候鎖的，沒鎖就看什麼時候解鎖的
+            if locked, let at = mac.lastLockedAt {
+                item(symbol: "lock.fill", tint: .orange, value: Text(Self.clock(at)), label: "上次鎖定")
+            } else if let at = mac.lastUnlockedAt ?? mac.lastLockedAt {
+                item(symbol: mac.lastUnlockedAt == nil ? "lock.fill" : "lock.open.fill", tint: .orange, value: Text(Self.clock(at)),
+                     label: mac.lastUnlockedAt == nil ? "上次鎖定" : "上次解鎖")
+            }
+        }
+        .padding(.vertical, 14)
+        .padding(.horizontal, 8)
+    }
+
+    private func item(symbol: String, tint: Color, value: Text, label: LocalizedStringKey) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(tint)
+                .frame(height: 22)
+            value
+                .font(.headline)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func batterySymbol(_ level: Int) -> String {
+        if mac.charging == true { return "battery.100percent.bolt" }
+        switch level {
+        case ..<13: return "battery.0percent"
+        case ..<38: return "battery.25percent"
+        case ..<63: return "battery.50percent"
+        case ..<88: return "battery.75percent"
+        default: return "battery.100percent"
+        }
+    }
+
+    /// 今天的只寫時間，更早的寫日期。
+    private static func clock(_ date: Date) -> String {
+        Calendar.current.isDateInToday(date) ? date.formatted(date: .omitted, time: .shortened)
+            : date.formatted(.dateTime.month().day())
     }
 }
 

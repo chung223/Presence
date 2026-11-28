@@ -955,7 +955,7 @@ final class AppModel {
         case .leaving: .leaving
         case .away: .away
         }
-        return LinkStatus(
+        var result = LinkStatus(
             macName: Self.macName,
             presence: presence,
             summary: statusLine,
@@ -972,6 +972,21 @@ final class AppModel {
             highlighter: preferences.allowPresenter ? true : nil,
             volume: preferences.allowPresenter ? SystemVolume.current : nil,
             remoteInput: remoteInputSupport.rawValue
+        )
+        result.mac = macInfo
+        return result
+    }
+
+    /// 手機主畫面顯示的基本資訊：電量、今天在座多久、上次鎖定與解鎖的時間。
+    private var macInfo: MacInfo {
+        let t = Date()
+        let battery = Demo.isActive ? (level: 82, charging: false) : PowerSource.battery
+        return MacInfo(
+            battery: battery?.level,
+            charging: battery?.charging,
+            deskSecondsToday: Int(deskTime.total(on: t, calendar: .current, now: t)),
+            lastLockedAt: log.entries.last { $0.kind == .locked }?.date,
+            lastUnlockedAt: log.entries.last { $0.kind == .unlocked || $0.kind == .manualUnlock }?.date
         )
     }
 

@@ -362,6 +362,19 @@ struct LinkReviewTests {
     }
 }
 
+struct MacInfoTests {
+    @Test("舊版 Mac 沒送 mac：解得開；新版送了就帶得過去")
+    func macInfoIsOptional() throws {
+        var status = LinkStatus(macName: "Mac", presence: .near, summary: "", locked: false)
+        #expect(try WatchMessage.decode(LinkStatus.self, from: WatchMessage.encode(status)).mac == nil)
+        status.mac = MacInfo(battery: 82, charging: true, deskSecondsToday: 3600)
+        let decoded = try WatchMessage.decode(LinkStatus.self, from: WatchMessage.encode(status))
+        #expect(decoded.mac?.battery == 82)
+        #expect(decoded.mac?.isEmpty == false)
+        #expect(MacInfo().isEmpty)
+    }
+}
+
 struct StatusDetailTests {
     @Test("舊版 Mac 沒送 detail：解得開，顯示 Mac 組好的文字")
     func oldMacFallsBackToSummary() throws {

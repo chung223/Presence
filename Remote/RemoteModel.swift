@@ -398,8 +398,11 @@ final class RemoteModel {
                                 summary: String(localized: "Apple Watch 在附近 · -52 dBm"),
                                 detail: StatusDetail(kind: .near, devices: ["Apple Watch"], rssi: -52),
                                 locked: false, presenter: .enabled)
+        status.mac = MacInfo(battery: 82, charging: false, deskSecondsToday: 3 * 3600 + 24 * 60,
+                             lastLockedAt: Date().addingTimeInterval(-52 * 60), lastUnlockedAt: Date().addingTimeInterval(-48 * 60))
         switch state {
         case "locked":
+            status.mac?.lastLockedAt = Date().addingTimeInterval(-4 * 60)
             status.presence = .away
             status.summary = String(localized: "Apple Watch 離開了")
             status.detail = StatusDetail(kind: .awayLost, devices: ["Apple Watch"])

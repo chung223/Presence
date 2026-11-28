@@ -164,6 +164,31 @@ public enum LinkEvent: String, Codable, Sendable {
     case unlockedWhileAway
 }
 
+/// 配對的 Mac 的基本資訊，給手機主畫面看。每一項都可能沒有（桌機沒有電池、還沒鎖過）。
+/// 只在回覆與狀態真的改變時一起送，不會為了電量或在座時間變了就另外推送。
+public struct MacInfo: Codable, Sendable, Equatable {
+    /// 電量 0～100；沒有電池的 Mac 是 nil。
+    public var battery: Int?
+    public var charging: Bool?
+    /// 今天坐在電腦前多久（秒）。
+    public var deskSecondsToday: Int?
+    public var lastLockedAt: Date?
+    public var lastUnlockedAt: Date?
+
+    public init(battery: Int? = nil, charging: Bool? = nil, deskSecondsToday: Int? = nil,
+                lastLockedAt: Date? = nil, lastUnlockedAt: Date? = nil) {
+        self.battery = battery
+        self.charging = charging
+        self.deskSecondsToday = deskSecondsToday
+        self.lastLockedAt = lastLockedAt
+        self.lastUnlockedAt = lastUnlockedAt
+    }
+
+    public var isEmpty: Bool {
+        battery == nil && deskSecondsToday == nil && lastLockedAt == nil && lastUnlockedAt == nil
+    }
+}
+
 public struct LinkStatus: Codable, Sendable, Equatable {
     public var macName: String
     public var presence: MacPresence
@@ -200,6 +225,8 @@ public struct LinkStatus: Codable, Sendable, Equatable {
     /// 回覆的指令沒有做成時的原因（`CommandRefusal` 的 rawValue）。存成字串：新版 Mac 多了原因，
     /// 舊版 iPhone 也還解得開整則狀態。
     public var refusal: String?
+    /// Mac 的基本資訊；舊版 Mac 不會送，是 nil。
+    public var mac: MacInfo?
     public var sentAt: Date
 
     public init(macName: String, presence: MacPresence, summary: String, detail: StatusDetail? = nil, locked: Bool,

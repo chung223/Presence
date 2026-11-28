@@ -97,6 +97,20 @@ enum PowerSource {
         }
     }
 
+    /// 電量（0～100）與是否正在充電；沒有電池的 Mac 回傳 nil。
+    static var battery: (level: Int, charging: Bool)? {
+        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let list = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] else { return nil }
+        for source in list {
+            guard let description = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any],
+                  description[kIOPSTypeKey] as? String == kIOPSInternalBatteryType,
+                  let current = description[kIOPSCurrentCapacityKey] as? Int,
+                  let max = description[kIOPSMaxCapacityKey] as? Int, max > 0 else { continue }
+            return (min(100, current * 100 / max), description[kIOPSIsChargingKey] as? Bool ?? false)
+        }
+        return nil
+    }
+
     /// 是否接著電源；沒有電池的 Mac 回傳 nil（這個條件對它沒有意義）。
     static var isOnACPower: Bool? {
         guard hasBattery, let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
