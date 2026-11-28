@@ -313,7 +313,7 @@ struct PresenterView: View {
     }
 
     /// 兩欄的寬度：空隙中央對準摺線，左右各留 12 點。摺線量不到、或偏得不合理時就平分。
-    private static func split(width: CGFloat, minX: CGFloat, fold: CGFloat?) -> (left: CGFloat, right: CGFloat, gap: CGFloat) {
+    static func split(width: CGFloat, minX: CGFloat, fold: CGFloat?) -> (left: CGFloat, right: CGFloat, gap: CGFloat) {
         let gap: CGFloat = 24
         var center = width / 2
         if let fold {

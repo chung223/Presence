@@ -22,6 +22,10 @@ struct RemoteInputView: View {
     @State private var folded = false
     /// 半開時像書本一樣拿：折線是直的，兩半左右並排。系統的鍵盤也會分成左右兩塊，兩邊都只剩上面一段。
     @State private var sideBySide = false
+    /// 內容區夠寬（iPhone Duo 全開）：左邊多放一塊常用動作，右邊是觸控板。
+    @State private var wide = false
+    /// 摺線在螢幕上的位置：兩欄的空隙要跨在摺線上。
+    @State private var foldX: CGFloat?
     /// 按了還沒用掉的修飾鍵：按一下 ⌘ 再打 C 就是 ⌘C，用完自動放開。
     @State private var modifiers: InputModifiers = []
     /// 動了游標或點了別的地方：Mac 的游標不在原本的位置了，手機上打到一半的字重新算起。
@@ -42,9 +46,12 @@ struct RemoteInputView: View {
         .background {
             if #available(iOS 27.1, *) { HingeReader { foldable = $0 } }
         }
+        .background { FoldReader { foldX = $0 } }
+        .onGeometryChange(for: Bool.self) { $0.size.width >= 700 } action: { wide = $0 }
         .preferredColorScheme(.dark)
         .animation(Motion.quick, value: typing)
         .animation(Motion.quick, value: folded)
+        .animation(Motion.state, value: wide)
         .animation(Motion.state, value: ready)
         .sensoryFeedback(.warning, trigger: droppedWarnings)
         .persistentSystemOverlays(.hidden)
@@ -129,7 +136,13 @@ struct RemoteInputView: View {
         if #available(iOS 27.1, *), foldable {
             ArrangementView {
                 Group {
-                    if folded { handHalf(ready: ready) } else { singleScreen(ready: ready) }
+                    if folded {
+                        handHalf(ready: ready)
+                    } else if wide, !typing {
+                        columns(ready: ready)
+                    } else {
+                        singleScreen(ready: ready)
+                    }
                 }
                 .background { ArrangementReader { folded = !$0 } }
             } secondary: {
@@ -156,6 +169,30 @@ struct RemoteInputView: View {
             } else {
                 buttons(ready: ready)
             }
+        }
+    }
+
+    /// iPhone Duo 全開：不是把觸控板放大，而是左邊多一塊常用動作（拷貝、切換 App、上一頁…），
+    /// 這些事用觸控板加鍵盤要好幾步。觸控板在右邊，跟半開時手放的那一半同一邊。
+    /// 打字時系統鍵盤占掉下半，回到一般的版面。兩欄的空隙對準摺線，可以按的東西不壓在摺線上。
+    private func columns(ready: Bool) -> some View {
+        GeometryReader { geo in
+            let split = PresenterView.split(width: geo.size.width, minX: geo.frame(in: .global).minX, fold: foldX)
+            HStack(spacing: split.gap) {
+                VStack(spacing: 10) {
+                    header()
+                    QuickActions(modifiers: $modifiers) { events in send(events) }
+                    KeyRow(modifiers: $modifiers) { events in send(events) }
+                }
+                .opacity(ready ? 1 : 0.45)
+                .frame(width: split.left)
+                VStack(spacing: 10) {
+                    trackpad(ready: ready)
+                    buttons(ready: ready)
+                }
+                .frame(width: split.right)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
         }
     }
 
@@ -639,6 +676,136 @@ private struct GestureGlyph: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// 全開時左邊那一塊：一按就做完的常用動作。
+private enum QuickAction: CaseIterable, Identifiable {
+    case copy, paste, undo
+    case selectAll, switchApp, missionControl
+    case closeWindow, search, fullScreen
+    case back, forward, playPause
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .copy: "拷貝"
+        case .paste: "貼上"
+        case .undo: "還原"
+        case .selectAll: "全選"
+        case .switchApp: "切換 App"
+        case .missionControl: "所有視窗"
+        case .closeWindow: "關閉視窗"
+        case .search: "搜尋"
+        case .fullScreen: "全螢幕"
+        case .back: "返回"
+        case .forward: "往前"
+        case .playPause: "播放／暫停"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .copy: "doc.on.doc"
+        case .paste: "doc.on.clipboard"
+        case .undo: "arrow.uturn.backward"
+        case .selectAll: "character.textbox"
+        case .switchApp: "rectangle.2.swap"
+        case .missionControl: "rectangle.3.group"
+        case .closeWindow: "xmark.rectangle"
+        case .search: "magnifyingglass"
+        case .fullScreen: "arrow.up.left.and.arrow.down.right"
+        case .back: "chevron.backward"
+        case .forward: "chevron.forward"
+        case .playPause: "playpause"
+        }
+    }
+
+    /// 寫在按鈕上的按鍵：看久了就記得，回到實體鍵盤也用得上。
+    var keys: String {
+        switch self {
+        case .copy: "⌘C"
+        case .paste: "⌘V"
+        case .undo: "⌘Z"
+        case .selectAll: "⌘A"
+        case .switchApp: "⌘⇥"
+        case .missionControl: "⌃↑"
+        case .closeWindow: "⌘W"
+        case .search: "⌘space"
+        case .fullScreen: "⌃⌘F"
+        case .back: "⌘["
+        case .forward: "⌘]"
+        case .playPause: "space"
+        }
+    }
+
+    /// 先按了下面那排的修飾鍵就一起算：⇧ 加「還原」是重做。
+    func event(adding extra: InputModifiers) -> InputEvent {
+        switch self {
+        case .copy: .shortcut("c", extra.union(.command))
+        case .paste: .shortcut("v", extra.union(.command))
+        case .undo: .shortcut("z", extra.union(.command))
+        case .selectAll: .shortcut("a", extra.union(.command))
+        case .switchApp: .key(.tab, extra.union(.command))
+        case .missionControl: .gesture(.missionControl)
+        case .closeWindow: .shortcut("w", extra.union(.command))
+        case .search: .key(.space, extra.union(.command))
+        case .fullScreen: .shortcut("f", extra.union([.control, .command]))
+        case .back: .shortcut("[", extra.union(.command))
+        case .forward: .shortcut("]", extra.union(.command))
+        case .playPause: .key(.space, extra)
+        }
+    }
+}
+
+private struct QuickActions: View {
+    @Binding var modifiers: InputModifiers
+    let send: ([InputEvent]) -> Void
+    @State private var presses = 0
+
+    private static let rows: [[QuickAction]] = stride(from: 0, to: QuickAction.allCases.count, by: 3).map {
+        Array(QuickAction.allCases[$0..<min($0 + 3, QuickAction.allCases.count)])
+    }
+
+    var body: some View {
+        // 撐滿左欄：每顆一樣大，四列三欄
+        VStack(spacing: 8) {
+            ForEach(Self.rows, id: \.first) { row in
+                HStack(spacing: 8) {
+                    ForEach(row) { action in tile(action) }
+                }
+            }
+        }
+        .buttonStyle(PadStyle())
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: presses)
+    }
+
+    private func tile(_ action: QuickAction) -> some View {
+        Button {
+            send([action.event(adding: modifiers)])
+            modifiers = []
+            presses += 1
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: action.symbol)
+                    .font(.title2)
+                    .frame(height: 30)
+                Text(action.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.center)
+                Text(action.keys)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Card(radius: 18))
+            .contentShape(.rect)
+        }
     }
 }
 
