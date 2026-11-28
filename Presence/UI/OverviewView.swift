@@ -83,7 +83,6 @@ private struct StatusHeader: View {
                 Text(detail)
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                    .contentTransition(.numericText())
             }
 
             Spacer()
@@ -112,7 +111,6 @@ private struct StatusHeader: View {
         .background(.background.secondary, in: .rect(cornerRadius: 14))
         // 狀態換了（在附近、離開中、已暫停）：圖示顏色、文字、按鈕一起漸變
         .animation(.smooth(duration: 0.35), value: title)
-        .animation(.smooth(duration: 0.35), value: detail)
         .animation(.smooth(duration: 0.35), value: model.isPaused)
     }
 
