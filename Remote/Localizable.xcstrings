@@ -4109,6 +4109,58 @@
         }
       }
     },
+    "半開時保持螢幕開啟": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirm halb geöffnet eingeschaltet lassen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Screen On When Half Open"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener la pantalla encendida a medio abrir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder l’écran allumé à demi-ouvert"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半開きのときは画面をオンのままにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반쯤 펼쳤을 때 화면 켜 두기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半开时保持屏幕常亮"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半開時保持螢幕開啟"
+          }
+        }
+      }
+    },
     "取得 Mac 狀態": {
       "localizations": {
         "de": {
@@ -8265,6 +8317,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "立即鎖定"
+          }
+        }
+      }
+    },
+    "立在桌上隨時看得到 Mac 的狀態，比較耗電": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Schreibtisch aufgestellt siehst du jederzeit den Status deines Mac. Verbraucht mehr Batterie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your Mac’s status at a glance on your desk. Uses more battery."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoyado en el escritorio, verás el estado de tu Mac en todo momento. Gasta más batería."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posé sur le bureau, l’état de votre Mac reste toujours visible. Consomme plus de batterie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "机に立てておけば、Macの状態がいつでも見られます。バッテリーの消費は増えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "책상에 세워 두면 Mac 상태를 언제든 볼 수 있습니다. 배터리를 더 많이 사용합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立在桌上随时看得到 Mac 的状态，比较耗电"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立在桌上隨時看得到 Mac 的狀態，比較耗電"
           }
         }
       }

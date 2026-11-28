@@ -172,6 +172,8 @@ struct ControlView: View {
     @State private var foldable = false
     /// 半開：畫面被摺線分成兩半。立在桌上時，看的那一半整面是狀態，手放的那一半是按鈕。
     @State private var folded = false
+    /// 半開立在桌上當狀態牌時不讓螢幕熄掉。預設關：常亮比較耗電。
+    @AppStorage("keepAwakeWhenHalfOpen") private var keepAwakeWhenHalfOpen = false
     /// 卡片放大成整個畫面、關掉時縮回卡片。
     @Namespace private var zoom
     private var store: ProStore { .shared }
@@ -186,6 +188,8 @@ struct ControlView: View {
                 if #available(iOS 27.1, *) { HingeReader { foldable = $0 } }
             }
             .animation(Motion.state, value: folded)
+            .onChange(of: folded) { applyKeepAwake() }
+            .onChange(of: keepAwakeWhenHalfOpen, initial: true) { applyKeepAwake() }
             // 這裡量到的高度已經扣掉安全區域（標題列、底部橫條）
             .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { viewportHeight = $0 }
             .navigationTitle(model.pairing?.macName ?? "Presence")
@@ -195,15 +199,15 @@ struct ControlView: View {
             // 打開 App、下拉更新只是看狀態：不轉圈、不留錯誤，連不上看狀態卡的連線標籤
             .refreshable { await model.perform(.status, quiet: true) }
             .task { await model.perform(.status, quiet: true) }
-            .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
+            .sheet(isPresented: $showingSettings) { SettingsView(model: model, foldable: foldable) }
             .sheet(item: $paywall, onDismiss: paywallDismissed) { PaywallView(forRemoteInput: $0 == .remoteInput) }
             // 放大過場預設可以往下滑關掉；這兩個畫面整面都在收手勢（翻頁、移游標），要關掉
-            .fullScreenCover(isPresented: $presenting) {
+            .fullScreenCover(isPresented: $presenting, onDismiss: applyKeepAwake) {
                 PresenterView(model: model)
                     .navigationTransition(.zoom(sourceID: ZoomSource.presenter, in: zoom))
                     .interactiveDismissDisabled()
             }
-            .fullScreenCover(isPresented: $controlling) {
+            .fullScreenCover(isPresented: $controlling, onDismiss: applyKeepAwake) {
                 RemoteInputView(model: model)
                     .navigationTransition(.zoom(sourceID: ZoomSource.remoteInput, in: zoom))
                     .interactiveDismissDisabled()
@@ -360,6 +364,12 @@ struct ControlView: View {
     }
 
     // MARK: 動作
+
+    /// 簡報與觸控板畫面自己會保持常亮、關掉時恢復，所以它們開著時不碰，關掉後（`onDismiss`）再套一次。
+    private func applyKeepAwake() {
+        guard !presenting, !controlling else { return }
+        UIApplication.shared.isIdleTimerDisabled = folded && keepAwakeWhenHalfOpen
+    }
 
     /// 暫停、恢復：比照「立即鎖定」，送出中忽略再按。
     private func run(_ command: LinkCommand) {
@@ -808,6 +818,9 @@ private struct MacInfoRow: View {
 
 struct SettingsView: View {
     let model: RemoteModel
+    /// 有鉸鏈的裝置（iPhone Duo）才顯示半開的選項。
+    var foldable = false
+    @AppStorage("keepAwakeWhenHalfOpen") private var keepAwakeWhenHalfOpen = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     /// 通知的權限：還沒問過（`.notDetermined`）按鈕直接請系統詢問，被關掉（`.denied`）才帶去系統設定。
@@ -851,6 +864,13 @@ struct SettingsView: View {
                         Text("通知")
                     } footer: {
                         Text("自動鎖定、有人手動解鎖、簡報快結束時通知你")
+                    }
+                }
+                if foldable {
+                    Section {
+                        Toggle("半開時保持螢幕開啟", isOn: $keepAwakeWhenHalfOpen)
+                    } footer: {
+                        Text("立在桌上隨時看得到 Mac 的狀態，比較耗電")
                     }
                 }
                 Section {
