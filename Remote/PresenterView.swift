@@ -20,18 +20,13 @@ struct PresenterView: View {
     @State private var nextDone = 0
     @State private var previousDone = 0
     @State private var jumping = false
-    @State private var tool: Tool = {
-        #if DEBUG
-        // 截圖用：-PresenceDemoTool laser|spotlight|highlighter
-        switch UserDefaults.standard.string(forKey: "PresenceDemoTool") {
-        case "laser": return .laser
-        case "spotlight": return .spotlight
-        case "highlighter": return .highlighter
-        default: break
-        }
-        #endif
-        return .slides
-    }()
+    @State private var tool: Tool = Tool.demo ?? .slides
+    /// 兩欄版面（iPhone Duo 全開）右欄指示板的工具：只有雷射筆、聚光燈、螢光筆，翻頁永遠在左欄。
+    @State private var boardTool: Tool = Tool.demo ?? .laser
+    /// 簡報畫面內容區的寬度，用來決定要不要排成兩欄。
+    @State private var stageWidth: CGFloat = 0
+    /// 整個視窗的水平中線（視窗座標）。iPhone Duo 全開時摺線就在這裡；直排工具列在一側，內容區的中線會偏開。
+    @State private var foldX: CGFloat?
     @State private var pointerTouches = 0
     /// 翻頁時加一：手機上畫的螢光筆線跟 Mac 一樣馬上清掉。
     @State private var inkReset = 0
@@ -57,7 +52,13 @@ struct PresenterView: View {
                     if #available(iOS 27.1, *) { VerticalBarReader { verticalBar = $0 } }
                 }
         }
+        // 摺線在整個螢幕的正中央；App 的視窗不含右側那條系統欄，所以不能拿視窗的中線當摺線（實測差 42 點）
+        .background { FoldReader { foldX = $0 } }
         .preferredColorScheme(.dark)
+        .animation(Motion.state, value: twoColumns)
+        // 摺起來或打開時正在指的話，指示板整個換掉，手勢不會送結束：這裡補送，不要留一個紅點卡在投影上
+        .onChange(of: twoColumns) { model.endPointer() }
+        .animation(Motion.quick, value: boardTool)
         .animation(Motion.quick, value: model.lastError)
         .animation(Motion.state, value: ready)
         .animation(Motion.state, value: blanked)
@@ -131,6 +132,8 @@ struct PresenterView: View {
     /// 系統把它們排到側邊，翻頁區可以用滿整個高度。半開時用疊放排列（overlay）把計時與按鈕分在折線兩邊，
     /// 按鈕不會被折線切過：像書本拿著時按鈕在右半邊（拇指按得到），立在桌上時計時在上半部（遠處看得到）、
     /// 按鈕在下半部。合上或全開時兩者疊在一起，按鈕那層自己帶計時。
+    ///
+    /// 全開攤平（內容區夠寬）時排成兩欄：左欄翻頁、右欄指示板，不用切換工具（`twoColumns`）。
     @ViewBuilder
     private func stage(status: LinkStatus?, connected: Bool, ready: Bool) -> some View {
         Group {
@@ -138,8 +141,9 @@ struct PresenterView: View {
                 ArrangementView {
                     VStack(spacing: 14) {
                         if infoStacked { info(status: status, connected: connected, large: false) }
-                        controls(ready: ready)
+                        if twoColumns { columns(ready: ready) } else { controls(ready: ready) }
                     }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stageWidth = $0 }
                     .background { ArrangementReader { infoStacked = $0 } }
                 } secondary: {
                     if infoStacked {
@@ -263,39 +267,9 @@ struct PresenterView: View {
             }
             let tool = tools.contains(tool) ? tool : .slides
             if tool == .slides {
-                // 點一下下一頁，也可以像翻書一樣滑：向左滑下一頁、向右滑上一頁。
-                // 點和滑用同一個手勢判斷；用 Button 加滑動手勢的話，滑一下會被當成點一下再滑一下，翻兩頁。
-                NextPad(done: nextDone)
-                    .foregroundStyle(.white)
-                    .pressScale(padPressed)
-                    .gesture(DragGesture(minimumDistance: 0)
-                        .updating($padPressed) { _, pressed, _ in pressed = true }
-                        .onEnded { value in
-                            let dx = value.translation.width, dy = value.translation.height
-                            if abs(dx) > 40, abs(dx) > abs(dy) {
-                                send(dx < 0 ? .next : .previous)
-                            } else if hypot(dx, dy) < 20 {
-                                send(.next)
-                            }
-                        })
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { send(.next) }
-
-                Button { send(.previous) } label: { PreviousBar(done: previousDone) }
-                    .buttonStyle(PadStyle())
+                slidesPad
             } else {
-                let mode: PointerUpdate.Mode = switch tool {
-                case .laser: .laser
-                case .highlighter: .highlighter
-                default: .spotlight
-                }
-                PointerPad(mode: mode, aspect: model.pointerAspect, inkReset: inkReset) { x, y, began in
-                    if began { pointerTouches += 1 }
-                    model.movePointer(mode, x: x, y: y, began: began)
-                } end: {
-                    model.endPointer()
-                }
+                pointerPad(mode: tool.pointerMode)
                 HStack(spacing: 10) {
                     Button { send(.previous) } label: { TurnButton(title: "上一頁", symbol: "chevron.backward") }
                     Button { send(.next) } label: { TurnButton(title: "下一頁", symbol: "chevron.forward", prominent: true) }
@@ -303,18 +277,98 @@ struct PresenterView: View {
                 .buttonStyle(PadStyle())
             }
 
-            // Mac 0.3 以後、允許簡報遙控時才有
-            if let volume = model.macVolume {
-                VolumeBar(volume: volume) { level in
-                    model.setVolume(level)
-                } mute: { muted in
-                    taps += 1
-                    Task { if await !model.changeVolume(.mute(muted)) { failures += 1 } }
-                }
-            }
+            volumeBar
         }
         .disabled(!ready)
         .opacity(ready ? 1 : 0.4)
+    }
+
+    /// iPhone Duo 全開攤平：直排工具列、沒有被折線分成兩半、內容區夠寬，而且 Mac 支援指示。
+    /// 一般 iPhone（沒有直排工具列，橫拿也一樣）、Duo 外螢幕（太窄）、半開都維持原本的版面。
+    private var twoColumns: Bool {
+        verticalBar && infoStacked && stageWidth >= 700 && model.pointerAvailable
+    }
+
+    /// 兩欄：左欄翻頁（跟翻頁分頁一樣），右欄指示板（手指放上去就指，放開就收）與音量。
+    /// 兩欄的空隙對準摺線，可以按的東西不壓在摺線上。
+    private func columns(ready: Bool) -> some View {
+        let tools: [Tool] = model.highlighterAvailable ? [.laser, .spotlight, .highlighter] : [.laser, .spotlight]
+        let board = tools.contains(boardTool) ? boardTool : .laser
+        return GeometryReader { geo in
+            let split = Self.split(width: geo.size.width, minX: geo.frame(in: .global).minX, fold: foldX)
+            HStack(spacing: split.gap) {
+                VStack(spacing: 14) { slidesPad }
+                    .frame(width: split.left)
+                VStack(spacing: 14) {
+                    ToolPicker(tools: tools, tool: $boardTool)
+                    pointerPad(mode: board.pointerMode)
+                    volumeBar
+                }
+                .frame(width: split.right)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .disabled(!ready)
+        .opacity(ready ? 1 : 0.4)
+    }
+
+    /// 兩欄的寬度：空隙中央對準摺線，左右各留 12 點。摺線量不到、或偏得不合理時就平分。
+    private static func split(width: CGFloat, minX: CGFloat, fold: CGFloat?) -> (left: CGFloat, right: CGFloat, gap: CGFloat) {
+        let gap: CGFloat = 24
+        var center = width / 2
+        if let fold {
+            let local = fold - minX
+            if local > width * 0.35, local < width * 0.65 { center = local }
+        }
+        return (max(0, center - gap / 2), max(0, width - center - gap / 2), gap)
+    }
+
+    /// 「下一頁」大觸控區與「上一頁」那一列。
+    /// 點一下下一頁，也可以像翻書一樣滑：向左滑下一頁、向右滑上一頁。
+    /// 點和滑用同一個手勢判斷；用 Button 加滑動手勢的話，滑一下會被當成點一下再滑一下，翻兩頁。
+    @ViewBuilder
+    private var slidesPad: some View {
+        NextPad(done: nextDone)
+            .foregroundStyle(.white)
+            .pressScale(padPressed)
+            .gesture(DragGesture(minimumDistance: 0)
+                .updating($padPressed) { _, pressed, _ in pressed = true }
+                .onEnded { value in
+                    let dx = value.translation.width, dy = value.translation.height
+                    if abs(dx) > 40, abs(dx) > abs(dy) {
+                        send(dx < 0 ? .next : .previous)
+                    } else if hypot(dx, dy) < 20 {
+                        send(.next)
+                    }
+                })
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { send(.next) }
+
+        Button { send(.previous) } label: { PreviousBar(done: previousDone) }
+            .buttonStyle(PadStyle())
+    }
+
+    private func pointerPad(mode: PointerUpdate.Mode) -> some View {
+        PointerPad(mode: mode, aspect: model.pointerAspect, inkReset: inkReset) { x, y, began in
+            if began { pointerTouches += 1 }
+            model.movePointer(mode, x: x, y: y, began: began)
+        } end: {
+            model.endPointer()
+        }
+    }
+
+    /// Mac 0.3 以後、允許簡報遙控時才有。
+    @ViewBuilder
+    private var volumeBar: some View {
+        if let volume = model.macVolume {
+            VolumeBar(volume: volume) { level in
+                model.setVolume(level)
+            } mute: { muted in
+                taps += 1
+                Task { if await !model.changeVolume(.mute(muted)) { failures += 1 } }
+            }
+        }
     }
 
     /// 自訂畫面放不進直排的工具列，所以計時與連線狀態留在畫面裡。`large` 是折線另一邊的半個螢幕，
@@ -683,6 +737,27 @@ private enum Tool: Hashable, CaseIterable {
         case .spotlight: "聚光燈"
         case .highlighter: "螢光筆"
         }
+    }
+
+    var pointerMode: PointerUpdate.Mode {
+        switch self {
+        case .laser: .laser
+        case .highlighter: .highlighter
+        default: .spotlight
+        }
+    }
+
+    /// 截圖用：-PresenceDemoTool laser|spotlight|highlighter
+    static var demo: Tool? {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "PresenceDemoTool") {
+        case "laser": return .laser
+        case "spotlight": return .spotlight
+        case "highlighter": return .highlighter
+        default: break
+        }
+        #endif
+        return nil
     }
 
     var symbol: String {

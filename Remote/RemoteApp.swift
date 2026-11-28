@@ -164,6 +164,8 @@ struct ControlView: View {
     @State private var pausing = false
     /// 可用寬度夠排兩欄。
     @State private var wide = false
+    /// 摺線在視窗裡的位置：兩欄的空隙要對準它。
+    @State private var foldX: CGFloat?
     /// 兩欄時把畫面的高度用滿：捲動區扣掉安全區域後的高度。
     @State private var viewportHeight: CGFloat = 0
     /// 卡片放大成整個畫面、關掉時縮回卡片。
@@ -187,6 +189,8 @@ struct ControlView: View {
                                         .frame(maxHeight: .infinity)
                                     pauseRow
                                 }
+                                // 左邊距 16、兩欄間隔 14：左欄的右緣停在摺線左邊 7 點，空隙正好跨在摺線上
+                                .frame(width: foldX.map { max($0 - 16 - 7, 240) })
                                 VStack(spacing: 14) {
                                     actionCards(fill: true)
                                         .frame(maxHeight: .infinity)
@@ -214,6 +218,7 @@ struct ControlView: View {
             }
             // 量可用寬度（扣掉左右邊距）決定排一欄或兩欄，不看裝置型號
             .onGeometryChange(for: Bool.self) { $0.size.width - 32 >= 700 } action: { wide = $0 }
+            .background { FoldReader { foldX = $0 } }
             // 這裡量到的高度已經扣掉安全區域（標題列、底部橫條）
             .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { viewportHeight = $0 }
             .navigationTitle(model.pairing?.macName ?? "Presence")
@@ -438,6 +443,52 @@ private struct ActionCard: View {
         }
         .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// 摺線在視窗裡的 x 位置（點）。摺線在整個螢幕的正中央，但 iPhone Duo 展開時 App 的視窗不含右側的系統欄，
+/// 視窗的中線不是摺線，所以要拿視窗所在的螢幕來算。沒有視窗時回報 nil。
+struct FoldReader: UIViewRepresentable {
+    let onChange: (CGFloat?) -> Void
+
+    func makeUIView(context: Context) -> Probe {
+        let view = Probe()
+        view.isUserInteractionEnabled = false
+        view.onChange = onChange
+        return view
+    }
+
+    func updateUIView(_ view: Probe, context: Context) {
+        view.onChange = onChange
+    }
+
+    final class Probe: UIView {
+        var onChange: ((CGFloat?) -> Void)?
+        private var last: CGFloat?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            report()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            report()
+        }
+
+        private func report() {
+            var fold: CGFloat?
+            if let window, let scene = window.windowScene {
+                // 用視窗自己所在的螢幕，不用 UIScreen.main
+                let screen = scene.screen
+                let origin = window.convert(CGPoint.zero, to: screen.coordinateSpace)
+                fold = (screen.bounds.width / 2 - origin.x).rounded()
+            }
+            guard fold != last else { return }
+            last = fold
+            let onChange = onChange
+            DispatchQueue.main.async { onChange?(fold) }
+        }
     }
 }
 
