@@ -16,7 +16,8 @@ if [[ ${1:-} == --duo ]]; then
 else
     name="Presence Shots 6.9"; type=iPhone-18-Pro-Max; runtime=iOS-27-0; folder=iphone-6.9
 fi
-sim=$(xcrun simctl list devices available | grep "$name" | grep -oE "[0-9A-F-]{36}" | head -1 || true)
+# PRESENCE_SHOTS_SIM=<UDID>：用現有的模擬器拍，不另外建（例如共用的 iPhone Duo）
+sim=${PRESENCE_SHOTS_SIM:-$(xcrun simctl list devices available | grep "$name" | grep -oE "[0-9A-F-]{36}" | head -1 || true)}
 if [[ -z $sim ]]; then
     sim=$(xcrun simctl create "$name" com.apple.CoreSimulator.SimDeviceType.$type \
         com.apple.CoreSimulator.SimRuntime.$runtime)

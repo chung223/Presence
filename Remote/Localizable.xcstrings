@@ -2520,7 +2520,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dernier déverrouillage"
+            "value" : "Déverrouillé"
           }
         },
         "ja" : {
@@ -2572,7 +2572,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dernier verrouillage"
+            "value" : "Verrouillé"
           }
         },
         "ja" : {
