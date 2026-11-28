@@ -275,7 +275,7 @@ struct ControlView: View {
             .buttonStyle(CardPressStyle())
 
             Button { openPresenter() } label: {
-                ActionCard(title: "簡報遙控", detail: Text("翻頁、計時，手錶也能用"),
+                ActionCard(title: "簡報遙控", detail: Text("翻頁、計時，\n手錶也能用"),
                            symbol: "play.rectangle.fill", style: .presenter, badge: store.isPro ? nil : "PRO", fill: fill)
             }
             .buttonStyle(CardPressStyle())

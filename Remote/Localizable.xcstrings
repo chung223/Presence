@@ -8737,7 +8737,7 @@
         }
       }
     },
-    "翻頁、計時，手錶也能用": {
+    "翻頁、計時，\n手錶也能用": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8778,13 +8778,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻页、计时，手表也能用"
+            "value": "翻页、计时，\n手表也能用"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻頁、計時，手錶也能用"
+            "value": "翻頁、計時，\n手錶也能用"
           }
         }
       }

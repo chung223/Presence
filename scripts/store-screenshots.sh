@@ -38,6 +38,11 @@ for domain in com.apple.Preferences com.apple.keyboard.preferences com.apple.key
     xcrun simctl spawn "$sim" defaults write $domain DidShowContinuousPathIntroduction -bool true
 done
 
+# 剛裝好的第一次啟動比較慢（實測約 5 秒才有畫面），先空跑一次，不然第一張會拍到空白
+xcrun simctl launch "$sim" com.chung.presence.remote -PresenceDemo YES >/dev/null
+sleep 8
+xcrun simctl terminate "$sim" com.chung.presence.remote 2>/dev/null || true
+
 langs=($@)
 (( $#langs )) || langs=(zh-Hant en-US ja ko zh-Hans de-DE fr-FR es-ES)
 # 畫面:要不要有 Pro（主畫面拍沒買的樣子，卡片上有 PRO 標記）
