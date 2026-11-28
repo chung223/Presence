@@ -415,7 +415,7 @@ private struct MacGlance: View {
 }
 
 @available(iOS 27.1, *)
-private struct HingeReader: View {
+struct HingeReader: View {
     let changed: (Bool) -> Void
 
     var body: some View {

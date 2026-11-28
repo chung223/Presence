@@ -168,57 +168,24 @@ struct ControlView: View {
     @State private var foldX: CGFloat?
     /// 兩欄時把畫面的高度用滿：捲動區扣掉安全區域後的高度。
     @State private var viewportHeight: CGFloat = 0
+    /// 有鉸鏈的裝置（iPhone Duo）。
+    @State private var foldable = false
+    /// 半開：畫面被摺線分成兩半。立在桌上時，看的那一半整面是狀態，手放的那一半是按鈕。
+    @State private var folded = false
     /// 卡片放大成整個畫面、關掉時縮回卡片。
     @Namespace private var zoom
     private var store: ProStore { .shared }
 
     var body: some View {
-        let link = model.link
-        let status = link.status
         NavigationStack {
-            ScrollView {
-                Group {
-                    if wide {
-                        // 展開的大螢幕：兩欄都撐滿高度。左邊是放大的狀態，右邊的卡片跟著變高，不留半個畫面的空白。
-                        // 錯誤可能來自任一欄（鎖定在右、暫停在左），放在兩欄下方、橫跨整個寬度
-                        VStack(spacing: 14) {
-                            HStack(alignment: .top, spacing: 14) {
-                                VStack(spacing: 14) {
-                                    StatusCard(status: model.link.status, connection: model.link.state,
-                                               lastUpdate: model.link.lastUpdate, hero: true)
-                                        .frame(maxHeight: .infinity)
-                                    pauseRow
-                                }
-                                // 左邊距 16、兩欄間隔 14：左欄的右緣停在摺線左邊 7 點，空隙正好跨在摺線上
-                                .frame(width: foldX.map { max($0 - 16 - 7, 240) })
-                                VStack(spacing: 14) {
-                                    actionCards(fill: true)
-                                        .frame(maxHeight: .infinity)
-                                    remoteInputCard
-                                }
-                            }
-                            errorText
-                        }
-                        .frame(minHeight: max(viewportHeight - 32, 0))
-                    } else {
-                        VStack(spacing: 14) {
-                            statusCard
-                            actionCards(fill: false)
-                            remoteInputCard
-                            errorText
-                            pauseRow
-                        }
-                    }
-                }
-                .padding()
-                .animation(Motion.state, value: model.lastError)
-                .animation(Motion.state, value: locking)
-                .animation(Motion.state, value: pausing)
-                .animation(Motion.state, value: status?.pausedUntil)
-            }
+            content
             // 量可用寬度（扣掉左右邊距）決定排一欄或兩欄，不看裝置型號
             .onGeometryChange(for: Bool.self) { $0.size.width - 32 >= 700 } action: { wide = $0 }
             .background { FoldReader { foldX = $0 } }
+            .background {
+                if #available(iOS 27.1, *) { HingeReader { foldable = $0 } }
+            }
+            .animation(Motion.state, value: folded)
             // 這裡量到的高度已經扣掉安全區域（標題列、底部橫條）
             .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { viewportHeight = $0 }
             .navigationTitle(model.pairing?.macName ?? "Presence")
@@ -263,6 +230,88 @@ struct ControlView: View {
             .onChange(of: model.demoTrackpad) { _, on in controlling = on }
             #endif
         }
+    }
+
+    // MARK: 版面
+
+    /// iPhone Duo 半開時用疊放排列把畫面分在摺線兩邊；合上、全開時兩層疊在一起，就是原本的版面。
+    @ViewBuilder
+    private var content: some View {
+        if #available(iOS 27.1, *), foldable {
+            ArrangementView {
+                Group {
+                    if folded { handHalf } else { scroll }
+                }
+                .background { ArrangementReader { folded = !$0 } }
+            } secondary: {
+                if folded { board } else { Color.clear.allowsHitTesting(false) }
+            }
+            .arrangementViewStyle(.overlay)
+        } else {
+            scroll
+        }
+    }
+
+    private var scroll: some View {
+        ScrollView {
+            Group {
+                if wide {
+                    // 展開的大螢幕：兩欄都撐滿高度。左邊是放大的狀態，右邊的卡片跟著變高，不留半個畫面的空白。
+                    // 錯誤可能來自任一欄（鎖定在右、暫停在左），放在兩欄下方、橫跨整個寬度
+                    VStack(spacing: 14) {
+                        HStack(alignment: .top, spacing: 14) {
+                            VStack(spacing: 14) {
+                                StatusCard(status: model.link.status, connection: model.link.state,
+                                           lastUpdate: model.link.lastUpdate, hero: true)
+                                    .frame(maxHeight: .infinity)
+                                pauseRow
+                            }
+                            // 左邊距 16、兩欄間隔 14：左欄的右緣停在摺線左邊 7 點，空隙正好跨在摺線上
+                            .frame(width: foldX.map { max($0 - 16 - 7, 240) })
+                            VStack(spacing: 14) {
+                                actionCards(fill: true)
+                                    .frame(maxHeight: .infinity)
+                                remoteInputCard
+                            }
+                        }
+                        errorText
+                    }
+                    .frame(minHeight: max(viewportHeight - 32, 0))
+                } else {
+                    VStack(spacing: 14) {
+                        statusCard
+                        actionCards(fill: false)
+                        remoteInputCard
+                        errorText
+                        pauseRow
+                    }
+                }
+            }
+            .padding()
+            .animation(Motion.state, value: model.lastError)
+            .animation(Motion.state, value: locking)
+            .animation(Motion.state, value: pausing)
+            .animation(Motion.state, value: model.link.status?.pausedUntil)
+        }
+    }
+
+    /// 半開時看的那一半：整面都是狀態，像桌上的一塊牌子，走過瞄一眼就知道 Mac 鎖了沒。
+    private var board: some View {
+        StatusCard(status: model.link.status, connection: model.link.state,
+                   lastUpdate: model.link.lastUpdate, hero: true)
+            .padding()
+    }
+
+    /// 半開時手放的那一半：只有按鈕，把這一半用滿。兩張大卡片吃掉剩下的高度，像筆電拿或像書本拿都是同一個排法。
+    private var handHalf: some View {
+        VStack(spacing: 14) {
+            actionCards(fill: true)
+            remoteInputCard
+            pauseRow
+            errorText
+        }
+        .padding()
+        .animation(Motion.state, value: model.lastError)
     }
 
     // MARK: 區塊
