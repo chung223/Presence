@@ -339,6 +339,29 @@ struct NeedsProTests {
     }
 }
 
+struct LinkReviewTests {
+    @Test("搜尋落空後越等越久，最長 5 分鐘")
+    func rescanBacksOff() {
+        #expect(LinkRecovery.rescanDelay(afterEmptyScans: 1) == 15)
+        #expect(LinkRecovery.rescanDelay(afterEmptyScans: 2) == 30)
+        #expect(LinkRecovery.rescanDelay(afterEmptyScans: 4) == 120)
+        #expect(LinkRecovery.rescanDelay(afterEmptyScans: 20) == 300)
+    }
+
+    @Test("被拒絕的指令重送時，還是回被拒絕")
+    func duplicateKeepsRefusal() {
+        var guardian = ReplayGuard()
+        let request = LinkRequest(.goToSlide(3))
+        let now = Date()
+        let first = guardian.accept(request, now: now)
+        #expect(first)
+        guardian.recordRefusal("proRequired", for: request.id)
+        #expect(guardian.isDuplicate(request, now: now.addingTimeInterval(3)))
+        #expect(guardian.refusal(for: request.id) == "proRequired")
+        #expect(guardian.refusal(for: UUID()) == nil)
+    }
+}
+
 struct StatusDetailTests {
     @Test("舊版 Mac 沒送 detail：解得開，顯示 Mac 組好的文字")
     func oldMacFallsBackToSummary() throws {

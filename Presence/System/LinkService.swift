@@ -286,6 +286,8 @@ final class LinkService: NSObject {
             if sessions[central.identifier] == nil { sessions[central.identifier] = Session(central: central) }
             sessions[central.identifier]?.pairingID = frame.pairingID
             status.replyTo = request.id
+            // 上一次被拒絕的話，這次也要說被拒絕
+            status.refusal = replay.refusal(for: request.id)
             send(status, to: central.identifier, pairingID: frame.pairingID)
             return true
         }
@@ -322,6 +324,7 @@ final class LinkService: NSObject {
                 finishChallenge(with: .confirmed(deviceName: connected[frame.pairingID] ?? name(of: frame.pairingID)))
             }
         }
+        if let refusal { guards[frame.pairingID]?.recordRefusal(refusal.rawValue, for: request.id) }
         if var status = statusProvider?() {
             status.replyTo = request.id
             status.refusal = refusal?.rawValue

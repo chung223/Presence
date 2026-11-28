@@ -12,6 +12,14 @@ public enum LinkRecovery {
         return base * factors[min(max(restarts, 0), factors.count - 1)]
     }
     /// 打招呼這麼久沒回覆就再送一次。正常回覆在 0.2 秒內。
+    /// 搜尋這麼久沒找到 Mac 就先停：Mac 不在附近時（筆電留在公司）不能整晚一直搜尋。待命連線還掛著，Mac 回來系統照樣會連。
+    public static let scanWindow: TimeInterval = 20
+
+    /// 搜尋落空之後隔多久再搜尋一次：15、30、60、120 秒，最長 5 分鐘。打開 App 或送指令時不等這個，馬上搜尋。
+    public static func rescanDelay(afterEmptyScans count: Int) -> TimeInterval {
+        min(15 * pow(2, Double(max(count, 1) - 1)), 300)
+    }
+
     public static let helloRetry: TimeInterval = 2
     /// 打招呼總共等這麼久；沒回覆就斷掉重連（沒驗證過的那台則換下一台）。
     public static let helloTimeout: TimeInterval = 5

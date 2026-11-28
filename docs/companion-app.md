@@ -112,3 +112,15 @@ Presence 本來就用藍牙偵測裝置，所以 Mac 端再加一個 `CBPeripher
 - **下次再發作時看紀錄：** 現在每次斷線會記系統給的錯誤碼、卡在哪一步、斷了幾秒才連回來，用哪條路連回來的。`xcrun devicectl device copy from --device <udid> --domain-type appDataContainer --domain-identifier com.chung.presence.remote --source Documents/link-log.txt --destination <檔案>`。
 - **獨立審查後補的（同一天）：** 重送時 Mac 其實做過了的話，舊做法會白等到時限。Mac 現在認得「時限內重複的編號」，不再做一次、只回覆現在的狀態（`ReplayGuard.isDuplicate`）；舊版 Mac 會拒收，手機收到拒收就馬上結束等待（`didWriteValueFor`）。另外：開始連線時一律停掉搜尋（不然連上後還在空轉）、每次重新驗證都重置片段重組、Mac 重建連線時訊息編號接著用、舊連線上送過的在場確認重連後再帶一次（`PresenceChallenge.forget`）、時限剛好用完才連上就不送。
 - **還沒驗證的：** 最後這一版的斷線重連沒有在實機再跑一次（手機螢幕關了，測試用的自斷線不會跑），只確認了啟動連線與指令正常；Mac 端的改動要換上新版 Mac App 才測得到。
+
+### 第二輪審查後補的（2026-11-28）
+
+- 搜尋備援有上限：搜尋 20 秒沒找到 Mac 就停，隔 15、30、60、120 秒、最長 5 分鐘再試（`LinkRecovery.scanWindow`、`rescanDelay`）。筆電留在公司時手機不會整晚搜尋；打開 App 或送指令時不等，馬上搜尋。
+- 等連線的指令照順序叫醒（原本用字典，先「暫停」再「恢復」可能反過來送）。
+- 時限先到、等待還沒登記的時間差：記在 `abandoned`，登記時直接放棄，不會逾時後才送出去或永遠不回傳。
+- 取消待命連線後重連同一台，舊的回報晚到時不當成斷線（`p.state == .connected` 就略過）。
+- 一般搜尋前放掉已經斷線的那一台，不然搜尋到的都被略過、停在搜尋中。
+- 系統交還的搜尋先停掉再決定要不要搜尋。
+- Mac 對重送的指令回覆時帶上原本的拒絕原因（`ReplayGuard.recordRefusal`）。
+- 沒修、記著：兩次重送之間 Mac 的 Presence 剛好重開，指令會做兩次（去重只在記憶體裡）；拖曳中斷線時「放開滑鼠鍵」會被丟掉，Mac 端有沒有自己放開還沒查。
+

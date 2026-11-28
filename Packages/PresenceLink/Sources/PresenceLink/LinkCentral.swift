@@ -86,7 +86,14 @@ public final class LinkCentral: NSObject {
     /// 這次連線送過的打招呼（沒回覆會再送一次），回覆對得上任何一個就算驗證過。
     @ObservationIgnored private var helloIDs: Set<UUID> = []
     @ObservationIgnored private var rejectedPeripherals: Set<UUID> = []
-    @ObservationIgnored private var readyWaiters: [UUID: CheckedContinuation<Bool, Never>] = [:]
+    /// 等連線就緒的指令，照開始等的順序：連上後照這個順序叫醒，先按的先送（先「暫停」再「恢復」不能反過來）。
+    @ObservationIgnored private var readyWaiters: [(token: UUID, continuation: CheckedContinuation<Bool, Never>)] = []
+    /// 時限先到、等待的那一邊還沒登記：記下來，登記時看到就直接放棄，不會留下沒人叫醒的等待，也不會逾時後才送出去。
+    @ObservationIgnored private var abandoned: Set<UUID> = []
+    /// 這次斷線後搜尋落空了幾次（見 `LinkRecovery.rescanDelay`）；連上就歸零。
+    @ObservationIgnored private var emptyScans = 0
+    /// 系統重新啟動 App 時交還了一個還在跑的搜尋。
+    @ObservationIgnored private var restoredScan = false
     /// 待命連線等太久就另外搜尋（見 `LinkRecovery`）。
     @ObservationIgnored private var reconnectWatch: Task<Void, Never>?
     /// 藍牙連上了卻一直沒驗證完（查服務、訂閱、打招呼任何一步卡住）就斷掉重來。
@@ -199,7 +206,8 @@ public final class LinkCentral: NSObject {
                 refresh()
                 let token = UUID()
                 let ready = await withTimeout(deadline.timeIntervalSinceNow, { await self.waitUntilReady(token) },
-                                              onTimeout: { self.readyWaiters.removeValue(forKey: token)?.resume(returning: false) })
+                                              onTimeout: { self.abandonReady(token) })
+                abandoned.remove(token)
                 guard ready == true else {
                     LinkLog.write("[\(deviceName)] 等不到連線就緒（藍牙 \(central?.state.rawValue ?? -1)，\(state)，\(prepareStage)）")
                     scheduleIdleDisconnect()
@@ -207,9 +215,16 @@ public final class LinkCentral: NSObject {
                 }
             }
             // 時限剛好用完才連上：不要送了，送出去 Mac 會照做，這邊卻已經回報失敗
-            guard deadline.timeIntervalSinceNow > 0.05 else { break }
+            guard deadline.timeIntervalSinceNow > 0.3 else { break }
             reply = await withTimeout(deadline.timeIntervalSinceNow, { await self.write(request) },
-                                      onTimeout: { self.replyWaiters.removeValue(forKey: request.id)?.resume(returning: nil) }) ?? nil
+                                      onTimeout: {
+                                          if let waiter = self.replyWaiters.removeValue(forKey: request.id) {
+                                              waiter.resume(returning: nil)
+                                          } else {
+                                              self.abandoned.insert(request.id)
+                                          }
+                                      }) ?? nil
+            abandoned.remove(request.id)
         } while reply == nil && !isReady && state == .connecting && attempts < 3 && deadline.timeIntervalSinceNow > 0.5
         scheduleIdleDisconnect()
         guard let reply else {
@@ -239,8 +254,9 @@ public final class LinkCentral: NSObject {
         guard let central, central.state == .poweredOn, pairing != nil, !isReady else { return }
         if let peripheral, peripheral.state == .connected { return } // 正在驗證，`prepareWatch` 看著
         if peripheral != nil, state == .connecting {
-            // 待命連線才剛掛上去的話先讓它連（`reconnectWatch` 會接手）；已經等過頭又沒在搜尋才補搜尋
-            if reconnectWatch == nil { scanForKnownMac(reason: "還沒連上") }
+            // 待命連線才剛掛上去的話先讓它連（`reconnectWatch` 會接手）；已經等過頭又沒在搜尋才補搜尋。
+            // 搜尋落空過、正在等下一次的話不等了：使用者現在就要用
+            if reconnectWatch == nil || emptyScans > 0 { scanForKnownMac(reason: "還沒連上") }
         } else {
             connect()
         }
@@ -253,6 +269,7 @@ public final class LinkCentral: NSObject {
         prepareWatch?.cancel()
         fallbackScan = false
         restarts = 0
+        emptyScans = 0
         cancelledPending = [:]
         lostAt = nil
         if let peripheral { central?.cancelPeripheralConnection(peripheral) }
@@ -291,6 +308,8 @@ public final class LinkCentral: NSObject {
             connect(known)
             return
         }
+        // 手上那台已經斷了又不重連：放掉，不然搜尋到的都會被當成「已經有一台」而略過，永遠停在搜尋中
+        peripheral = nil
         state = .searching
         central.scanForPeripherals(withServices: [CBUUID(string: LinkIdentifiers.service)])
     }
@@ -313,9 +332,12 @@ public final class LinkCentral: NSObject {
         reconnectWatch?.cancel()
         reconnectWatch = nil
         guard keepConnected else { return }
-        var wait = LinkRecovery.scanDelay(afterRestarts: restarts)
+        var wait = emptyScans > 0 ? LinkRecovery.rescanDelay(afterEmptyScans: emptyScans)
+            : LinkRecovery.scanDelay(afterRestarts: restarts)
         #if DEBUG
-        if let pendingBeforeScanForTest { wait = LinkRecovery.scanDelay(afterRestarts: restarts, base: pendingBeforeScanForTest) }
+        if let pendingBeforeScanForTest, emptyScans == 0 {
+            wait = LinkRecovery.scanDelay(afterRestarts: restarts, base: pendingBeforeScanForTest)
+        }
         #endif
         reconnectWatch = Task { [weak self] in
             try? await Task.sleep(for: .seconds(wait))
@@ -333,6 +355,17 @@ public final class LinkCentral: NSObject {
         fallbackScan = true
         LinkLog.write("[\(deviceName)] \(reason)，同時搜尋 Mac")
         central.scanForPeripherals(withServices: [CBUUID(string: LinkIdentifiers.service)])
+        // Mac 不在附近：搜尋一陣子就停，隔久一點再試，不要整晚搜尋
+        reconnectWatch = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(LinkRecovery.scanWindow))
+            guard !Task.isCancelled, let self else { return }
+            self.reconnectWatch = nil
+            guard self.fallbackScan else { return }
+            self.stopFallbackScan()
+            self.emptyScans += 1
+            LinkLog.write("[\(self.deviceName)] 搜尋了 \(Int(LinkRecovery.scanWindow)) 秒沒找到 Mac，\(Int(LinkRecovery.rescanDelay(afterEmptyScans: self.emptyScans))) 秒後再試")
+            self.watchReconnect()
+        }
     }
 
     private func stopFallbackScan() {
@@ -442,6 +475,7 @@ public final class LinkCentral: NSObject {
         reconnectWatch = nil
         stopFallbackScan()
         restarts = 0
+        emptyScans = 0
         prepareStage = "已驗證"
         if let lostAt {
             LinkLog.write("[\(deviceName)] 連回來了（斷了 \(String(format: "%.1f", Date().timeIntervalSince(lostAt))) 秒）")
@@ -450,8 +484,8 @@ public final class LinkCentral: NSObject {
         state = .connected
         if let key = savedPeripheralKey { UserDefaults.standard.set(peripheral.identifier.uuidString, forKey: key) }
         let waiters = readyWaiters
-        readyWaiters = [:]
-        waiters.values.forEach { $0.resume(returning: true) }
+        readyWaiters = []
+        waiters.forEach { $0.continuation.resume(returning: true) }
         if inputCharacteristic != nil {
             inputRelay.connected()
             updateInputHold()
@@ -476,11 +510,20 @@ public final class LinkCentral: NSObject {
 
     private func waitUntilReady(_ token: UUID) async -> Bool {
         if isReady { return true }
-        return await withCheckedContinuation { readyWaiters[token] = $0 }
+        if abandoned.remove(token) != nil { return false }
+        return await withCheckedContinuation { readyWaiters.append((token, $0)) }
+    }
+
+    private func abandonReady(_ token: UUID) {
+        if let index = readyWaiters.firstIndex(where: { $0.token == token }) {
+            readyWaiters.remove(at: index).continuation.resume(returning: false)
+        } else {
+            abandoned.insert(token)
+        }
     }
 
     private func write(_ request: LinkRequest) async -> LinkStatus? {
-        guard let peripheral, let command, let pairing,
+        guard abandoned.remove(request.id) == nil, let peripheral, let command, let pairing,
               let frame = try? RequestFrame.make(request, pairing: pairing) else { return nil }
         return await withCheckedContinuation { continuation in
             replyWaiters[request.id] = continuation
@@ -622,8 +665,8 @@ public final class LinkCentral: NSObject {
     private func failWaiters(ready: Bool = true) {
         if ready {
             let waiting = readyWaiters
-            readyWaiters = [:]
-            waiting.values.forEach { $0.resume(returning: false) }
+            readyWaiters = []
+            waiting.forEach { $0.continuation.resume(returning: false) }
         }
         let replies = replyWaiters
         replyWaiters = [:]
@@ -649,6 +692,8 @@ public final class LinkCentral: NSObject {
     private func handleDisconnect(_ p: CBPeripheral, error: Error?) {
         // 已經放手的那台（換下一台、取消配對）晚到的回報
         guard p.identifier == peripheral?.identifier else { return }
+        // 取消舊的待命連線後馬上重連同一台：舊的回報比新連線晚到。連線其實還在，當成斷線會卡在「連線中」
+        guard p.state != .connected else { return }
         // 搜尋到之後自己取消的待命連線
         if let count = cancelledPending[p.identifier], count > 0, p.state != .connected {
             cancelledPending[p.identifier] = count > 1 ? count - 1 : nil
@@ -692,6 +737,11 @@ extension LinkCentral: CBCentralManagerDelegate, CBPeripheralDelegate {
             switch s {
             case .poweredOn:
                 if pairing != nil, state == .bluetoothOff || state == .unauthorized || state == .idle { state = .idle }
+                // 系統交還的搜尋不是這次啟動開的，沒人管它：先停，要不要搜尋由下面的 `connect()` 決定
+                if restoredScan {
+                    restoredScan = false
+                    central.stopScan()
+                }
                 if keepConnected || !readyWaiters.isEmpty { connect() }
             case .unauthorized: state = .unauthorized
             default:
@@ -717,7 +767,9 @@ extension LinkCentral: CBCentralManagerDelegate, CBPeripheralDelegate {
 
     public nonisolated func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
         nonisolated(unsafe) let restored = (dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral])?.first
+        let scanning = dict[CBCentralManagerRestoredStateScanServicesKey] != nil
         MainActor.assumeIsolated {
+            restoredScan = scanning
             if let restored {
                 peripheral = restored
                 restored.delegate = self
@@ -733,6 +785,7 @@ extension LinkCentral: CBCentralManagerDelegate, CBPeripheralDelegate {
                 // 待命連線掛著的同時搜尋到了：Mac 明明在旁邊，照重新配對那樣取消再連
                 guard fallbackScan, current.state != .connected else { return }
                 stopFallbackScan()
+                emptyScans = 0
                 let same = current.identifier == peripheral.identifier
                 LinkLog.write("[\(deviceName)] 搜尋到\(same ? "記住的" : "另一台") Mac（\(RSSI) dBm），重新連線")
                 if same { cancelledPending[current.identifier, default: 0] += 1 }
