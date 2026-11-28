@@ -94,6 +94,8 @@ public final class LinkCentral: NSObject {
     @ObservationIgnored private var emptyScans = 0
     /// 系統重新啟動 App 時交還了一個還在跑的搜尋。
     @ObservationIgnored private var restoredScan = false
+    /// 使用者剛打開 App、正在等畫面連上：第一次嘗試不等滿 3 秒就搜尋（`LinkRecovery.eagerScanDelay`）。
+    @ObservationIgnored private var eagerScan = false
     /// 待命連線等太久就另外搜尋（見 `LinkRecovery`）。
     @ObservationIgnored private var reconnectWatch: Task<Void, Never>?
     /// 藍牙連上了卻一直沒驗證完（查服務、訂閱、打招呼任何一步卡住）就斷掉重來。
@@ -250,13 +252,16 @@ public final class LinkCentral: NSObject {
     #endif
 
     /// App 回到前景，或使用者正在等：還沒連上就不要只等待命連線，馬上搜尋。
-    public func refresh() {
-        guard let central, central.state == .poweredOn, pairing != nil, !isReady else { return }
+    /// `eager` 是使用者剛打開 App：藍牙還沒準備好也先記著，等一下第一次嘗試就直接搜尋。
+    public func refresh(eager: Bool = false) {
+        guard pairing != nil, !isReady else { return }
+        if eager { eagerScan = true }
+        guard let central, central.state == .poweredOn else { return }
         if let peripheral, peripheral.state == .connected { return } // 正在驗證，`prepareWatch` 看著
         if peripheral != nil, state == .connecting {
             // 待命連線才剛掛上去的話先讓它連（`reconnectWatch` 會接手）；已經等過頭又沒在搜尋才補搜尋。
             // 搜尋落空過、正在等下一次的話不等了：使用者現在就要用
-            if reconnectWatch == nil || emptyScans > 0 { scanForKnownMac(reason: "還沒連上") }
+            if reconnectWatch == nil || emptyScans > 0 || (eagerScan && restarts == 0) { scanForKnownMac(reason: "還沒連上") }
         } else {
             connect()
         }
@@ -270,6 +275,7 @@ public final class LinkCentral: NSObject {
         fallbackScan = false
         restarts = 0
         emptyScans = 0
+        eagerScan = false
         cancelledPending = [:]
         lostAt = nil
         if let peripheral { central?.cancelPeripheralConnection(peripheral) }
@@ -339,6 +345,8 @@ public final class LinkCentral: NSObject {
             wait = LinkRecovery.scanDelay(afterRestarts: restarts, base: pendingBeforeScanForTest)
         }
         #endif
+        // 只有第一次：搜尋到就會取消重連，之後照 3、7.5、15 秒，不會一直打斷建立中的連線
+        if eagerScan, restarts == 0, emptyScans == 0 { wait = LinkRecovery.eagerScanDelay }
         reconnectWatch = Task { [weak self] in
             try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled, let self else { return }
@@ -476,6 +484,7 @@ public final class LinkCentral: NSObject {
         stopFallbackScan()
         restarts = 0
         emptyScans = 0
+        eagerScan = false
         prepareStage = "已驗證"
         if let lostAt {
             LinkLog.write("[\(deviceName)] 連回來了（斷了 \(String(format: "%.1f", Date().timeIntervalSince(lostAt))) 秒）")

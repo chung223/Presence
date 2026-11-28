@@ -19,10 +19,14 @@ struct RemoteApp: App {
             }
             // 配對成功、取消配對：兩個畫面淡入淡出，不要硬切
             .animation(.smooth(duration: 0.45), value: model.pairing == nil)
-            .task { await RemoteModel.requestNotificationPermission() }
+            .task {
+                // 冷啟動時 scenePhase 不一定會「變成」active，這裡也叫一次
+                model.link.refresh(eager: true)
+                await RemoteModel.requestNotificationPermission()
+            }
             // 打開 App 就是要用：還沒連上的話不要只等系統的待命連線，馬上搜尋 Mac
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { model.link.refresh() }
+                if phase == .active { model.link.refresh(eager: true) }
             }
             #if DEBUG
             // 宣傳影片的結尾蓋住整個畫面（包括導覽列的設定按鈕）

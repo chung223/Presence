@@ -12,6 +12,10 @@ public enum LinkRecovery {
         return base * factors[min(max(restarts, 0), factors.count - 1)]
     }
     /// 打招呼這麼久沒回覆就再送一次。正常回覆在 0.2 秒內。
+    /// 使用者剛打開 App：待命連線只先等這麼一下就同時搜尋。Mac 的 Presence 重開過之後，記住的那台常常連不上，
+    /// 等滿 `pendingBeforeScan` 再搜尋要多花 3 秒（2026-11-28 實測冷啟動 5.1 秒）。只用在這次斷線的第一次嘗試。
+    public static let eagerScanDelay: TimeInterval = 0.2
+
     /// 搜尋這麼久沒找到 Mac 就先停：Mac 不在附近時（筆電留在公司）不能整晚一直搜尋。待命連線還掛著，Mac 回來系統照樣會連。
     public static let scanWindow: TimeInterval = 20
 
