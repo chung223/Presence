@@ -280,9 +280,25 @@ final class LinkService: NSObject {
         let pairing = PairingInfo(id: frame.pairingID, macName: "", key: key)
         guard let request = try? frame.open(with: pairing) else { return false }
         var replay = guards[frame.pairingID] ?? ReplayGuard()
-        guard replay.accept(request, now: Date()) else { return false }
+        guard replay.accept(request, now: Date()) else {
+            // 手機斷線重連後重送的（上一次的回覆沒送到）：已經做過了，不再做，只把現在的狀態回給它
+            guard replay.isDuplicate(request, now: Date()), var status = statusProvider?() else { return false }
+            if sessions[central.identifier] == nil { sessions[central.identifier] = Session(central: central) }
+            sessions[central.identifier]?.pairingID = frame.pairingID
+            status.replyTo = request.id
+            send(status, to: central.identifier, pairingID: frame.pairingID)
+            return true
+        }
         guards[frame.pairingID] = replay
 
+        // 打招呼是新連線的第一筆：上一條連線沒收到取消訂閱的話（斷線時系統不一定回報），
+        // 留著的舊連線物件和沒送完的片段不能沿用，不然回覆送不到，手機等不到就斷線重連
+        if case .hello = request.command {
+            // 訊息編號接著用：歸零的話，新回覆的片段會跟手機手上舊回覆的片段湊成一則壞掉的
+            sessions[central.identifier] = Session(central: central, messageID: sessions[central.identifier]?.messageID ?? 0)
+            // 舊連線上送過的在場確認多半沒到，這次回覆要再帶一次
+            challenge?.challenge.forget(central.identifier)
+        }
         if sessions[central.identifier] == nil { sessions[central.identifier] = Session(central: central) }
         sessions[central.identifier]?.pairingID = frame.pairingID
 
@@ -447,7 +463,10 @@ extension LinkService: CBPeripheralManagerDelegate {
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
         nonisolated(unsafe) let central = central
         MainActor.assumeIsolated {
-            if sessions[central.identifier] == nil { sessions[central.identifier] = Session(central: central) }
+            // 重新訂閱就是新連線：換成這次的連線物件，丟掉上一條沒送完的
+            let old = sessions[central.identifier]
+            sessions[central.identifier] = Session(central: central, pairingID: old?.pairingID, messageID: old?.messageID ?? 0)
+            challenge?.challenge.forget(central.identifier)
         }
     }
 

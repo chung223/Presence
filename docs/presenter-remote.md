@@ -76,6 +76,18 @@ Keynote 與 PowerPoint 都測過開始播放、下一頁、上一頁、跳頁、
 - 順便發現並修好的：手錶直接連 Mac 時不要沿用記住的 Mac（`LinkCentral.connect` 只有 `keepConnected` 的 iPhone 沿用）：Mac 的藍牙位址會換，連記住的那個會一直等，重新搜尋約 3 秒。iPhone 被系統在背景重開時，讀完購買狀態前不要告訴手錶「沒有 Pro」（`WatchBridge.sync`），否則手錶會跳出付費畫面。
 - 如果以後要再試：要讓手錶在螢幕變暗時繼續送，只剩體能訓練（HKWorkoutSession）或延長執行（WKExtendedRuntimeSession），拿來做雷射筆不符合用途，審核有風險；或是解決 Mac 同時接受兩台裝置很慢的問題。
 
+## 手錶當空中滑鼠：實驗過，先停（2026-11-09）
+
+參考 [WatchPointer](https://github.com/umarz317/WatchPointer)（MIT）：手錶直接用藍牙連 Mac，指向螢幕就能移動游標，點一下按、按住拖、錶冠捲動。使用者想要的版本：控制 Mac 游標（不只是紅點）、手錶**戴在手腕上**指、桌前和簡報都會用、「指哪到哪」。
+
+- **指向的算法**（照 WatchPointer，改成看前臂）：前臂方向是手錶的 x 軸，錶冠朝手掌時是 +x（`wristLocation`、`crownOrientation` 判斷）。上下用重力算前臂抬幾度，不會飄；左右把繞鉛直方向的轉速一直累加，轉手腕是繞前臂轉，不會算進來；「置中」把現在的方向當螢幕中間。Mac 像雷射筆打在牆上一樣投影（從中間轉 25° 到左右邊緣），用手錶量測的時間做 1€ 濾波，自己的執行緒每秒 240 次推游標。點擊打算用戴錶那隻手的兩指互點。
+- **實驗程式**在分支 `spike/watch-air-mouse` 的 worktree（`/Volumes/SSD/claude-tmp.noindex/presence-air-spike`，沒有 commit、不合併）：Mac 端 `AirMouseSpike.swift`（`-PresenceSpikeAir YES`，借用雷射筆的位置格式送角度），手錶主畫面多一個「空中滑鼠（實驗）」，有「開始指向」與「連線測試」（直接連、先經由 iPhone 打招呼讓 Mac 停止掃描 6 秒，輪流）。
+- **結果：iPhone 連著 Mac 時，手錶一次都沒直接連上。** 10 分鐘試了將近 80 次，每次都是 0.1 秒找到 Mac → 連上（bluetoothd：Incoming LE Connection complete、Link Ready 425 ms、MTU 527）→ 大約 1 秒後 reason 708（supervision timeout，連線間隔 30 ms、lsto 720 ms）斷掉 → 重試。斷在連線層，Presence 還沒打招呼就斷了。10/17 那次 14～42 秒還連得上，這次等到 68 秒都沒有。
+- **「Mac 掃描搶無線電」不是原因**：打招呼有送到，bluetoothd 紀錄看得到 Presence 停止掃描，那 6 秒內照樣斷了 4 次（系統其他服務的被動掃描本來就在，停不掉）。
+- 因為沒連上，**指向手感、手臂伸直螢幕變暗時兩指互點算不算點擊，都還沒測**。
+- 以後要再試，先做這兩個分辨問題在哪裡：① 把 iPhone 的 Presence Remote 滑掉關閉，只讓手錶連，看連不連得上（連得上就改成手錶要連時 iPhone 先放開 Mac 幾秒）；② 用 WatchPointer 原版在同一組手錶和 Mac 上試，它也連不上就是裝置或系統的問題，Presence 改不了。
+- 實驗程式的坑：重新進入畫面會再開一個 `AirSpike`，兩組測試同時跑會互相斷線（要做成同一個）；手錶螢幕變暗後 App 會被暫停，連線測試要讓螢幕亮著；Mac 的 `Logger.info` 要 `log stream --level info` 才抓得到。測完 `launchctl kickstart` 會跑回 DerivedData 的實驗版，要 `open -n /Applications/Presence.app --args -PresenceTakeOver YES -PresenceReregisterAgent YES`，再 `lsregister -u` 實驗版。
+
 ## 手錶的簡報畫面（2026-10-17）
 
 使用者說主畫面太擠（上面兩個時間、下面三個按鈕）。改成兩頁：第一頁只有「下一頁」和「上一頁」；往左滑到第二頁是「Mac 的音量」（點開後用錶冠調）。錶冠在兩頁都是翻頁，兩指互點也是下一頁。上面的系統時間 App 藏不掉（試過 `persistentSystemOverlays(.hidden)` 沒有用）。開發版 `-PresenceDemoPage 1` 直接打開第二頁（截圖用）。

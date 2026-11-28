@@ -6,6 +6,7 @@ import VisionKit
 @main
 struct RemoteApp: App {
     @State private var model = RemoteModel.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +18,10 @@ struct RemoteApp: App {
                 }
             }
             .task { await RemoteModel.requestNotificationPermission() }
+            // 打開 App 就是要用：還沒連上的話不要只等系統的待命連線，馬上搜尋 Mac
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { model.link.refresh() }
+            }
             #if DEBUG
             // 宣傳影片的結尾蓋住整個畫面（包括導覽列的設定按鈕）
             .overlay { if model.demoEndCard { DemoEndCard() } }

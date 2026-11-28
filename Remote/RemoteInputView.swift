@@ -51,6 +51,8 @@ struct RemoteInputView: View {
         .onChange(of: model.link.state) { _, state in
             if state == .connected { Task { await model.setRemoteInput(true) } }
         }
+        // 斷線太久，打的字沒送到：文字框清掉，才不會跟 Mac 上的對不起來
+        .onChange(of: model.link.droppedInput) { textReset += 1 }
         .onChange(of: scenePhase) { _, phase in
             // 切到背景時手機鎖住也不會有人繼續操作：先放開，回來再開始
             if phase == .active {
@@ -230,7 +232,8 @@ struct RemoteInputView: View {
 
     /// 現在不能操作的原因；nil 表示可以。畫在觸控區中間，版面不會因此跳動。
     private var block: PadBlock? {
-        guard model.link.state == .connected else { return .offline }
+        // 斷一下正在連回來：不顯示，藍牙偶爾斷一兩秒，畫面跟著閃很煩
+        guard model.link.state == .connected || model.link.inputOnHold else { return .offline }
         guard let status = model.link.status else { return nil }
         switch status.remoteInputSupport {
         case nil: return .outdated
@@ -307,10 +310,12 @@ struct RemoteInputView: View {
         .allowsHitTesting(ready)
     }
 
-    private func send(_ events: [InputEvent], keepsText: Bool = false) {
-        guard model.remoteInputReady else { return }
-        model.sendInput(events)
+    /// 回傳 false 表示送不到 Mac。
+    @discardableResult
+    private func send(_ events: [InputEvent], keepsText: Bool = false) -> Bool {
+        guard model.remoteInputReady, model.sendInput(events) else { return false }
         if !keepsText, events.contains(where: Self.movesTheCaret) { textReset += 1 }
+        return true
     }
 
     private static func movesTheCaret(_ event: InputEvent) -> Bool {
@@ -783,7 +788,8 @@ private struct RemoteTextBox: UIViewRepresentable {
     let active: Bool
     let reset: Int
     @Binding var modifiers: InputModifiers
-    let send: ([InputEvent]) -> Void
+    /// 回傳 false 表示送不到 Mac。
+    let send: ([InputEvent]) -> Bool
 
     func makeUIView(context: Context) -> KeystrokeTextView {
         KeystrokeTextView()
@@ -822,7 +828,7 @@ private struct RemoteTextBox: UIViewRepresentable {
 }
 
 private final class KeystrokeTextView: UITextView, UITextViewDelegate {
-    var send: ([InputEvent]) -> Void = { _ in }
+    var send: ([InputEvent]) -> Bool = { _ in false }
     var modifiers: () -> InputModifiers = { [] }
     var clearModifiers: () -> Void = {}
 
@@ -874,7 +880,7 @@ private final class KeystrokeTextView: UITextView, UITextViewDelegate {
 
     override func deleteBackward() {
         if text.isEmpty {
-            send([.key(.delete, modifiers())])
+            _ = send([.key(.delete, modifiers())])
             clearModifiers()
         } else {
             super.deleteBackward()
@@ -885,15 +891,14 @@ private final class KeystrokeTextView: UITextView, UITextViewDelegate {
         // 組字中的 Return 是確定選字，不是換行
         guard markedTextRange == nil else { return true }
         if replacement == "\n" {
-            send([.key(.returnKey, modifiers())])
+            if send([.key(.returnKey, modifiers())]) { clear() }
             clearModifiers()
-            clear()
             return false
         }
         // 按了 ⌘ 之類的修飾鍵再打字：這是快捷鍵，不是文字
         let held = modifiers()
         if !held.isEmpty, replacement.count == 1 {
-            send([.shortcut(replacement, held)])
+            _ = send([.shortcut(replacement, held)])
             clearModifiers()
             return false
         }
@@ -905,7 +910,12 @@ private final class KeystrokeTextView: UITextView, UITextViewDelegate {
         // 還在組字（注音選字前）就先不送，組好才送
         guard markedTextRange == nil else { return }
         let change = TextChange(from: sent, to: text)
+        guard send(change.events) else {
+            // 送不到 Mac（斷線太久）：改回已經送出的樣子，手機上看到的字才跟 Mac 上的一樣
+            text = sent
+            placeholder.isHidden = !text.isEmpty
+            return
+        }
         sent = text
-        send(change.events)
     }
 }

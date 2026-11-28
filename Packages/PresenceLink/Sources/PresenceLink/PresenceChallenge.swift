@@ -21,6 +21,11 @@ public struct PresenceChallenge: Sendable {
         sentTo.insert(central).inserted
     }
 
+    /// 那條連線重建了（斷線重連）：上次送的挑戰多半沒到，下次要再送。
+    public mutating func forget(_ central: UUID) {
+        sentTo.remove(central)
+    }
+
     public func accepts(_ response: Data, at now: Date, within lifetime: TimeInterval) -> Bool {
         response == nonce && now >= issuedAt && now.timeIntervalSince(issuedAt) <= lifetime
     }

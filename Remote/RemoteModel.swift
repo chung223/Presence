@@ -57,6 +57,21 @@ final class RemoteModel {
         }
         ProStore.shared.onChange = { [weak self] _ in self?.watch.sync(pairing: self?.pairing, status: nil) }
         link.start()
+        #if DEBUG
+        // 測重連：`-PresenceLinkChaos 20` 每 20 秒自己斷線一次，看 link-log.txt 的「連回來了（斷了 x 秒）」
+        let chaos = UserDefaults.standard.double(forKey: "PresenceLinkChaos")
+        // `-PresenceLinkScanAfter 0.05`：待命連線等這麼久就改用搜尋，逼出「搜尋到再重連」那條路
+        let scanAfter = UserDefaults.standard.double(forKey: "PresenceLinkScanAfter")
+        if scanAfter > 0 { link.pendingBeforeScanForTest = scanAfter }
+        if chaos > 0 {
+            Task { [link] in
+                while true {
+                    try? await Task.sleep(for: .seconds(chaos))
+                    link.dropLinkForTest()
+                }
+            }
+        }
+        #endif
         watch.activate()
         watch.sync(pairing: pairing, status: nil)
         publishWidgetStatus()
@@ -261,9 +276,9 @@ final class RemoteModel {
     /// Mac 能不能被手機操作；nil 表示還沒收到狀態，或 Mac 上的 Presence 太舊。
     var remoteInputSupport: RemoteInputSupport? { link.status?.remoteInputSupport }
 
-    /// 現在送的操作 Mac 會接受。
+    /// 現在送的操作 Mac 會接受。藍牙斷一下正在連回來時也算：打的字留著，連回來再送，畫面不用閃一下「連不上」。
     var remoteInputReady: Bool {
-        remoteInputSupport == .enabled && link.status?.locked == false && link.canStreamInput
+        remoteInputSupport == .enabled && link.status?.locked == false && (link.canStreamInput || link.inputOnHold)
     }
 
     /// 打開或關掉觸控板畫面：Mac 調低藍牙延遲、暫停自動鎖定；關掉時放開按著的鍵。舊版 Mac 看不懂，不送。
@@ -272,9 +287,10 @@ final class RemoteModel {
         _ = await link.send(.remoteInput(active: active), timeout: 5)
     }
 
-    func sendInput(_ events: [InputEvent]) {
-        guard !events.isEmpty else { return }
-        link.streamInput(events)
+    /// 回傳 false 表示送不到 Mac。
+    func sendInput(_ events: [InputEvent]) -> Bool {
+        guard !events.isEmpty else { return true }
+        return link.streamInput(events)
     }
 
     #if DEBUG

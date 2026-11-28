@@ -1,0 +1,20 @@
+import Foundation
+
+/// 連不上、連上卻沒反應時，等多久換下一招。數字的來由在 `docs/companion-app.md`「連線自己修復」。
+public enum LinkRecovery {
+    /// 待命連線掛了這麼久還沒連上，就同時搜尋 Mac。正常重連在 1～2 秒內，等太短會白白打斷它。
+    public static let pendingBeforeScan: TimeInterval = 3
+
+    /// 搜尋到 Mac 就取消待命連線重連。重連要 1.6～2 秒才建立完成（2026-11-28 實測），
+    /// 太快再取消一次會一直打斷它、永遠連不上，所以每取消一次，下一次等久一點：3、7.5、15 秒。
+    public static func scanDelay(afterRestarts restarts: Int, base: TimeInterval = pendingBeforeScan) -> TimeInterval {
+        let factors: [Double] = [1, 2.5, 5]
+        return base * factors[min(max(restarts, 0), factors.count - 1)]
+    }
+    /// 打招呼這麼久沒回覆就再送一次。正常回覆在 0.2 秒內。
+    public static let helloRetry: TimeInterval = 2
+    /// 打招呼總共等這麼久；沒回覆就斷掉重連（沒驗證過的那台則換下一台）。
+    public static let helloTimeout: TimeInterval = 5
+    /// 藍牙連上後，查服務、訂閱、打招呼全部要在這麼久內完成，不然斷掉重連。要比 `helloTimeout` 長。
+    public static let prepareTimeout: TimeInterval = 10
+}

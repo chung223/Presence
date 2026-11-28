@@ -465,3 +465,56 @@ struct VolumeTests {
         #expect(MacVolume(level: -0.2, muted: false, adjustable: true).level == 0)
     }
 }
+
+@Suite("連線自己修復")
+struct LinkRecoveryTests {
+    @Test("搜尋到就取消重連：每取消一次等更久，重連（約 2 秒）才不會一直被打斷")
+    func scanDelayBacksOff() {
+        let delays = (0..<6).map { LinkRecovery.scanDelay(afterRestarts: $0) }
+        #expect(delays[0] == LinkRecovery.pendingBeforeScan)
+        #expect(zip(delays, delays.dropFirst()).allSatisfy { $0 <= $1 })
+        // 第二次起至少留 5 秒：實測建立連線要 1.6～2 秒，訊號差的時候更久
+        #expect(delays[1] >= 5)
+        #expect(delays[5] == delays[2])
+        #expect(LinkRecovery.scanDelay(afterRestarts: -1) == delays[0])
+    }
+
+    @Test("各段時限的順序：打招呼重送 < 打招呼時限 < 整段驗證時限")
+    func timeoutsAreOrdered() {
+        #expect(LinkRecovery.helloRetry < LinkRecovery.helloTimeout)
+        #expect(LinkRecovery.helloTimeout < LinkRecovery.prepareTimeout)
+    }
+}
+
+@Suite("重連後的重送與在場確認")
+struct ResendTests {
+    @Test("收過的指令在時限內重送：認得出是重複，不能再做一次，但要能再回覆")
+    func recognisesDuplicates() {
+        let now = Date()
+        var guardian = ReplayGuard()
+        let request = LinkRequest(.presenter(.next), sentAt: now)
+        #expect(!guardian.isDuplicate(request, now: now))
+        let first = guardian.accept(request, now: now)
+        let again = guardian.accept(request, now: now.addingTimeInterval(3))
+        #expect(first)
+        #expect(!again)
+        #expect(guardian.isDuplicate(request, now: now.addingTimeInterval(3)))
+        // 超過時限的不算重複，一律不理
+        #expect(!guardian.isDuplicate(request, now: now.addingTimeInterval(61)))
+        // 沒收過的別的編號不算
+        #expect(!guardian.isDuplicate(LinkRequest(.presenter(.next), sentAt: now), now: now))
+    }
+
+    @Test("連線重建後，挑戰要能再送給同一台裝置")
+    func challengeCanBeSentAgainAfterReconnect() {
+        var challenge = PresenceChallenge()
+        let central = UUID()
+        let first = challenge.markSent(to: central)
+        let repeated = challenge.markSent(to: central)
+        challenge.forget(central)
+        let afterReconnect = challenge.markSent(to: central)
+        #expect(first)
+        #expect(!repeated)
+        #expect(afterReconnect)
+    }
+}

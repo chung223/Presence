@@ -244,6 +244,10 @@ public struct InputOutbox: Sendable {
 
     public var isEmpty: Bool { pending.isEmpty }
 
+    func contains(where predicate: (InputEvent) -> Bool) -> Bool { pending.contains(where: predicate) }
+
+    mutating func removeAll(where predicate: (InputEvent) -> Bool) { pending.removeAll(where: predicate) }
+
     public mutating func add(_ event: InputEvent) {
         if let last = pending.last, let merged = Self.merge(last, event) {
             pending[pending.count - 1] = merged
@@ -288,6 +292,96 @@ public struct InputOutbox: Sendable {
             break
         }
         return taken
+    }
+}
+
+/// 送觸控板與鍵盤事件的佇列，加上斷線時怎麼辦。
+///
+/// 藍牙偶爾會斷一兩秒就自己連回來（2026-11-08 實測 1.6–2.1 秒）。這段時間打的字留著，連回來再送，
+/// 手機文字框裡的字才跟 Mac 上的一樣；游標移動、點擊和手勢丟掉：連回來時游標不在手指以為的位置。
+/// 超過 `grace` 還沒連回來，連字也丟掉。
+public struct InputRelay: Sendable {
+    /// 斷線後打的字最多留多久。
+    public static let grace: TimeInterval = 10
+
+    private enum State: Sendable {
+        case offline, live
+        case holding(since: Date)
+    }
+
+    private var state = State.offline
+    private var outbox = InputOutbox()
+
+    public init() {}
+
+    public var isHolding: Bool {
+        if case .holding = state { return true }
+        return false
+    }
+
+    public var isEmpty: Bool { outbox.isEmpty }
+
+    /// 連上而且 Mac 收得到事件：留著的字可以送了。
+    public mutating func connected() {
+        state = .live
+    }
+
+    /// `willReconnect` 是系統會自己連回來。回傳有沒有丟掉打的字。
+    @discardableResult
+    public mutating func disconnected(at time: Date, willReconnect: Bool) -> Bool {
+        switch state {
+        case .live where willReconnect:
+            outbox.removeAll { !$0.isTyping }
+            state = .holding(since: time)
+            return false
+        case .holding where willReconnect:
+            return false
+        default:
+            return stop()
+        }
+    }
+
+    /// 連著時全部排隊；斷線等重連時只留打字。回傳 false 表示送不到。
+    @discardableResult
+    public mutating func add(_ events: [InputEvent]) -> Bool {
+        switch state {
+        case .offline:
+            return false
+        case .live:
+            for event in events { outbox.add(event) }
+        case .holding:
+            for event in events where event.isTyping { outbox.add(event) }
+        }
+        return true
+    }
+
+    /// 取出一次寫入放得下的事件；斷線時不取。
+    public mutating func take(maxBytes: Int) -> [InputEvent] {
+        guard case .live = state else { return [] }
+        return outbox.take(maxBytes: maxBytes)
+    }
+
+    /// 等太久還沒連回來：丟掉留著的字。回傳有沒有丟掉打的字。
+    public mutating func expire(at now: Date) -> Bool {
+        guard case .holding(let since) = state, now.timeIntervalSince(since) >= Self.grace else { return false }
+        return stop()
+    }
+
+    private mutating func stop() -> Bool {
+        let lost = outbox.contains { $0.isTyping }
+        outbox = InputOutbox()
+        state = .offline
+        return lost
+    }
+}
+
+extension InputEvent {
+    /// 鍵盤的事件：送到哪裡跟游標在哪裡無關，晚一點送也對。
+    var isTyping: Bool {
+        switch self {
+        case .text, .key, .shortcut: true
+        case .move, .scroll, .scrollEnded, .stopScrolling, .click, .button, .gesture: false
+        }
     }
 }
 

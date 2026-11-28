@@ -221,6 +221,108 @@ struct InputOutboxTests {
     }
 }
 
+/// 藍牙偶爾斷一兩秒（2026-11-08 實測 1.6–2.1 秒）：打的字留著等連回來，游標與點擊丟掉。
+struct InputRelayTests {
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func live() -> InputRelay {
+        var relay = InputRelay()
+        relay.connected()
+        return relay
+    }
+
+    @Test func refusesInputBeforeConnecting() {
+        var relay = InputRelay()
+        let accepted = relay.add([.text("a")])
+        #expect(!accepted)
+        #expect(relay.isEmpty)
+    }
+
+    @Test func queuesEverythingWhileConnected() {
+        var relay = live()
+        let accepted = relay.add([.move(dx: 1, dy: 0), .text("a")])
+        #expect(accepted)
+        let taken = relay.take(maxBytes: 200)
+        #expect(taken == [.move(dx: 1, dy: 0), .text("a")])
+    }
+
+    @Test func shortDropKeepsTypingAndDropsPointer() {
+        var relay = live()
+        relay.add([.move(dx: 1, dy: 0), .click(.left), .text("ab"), .key(.returnKey, [])])
+        relay.disconnected(at: t0, willReconnect: true)
+        #expect(relay.isHolding)
+        let accepted = relay.add([.text("c"), .move(dx: 2, dy: 0), .gesture(.missionControl), .shortcut("v", [.command])])
+        #expect(accepted)
+        relay.connected()
+        #expect(!relay.isHolding)
+        let taken = relay.take(maxBytes: 200)
+        #expect(taken == [.text("ab"), .key(.returnKey, []), .text("c"), .shortcut("v", [.command])])
+    }
+
+    @Test func sendsNothingWhileDisconnected() {
+        var relay = live()
+        relay.disconnected(at: t0, willReconnect: true)
+        relay.add([.text("a")])
+        let taken = relay.take(maxBytes: 200)
+        #expect(taken.isEmpty)
+        #expect(!relay.isEmpty)
+    }
+
+    @Test func dropOutlastingTheGraceLosesTheTyping() {
+        var relay = live()
+        relay.disconnected(at: t0, willReconnect: true)
+        relay.add([.text("a")])
+        let lostEarly = relay.expire(at: t0.addingTimeInterval(InputRelay.grace - 0.1))
+        #expect(!lostEarly)
+        #expect(relay.isHolding)
+        let lost = relay.expire(at: t0.addingTimeInterval(InputRelay.grace))
+        #expect(lost)
+        #expect(!relay.isHolding)
+        #expect(relay.isEmpty)
+        let accepted = relay.add([.text("b")])
+        #expect(!accepted)
+    }
+
+    @Test func expiringWithNothingTypedLosesNothing() {
+        var relay = live()
+        relay.disconnected(at: t0, willReconnect: true)
+        relay.add([.move(dx: 3, dy: 3)])
+        let lost = relay.expire(at: t0.addingTimeInterval(InputRelay.grace))
+        #expect(!lost)
+        #expect(!relay.isHolding)
+    }
+
+    /// 重連途中又斷一次（例如打招呼沒回應）：從第一次斷線算起，不重新計時。
+    @Test func droppingAgainKeepsTheFirstDeadline() {
+        var relay = live()
+        relay.disconnected(at: t0, willReconnect: true)
+        relay.disconnected(at: t0.addingTimeInterval(5), willReconnect: true)
+        relay.add([.text("a")])
+        let lost = relay.expire(at: t0.addingTimeInterval(InputRelay.grace))
+        #expect(lost)
+    }
+
+    @Test func disconnectingForGoodLosesEverything() {
+        var relay = live()
+        relay.add([.text("a")])
+        let lost = relay.disconnected(at: t0, willReconnect: false)
+        #expect(lost)
+        #expect(!relay.isHolding)
+        #expect(relay.isEmpty)
+        let accepted = relay.add([.text("b")])
+        #expect(!accepted)
+    }
+
+    /// 還沒連上過（例如 Mac 太舊、沒有觸控板）就沒有要接著送的東西。
+    @Test func dropBeforeEverConnectingDoesNotHold() {
+        var relay = InputRelay()
+        relay.disconnected(at: t0, willReconnect: true)
+        #expect(!relay.isHolding)
+        let accepted1 = relay.add([.text("a")])
+        #expect(!accepted1)
+    }
+}
+
 struct InputGuardTests {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
