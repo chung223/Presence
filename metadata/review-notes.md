@@ -9,7 +9,7 @@ Presence Remote is the companion app for Presence, a free, open-source Mac app d
 The app has no account or server. It talks to Presence on a paired Mac directly over Bluetooth LE, so it needs a Mac to do anything beyond showing the pairing screen.
 
 How to test:
-1. On a Mac with macOS 26 or later, download the latest Presence zip (0.4.0 or later) from the link above, move Presence to Applications, and open it. Allow Bluetooth when asked.
+1. On a Mac with macOS 26 or later, download the latest Presence zip (0.5.0 or later) from the link above, move Presence to Applications, and open it. Allow Bluetooth when asked.
 2. In Presence, open "iPhone Remote" (iPhone 遙控) and click "Pair New iPhone…". A QR code appears.
 3. In Presence Remote on the iPhone, tap "Scan QR Code" and scan it. The Mac shows "Paired".
 4. Tap "Lock Mac Now" to lock the Mac, or pause and resume automatic locking (pause and resume require the iPhone to be unlocked).
@@ -23,10 +23,12 @@ Presence Pro (in-app purchases):
 - The tabs at the top of the presenter screen switch between Slides, Laser, Spotlight, and Highlighter. Touch and drag in the pad, and Presence on the Mac draws at the same spot on the presentation screen in a transparent, click-through overlay. The volume bar changes the Mac's system volume.
 - The presenter screen keeps the Mac from auto-locking while you present.
 
-Demo video: we can provide a video of any feature on a real iPhone and Mac if you need one. The app is localized in Traditional Chinese, English, Japanese, Korean, Simplified Chinese, German, French, and Spanish.
+The app is localized in 8 languages.
 
-New in 0.4.0: Trackpad & Keyboard (Presence Pro, no new purchases or iOS permissions). iOS can't act as a Bluetooth keyboard or mouse, so the app sends encrypted input events over the same Bluetooth LE link, and Presence on the Mac posts them as mouse and keyboard events with the Accessibility permission it already uses for unlocking.
-To test: in Presence on the Mac (0.4.0), turn on "Allow iPhone Control" under iPhone Remote, then tap the "Trackpad & Keyboard" card in the app. Move a finger to move the cursor, tap to click, and scroll with two fingers. The keyboard button at the top right opens a text field, and what you type appears in the frontmost app on the Mac. Input is refused while the Mac is locked, and typed text isn't stored.
+New in 0.5.0: the Bluetooth link now reconnects by itself, the home screen shows the Mac's battery, desk time, and last lock time, and there are iPhone Duo layouts. No new purchases, permissions, or background modes.
+
+Trackpad & Keyboard (Presence Pro). iOS can't act as a Bluetooth keyboard or mouse, so the app sends encrypted input events over the same Bluetooth LE link, and Presence on the Mac posts them as mouse and keyboard events with the Accessibility permission it already uses for unlocking.
+To test: in Presence on the Mac, turn on "Allow iPhone Control" under iPhone Remote, then tap the "Trackpad & Keyboard" card in the app. Move a finger to move the cursor, tap to click, and scroll with two fingers. The keyboard button at the top right opens a text field, and what you type appears in the frontmost app on the Mac. Input is refused while the Mac is locked, and typed text isn't stored.
 
 Background mode "Uses Bluetooth LE accessories" is used to keep the connection to the Mac, so the app can receive lock notifications and answer the Mac's encrypted presence confirmation while in the background. It also lets the Lock Screen slide buttons reach the Mac while the iPhone is locked during a presentation.
 
