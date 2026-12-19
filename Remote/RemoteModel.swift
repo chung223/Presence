@@ -193,7 +193,9 @@ final class RemoteModel {
     /// 結束時只結束自己開始的簡報（`presentationStartedHere`），而且不寫錯誤：畫面已經關了，錯誤會跑到主畫面。
     func setPresentation(_ active: Bool) async {
         if !active {
-            endPresenterActivity()
+            // 等它真的收起來：從動態島按「結束簡報」時 App 是被叫到背景執行的，動作一結束就會被暫停，
+            // 不等的話即時動態還沒收掉、計時繼續跑
+            await endPresenterActivity()
             // 手錶、Mac 開始的簡報就不去結束；沒在簡報時 Mac 的狀態已經把旗標清掉了
             guard presentationStartedHere else { return }
             // 結束成功才清掉；失敗就留著，下次還能由這裡結束
@@ -245,10 +247,10 @@ final class RemoteModel {
         }
     }
 
-    private func endPresenterActivity() {
+    private func endPresenterActivity() async {
         presenterActivity = nil
         activityState = nil
-        Task { await Self.endPresenterActivities() }
+        await Self.endPresenterActivities()
     }
 
     /// Activity 不是 Sendable：在同一個非隔離的函式裡取得並結束，不跨執行緒傳遞。
@@ -402,6 +404,10 @@ final class RemoteModel {
         let presenting = status.presenter == .presenting
         // Mac 沒有在簡報：不管是誰結束的，旗標都不再有意義（開始的指令送出中除外，那時收到的是舊狀態）
         if !presenting, !startingPresentation, presentationStartedHere { presentationStartedHere = false }
+        // 簡報在別的地方結束了（Mac 上恢復、手錶結束、超過時間上限）：即時動態跟著收起來，不然會一直計時
+        if !presenting, !startingPresentation, presenterActivity != nil {
+            Task { await endPresenterActivity() }
+        }
         if presenting, presenterActivity != nil, let start = status.presentationStartedAt {
             let state = PresenterAttributes.ContentState(startedAt: start, endsAt: status.presentationEndsAt)
             if state != activityState {
