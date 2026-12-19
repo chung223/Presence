@@ -516,6 +516,7 @@ final class AppModel {
     private func tick() {
         let t = Date()
         now = t
+        releaseRemoteButtonsIfBlocked()
         let power = PowerSource.isOnACPower
         if power != onACPower { onACPower = power }
         if tickCount.isMultiple(of: 15) { Task { await refreshNetwork() } }
@@ -1204,6 +1205,18 @@ final class AppModel {
         }
         remoteInputPausedUntil = nil
         log.add(.info, String(localized: "iPhone 結束操作這台 Mac"))
+    }
+
+    /// 拖曳到一半螢幕鎖了、或允許被關掉：手機這時送不出「放開」，Mac 也收不到下一筆事件來發現，
+    /// 滑鼠鍵會一直按到解鎖後。每秒看一次，有鍵按著才檢查。
+    private func releaseRemoteButtonsIfBlocked() {
+        guard remoteInput.isHolding else { return }
+        guard preferences.allowRemoteInput, Accessibility.isTrusted,
+              ScreenSession.queryLocked() == false, !ScreenSession.loginWindowIsFrontmost else {
+            remoteInputChecked = nil
+            remoteInput.reset()
+            return
+        }
     }
 
     /// 只有移動和捲動時，檢查的結果可以沿用一下（一秒幾十筆）；按鍵、打字、點擊每一筆都重新檢查，

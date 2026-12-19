@@ -27,6 +27,9 @@ final class RemoteInput {
     private var scrollRemainder = CGPoint.zero
     private var momentumTask: Task<Void, Never>?
 
+    /// 有滑鼠鍵還按著（拖曳到一半）。
+    var isHolding: Bool { !held.isEmpty }
+
     /// 放開所有按著的鍵、停掉慣性。斷線、螢幕鎖定、關掉觸控板畫面時呼叫：不然 Mac 上的滑鼠一直按著。
     func reset() {
         stopMomentum()

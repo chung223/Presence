@@ -53,6 +53,22 @@ private func totalScroll(_ events: [InputEvent]) -> (dx: Double, dy: Double) {
 }
 
 struct TrackpadTapTests {
+    /// 關掉「點一下來點按」：一指點、兩指點都不送點擊，之後馬上滑動也不會變成拖曳。
+    @Test func tapsDoNothingWhenTapToClickIsOff() {
+        var s = Script()
+        s.gestures.tapToClick = false
+        s.gestures.tapToDrag = true
+        _ = s.touch([(1, 100, 100)])
+        #expect(s.lift(after: 0.06).isEmpty)
+        _ = s.touch([(1, 100, 100)], after: 0.1)
+        let events = s.slide(from: (100, 100), by: (60, 0))
+        #expect(!events.contains(.button(.left, down: true)))
+        #expect(totalMove(events).dx > 0)
+        _ = s.lift()
+        _ = s.touch([(1, 100, 100), (2, 160, 100)], after: 1)
+        #expect(s.lift(after: 0.06).isEmpty)
+    }
+
     @Test func oneFingerTapIsALeftClick() {
         var s = Script()
         #expect(s.touch([(1, 100, 100)]).isEmpty)
@@ -274,13 +290,28 @@ struct TrackpadSwipeTests {
 
 struct TrackpadDragTests {
     /// 點一下，馬上再按住滑動：拖曳。
-    private func startDrag() -> (script: Script, events: [InputEvent]) {
+    private func startDrag(tapToDrag: Bool = true, pause: Double = 0.1) -> (script: Script, events: [InputEvent]) {
         var s = Script()
+        s.gestures.tapToDrag = tapToDrag
         _ = s.touch([(1, 100, 100)])
         _ = s.lift(after: 0.06)
-        _ = s.touch([(1, 100, 100)], after: 0.1)
+        _ = s.touch([(1, 100, 100)], after: pause)
         let events = s.slide(from: (100, 100), by: (60, 0))
         return (s, events)
+    }
+
+    /// 預設關：點完馬上移動游標只是移動，不會變成按著左鍵拖。
+    @Test func tapThenSlideOnlyMovesByDefault() {
+        let (_, events) = startDrag(tapToDrag: false)
+        #expect(!events.contains(.button(.left, down: true)))
+        #expect(totalMove(events).dx > 0)
+        #expect(!Script().gestures.tapToDrag)
+    }
+
+    /// 開著時也只認 0.2 秒內的第二下。
+    @Test func aSlowSecondTouchDoesNotStartADrag() {
+        let (_, events) = startDrag(pause: 0.25)
+        #expect(!events.contains(.button(.left, down: true)))
     }
 
     @Test func tapThenHoldAndSlideDrags() {
@@ -303,6 +334,7 @@ struct TrackpadDragTests {
 
     @Test func aTapTooLongAgoDoesNotStartADrag() {
         var s = Script()
+        s.gestures.tapToDrag = true
         _ = s.touch([(1, 100, 100)])
         _ = s.lift(after: 0.06)
         _ = s.touch([(1, 100, 100)], after: 0.8)
@@ -312,6 +344,7 @@ struct TrackpadDragTests {
 
     @Test func aTapFarAwayDoesNotStartADrag() {
         var s = Script()
+        s.gestures.tapToDrag = true
         _ = s.touch([(1, 100, 100)])
         _ = s.lift(after: 0.06)
         _ = s.touch([(1, 260, 300)], after: 0.1)
@@ -324,6 +357,7 @@ struct TrackpadCancelTests {
     /// 系統把觸控收走（來電、切到背景）：按住的鍵一定要放開，不然 Mac 上的滑鼠一直按著。
     @Test func cancellingReleasesAHeldButton() {
         var s = Script()
+        s.gestures.tapToDrag = true
         _ = s.touch([(1, 100, 100)])
         _ = s.lift(after: 0.06)
         _ = s.touch([(1, 100, 100)], after: 0.1)

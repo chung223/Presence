@@ -29,19 +29,25 @@ public enum PointerAcceleration {
 
 /// 把手指的位置變成觸控板的操作，規則跟 Mac 的觸控板一樣：
 /// 一指移動、點一下是左鍵、兩指點是右鍵、兩指捲動（放開後繼續滑）、三指上下左右是 Mission Control 與切換桌面、
-/// 點一下馬上再按住滑動是拖曳。
+/// 點一下馬上再按住滑動是拖曳（`tapToDrag`，預設關：Mac 的觸控板預設也沒有，點完馬上移動游標很容易誤觸）。
 ///
 /// 只處理手指的位置和時間，不碰 UIKit，才測得到手感相關的規則。
 public struct TrackpadGestures: Sendable {
     /// 游標速度的倍率（手機設定）。
     public var trackingSpeed = 1.0
+    /// 點一下馬上再按住滑動算不算拖曳（手機設定）。關掉時要拖曳就按住畫面下方的左鍵再滑。
+    public var tapToDrag = false
+    /// 點一下算不算點擊（手機設定）。關掉時一指點、兩指點都不算，只有畫面下方的左右鍵才是點擊：
+    /// 手指只是放上去或碰到的人不會誤點，跟 Mac 觸控板的預設一樣。關掉時也不會有「點一下再拖曳」。
+    public var tapToClick = true
 
     /// 按下到放開在這個時間內才算點一下。
     private static let tapDuration = 0.25
     /// 手指移動超過這個距離就不算點一下。
     private static let tapSlop = 8.0
     /// 上一次點完之後，在這個時間與距離內再按下，才可能是連點或拖曳。
-    private static let doubleTapWindow = 0.3
+    /// 2026-12-19 從 0.3 秒縮短：點完馬上移動游標的人會被當成拖曳。
+    private static let doubleTapWindow = 0.2
     private static let doubleTapDistance = 40.0
     /// 兩指移動超過這個距離才開始捲動。
     private static let scrollSlop = 6.0
@@ -163,7 +169,7 @@ public struct TrackpadGestures: Sendable {
         anchorTime = time
         anchorFingers = touches.count
         speed = 0
-        canDrag = touches.count == 1 && lastTap.map {
+        canDrag = tapToDrag && touches.count == 1 && lastTap.map {
             time - $0.time <= Self.doubleTapWindow && $0.at.distance(to: position) <= Self.doubleTapDistance
         } ?? false
     }
@@ -171,7 +177,7 @@ public struct TrackpadGestures: Sendable {
     private mutating func lift(at time: TimeInterval) -> [InputEvent] {
         var events: [InputEvent] = []
         switch mode {
-        case .undecided where canTap && time - startTime <= Self.tapDuration:
+        case .undecided where tapToClick && canTap && time - startTime <= Self.tapDuration:
             if fingers == 1 {
                 events.append(.click(.left))
                 if let anchor { lastTap = (time, anchor) }

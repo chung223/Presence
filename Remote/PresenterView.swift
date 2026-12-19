@@ -28,6 +28,8 @@ struct PresenterView: View {
     /// 整個視窗的水平中線（視窗座標）。iPhone Duo 全開時摺線就在這裡；直排工具列在一側，內容區的中線會偏開。
     @State private var foldX: CGFloat?
     @State private var pointerTouches = 0
+    /// 跟觸控板共用的震動強度（設定頁或觸控板的選單裡選）。失敗與倒數提醒不跟著變：那是一定要注意到的。
+    @AppStorage("trackpadHaptics") private var haptics = HapticStrength.normal
     /// 翻頁時加一：手機上畫的螢光筆線跟 Mac 一樣馬上清掉。
     @State private var inkReset = 0
     @GestureState private var padPressed = false
@@ -62,9 +64,9 @@ struct PresenterView: View {
         .animation(Motion.quick, value: model.lastError)
         .animation(Motion.state, value: ready)
         .animation(Motion.state, value: blanked)
-        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.8), trigger: taps)
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: haptics.pageTurnIntensity), trigger: taps)
         .sensoryFeedback(.error, trigger: failures)
-        .sensoryFeedback(.impact(weight: .light), trigger: pointerTouches)
+        .sensoryFeedback(.impact(weight: haptics == .strong ? .medium : .light, intensity: haptics.tapStyles.intensity), trigger: pointerTouches)
         .animation(Motion.quick, value: tool)
         .sensoryFeedback(.warning, trigger: alerts)
         .sheet(isPresented: $jumping) {

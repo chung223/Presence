@@ -821,6 +821,7 @@ struct SettingsView: View {
     /// 有鉸鏈的裝置（iPhone Duo）才顯示半開的選項。
     var foldable = false
     @AppStorage("keepAwakeWhenHalfOpen") private var keepAwakeWhenHalfOpen = false
+    @AppStorage("trackpadHaptics") private var haptics = HapticStrength.normal
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     /// 通知的權限：還沒問過（`.notDetermined`）按鈕直接請系統詢問，被關掉（`.denied`）才帶去系統設定。
@@ -865,6 +866,15 @@ struct SettingsView: View {
                     } footer: {
                         Text("自動鎖定、有人手動解鎖、簡報快結束時通知你")
                     }
+                }
+                Section {
+                    Picker("震動", selection: $haptics) {
+                        Text("弱").tag(HapticStrength.weak)
+                        Text("一般").tag(HapticStrength.normal)
+                        Text("強").tag(HapticStrength.strong)
+                    }
+                } footer: {
+                    Text("簡報翻頁、雷射筆和觸控板的震動強度")
                 }
                 if foldable {
                     Section {

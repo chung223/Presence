@@ -12,6 +12,15 @@ struct RemoteInputView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @AppStorage("trackpadSpeed") private var speed = 1.0
+    /// 點一下馬上再按住滑動算拖曳。預設關：點完馬上移動游標會誤觸（2026-12-19 用戶回報）。
+    @AppStorage("trackpadTapDrag") private var tapDrag = false
+    @AppStorage("trackpadHaptics") private var haptics = HapticStrength.normal
+    /// 點一下算點擊。關掉後只有下面的左右鍵才是點擊，手指碰到觸控板不會誤點。
+    @AppStorage("trackpadTapClick") private var tapClick = true
+    /// 已經送出「按下」、還沒送出「放開」的滑鼠鍵。
+    @State private var buttonsDown: Set<MouseButton> = []
+    /// 「放開」沒送到 Mac 的滑鼠鍵（那一瞬間連線不能用）：能送了馬上補，不然 Mac 上一直按著。
+    @State private var owedReleases: Set<MouseButton> = []
     /// 用過一次就不再自動顯示手勢圖：畫面上只留觸控區，要看再從選單叫出來。
     @AppStorage("trackpadGuideSeen") private var guideSeen = false
     @State private var guideRequested = false
@@ -59,6 +68,7 @@ struct RemoteInputView: View {
         .defersSystemGestures(on: .all)
         .onChange(of: leftHeld) { _, down in send([.button(.left, down: down)]) }
         .onChange(of: rightHeld) { _, down in send([.button(.right, down: down)]) }
+        .onChange(of: ready) { _, ready in if ready { sendOwedReleases() } }
         // 打開畫面時還沒連上、或中途斷線又連上：Mac 斷線時已經結束這次操作，要再開始一次
         .onChange(of: model.link.state) { _, state in
             if state == .connected { Task { await model.setRemoteInput(true) } }
@@ -181,7 +191,7 @@ struct RemoteInputView: View {
             HStack(spacing: split.gap) {
                 VStack(spacing: 10) {
                     header()
-                    QuickActions(modifiers: $modifiers) { events in send(events) }
+                    QuickActions(modifiers: $modifiers, haptics: haptics) { events in send(events) }
                     KeyRow(modifiers: $modifiers) { events in send(events) }
                 }
                 .opacity(ready ? 1 : 0.45)
@@ -272,6 +282,15 @@ struct RemoteInputView: View {
                 Label("快", systemImage: "hare").tag(1.5)
             }
             .pickerStyle(.menu)
+            Picker("震動", selection: $haptics) {
+                Text("弱").tag(HapticStrength.weak)
+                Text("一般").tag(HapticStrength.normal)
+                Text("強").tag(HapticStrength.strong)
+            }
+            .pickerStyle(.menu)
+            Toggle("點一下來點按", systemImage: "hand.point.up.left", isOn: $tapClick)
+            Toggle("點兩下拖曳", systemImage: "hand.tap", isOn: $tapDrag)
+                .disabled(!tapClick)
             Button("手勢", systemImage: "hand.draw") {
                 typing = false
                 guideRequested = true
@@ -319,13 +338,21 @@ struct RemoteInputView: View {
                 PadBlockView(block: block).transition(.appear)
             } else if !typing, !guideSeen || guideRequested {
                 // 打字時要的是一塊空白的觸控區，手勢圖只會跟文字框搶注意力
-                GestureGuide(compact: verticalSizeClass == .compact).transition(.appear)
+                GestureGuide(compact: verticalSizeClass == .compact, tapClick: tapClick, tapDrag: tapDrag && tapClick)
+                    .transition(.appear)
             }
-            TrackpadSurface(trackingSpeed: speed) { events in
+            TrackpadSurface(trackingSpeed: speed, tapToClick: tapClick, tapToDrag: tapDrag, haptics: haptics) { events in
                 // 手指每動一下都會進來：沒有變才寫，不然每一筆都寫一次設定、重畫一次畫面
                 if !guideSeen { guideSeen = true }
                 if guideRequested { guideRequested = false }
-                send(events)
+                // 按住下面的鍵時又點到觸控板：這一下會讓 Mac 把按著的鍵放開，拖曳就斷了，不送
+                send(events.filter { event in
+                    switch event {
+                    case .click(.left): !leftHeld
+                    case .click(.right): !rightHeld
+                    default: true
+                    }
+                })
             }
             .clipShape(.rect(cornerRadius: 26, style: .continuous))
             .accessibilityLabel("觸控板")
@@ -359,7 +386,7 @@ struct RemoteInputView: View {
             .background(held ? AnyShapeStyle(Color.orange.opacity(0.4)) : AnyShapeStyle(Color.white.opacity(0.07)))
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0).updating(state) { _, value, _ in value = true })
-            .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: held)
+            .sensoryFeedback(.impact(flexibility: .solid, intensity: haptics.buttonIntensity), trigger: held)
             .accessibilityAddTraits(.isButton)
     }
 
@@ -381,9 +408,26 @@ struct RemoteInputView: View {
     /// 回傳 false 表示送不到 Mac。
     @discardableResult
     private func send(_ events: [InputEvent], keepsText: Bool = false) -> Bool {
-        guard model.remoteInputReady, model.sendInput(events) else { return false }
+        guard model.remoteInputReady, model.sendInput(events) else {
+            for case .button(let button, down: false) in events where buttonsDown.contains(button) {
+                owedReleases.insert(button)
+            }
+            return false
+        }
+        for case .button(let button, let down) in events {
+            if down { buttonsDown.insert(button) } else { buttonsDown.remove(button) }
+            owedReleases.remove(button)
+        }
         if !keepsText, events.contains(where: Self.movesTheCaret) { textReset += 1 }
         return true
+    }
+
+    /// 連線恢復了：補送沒送到的「放開」。Mac 斷線時自己會放開，多送一次沒有影響。
+    private func sendOwedReleases() {
+        let owed = owedReleases
+        owedReleases = []
+        guard !owed.isEmpty else { return }
+        send(owed.map { .button($0, down: false) })
     }
 
     private static func movesTheCaret(_ event: InputEvent) -> Bool {
@@ -512,6 +556,38 @@ private struct PadBlockView: View {
     }
 }
 
+/// 觸控板、按鍵與簡報遙控的震動強度（設定頁或觸控板的選單裡選）。
+enum HapticStrength: Int {
+    case weak, normal, strong
+
+    /// 左右鍵與常用動作那種「按下去」的震動。
+    var buttonIntensity: Double {
+        switch self {
+        case .weak: 0.35
+        case .normal: 0.6
+        case .strong: 1
+        }
+    }
+
+    /// 簡報翻頁：要不看螢幕也感覺得到，本來就比一般按鍵重。
+    var pageTurnIntensity: Double {
+        switch self {
+        case .weak: 0.45
+        case .normal: 0.8
+        case .strong: 1
+        }
+    }
+
+    /// 觸控板上點一下（輕）與右鍵、三指滑動（重）：強的時候換成更重的馬達樣式，光調強度不夠明顯。
+    var tapStyles: (light: UIImpactFeedbackGenerator.FeedbackStyle, firm: UIImpactFeedbackGenerator.FeedbackStyle, intensity: CGFloat) {
+        switch self {
+        case .weak: (.light, .medium, 0.5)
+        case .normal: (.light, .medium, 1)
+        case .strong: (.medium, .heavy, 1)
+        }
+    }
+}
+
 private enum TrackpadGesture: CaseIterable, Identifiable {
     case move, click, rightClick, scroll, drag, swipe
 
@@ -529,13 +605,13 @@ private enum TrackpadGesture: CaseIterable, Identifiable {
     }
 
     /// 畫面上用圖表達幾隻手指，VoiceOver 要講出來。
-    var spoken: LocalizedStringKey {
+    func spoken(tapClick: Bool, tapDrag: Bool) -> LocalizedStringKey {
         switch self {
         case .move: "一指滑動，移動游標"
-        case .click: "一指點一下，左鍵"
-        case .rightClick: "兩指點一下，右鍵"
+        case .click: tapClick ? "一指點一下，左鍵" : "按下面的左鍵"
+        case .rightClick: tapClick ? "兩指點一下，右鍵" : "按下面的右鍵"
         case .scroll: "兩指滑動，捲動"
-        case .drag: "點一下再按住滑動，拖曳"
+        case .drag: tapDrag ? "點一下再按住滑動，拖曳" : "按住左鍵再滑動，拖曳"
         case .swipe: "三指滑動，切換桌面與 Mission Control"
         }
     }
@@ -545,6 +621,10 @@ private enum TrackpadGesture: CaseIterable, Identifiable {
 /// 一次只示範一個手勢，六個一起動太吵；開了「減少動態效果」就全部靜止。
 private struct GestureGuide: View {
     let compact: Bool
+    /// 「點一下來點按」有沒有開：沒開時左鍵、右鍵那兩格畫的是按下面的鍵。
+    let tapClick: Bool
+    /// 「點兩下拖曳」有沒有開：沒開時拖曳那一格畫的是按住左鍵再滑。
+    let tapDrag: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 每個手勢示範幾秒。
@@ -581,7 +661,7 @@ private struct GestureGuide: View {
 
     private func tile(_ gesture: TrackpadGesture, progress: Double?) -> some View {
         VStack(spacing: compact ? 5 : 10) {
-            GestureGlyph(gesture: gesture, progress: progress)
+            GestureGlyph(gesture: gesture, progress: progress, tapClick: tapClick, tapDrag: tapDrag)
                 .frame(width: compact ? 58 : 100, height: compact ? 58 : 100)
                 .background {
                     RoundedRectangle(cornerRadius: compact ? 13 : 22, style: .continuous)
@@ -594,7 +674,7 @@ private struct GestureGuide: View {
                 .minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(gesture.spoken)
+        .accessibilityLabel(gesture.spoken(tapClick: tapClick, tapDrag: tapDrag))
     }
 }
 
@@ -602,6 +682,8 @@ private struct GestureGuide: View {
 private struct GestureGlyph: View {
     let gesture: TrackpadGesture
     let progress: Double?
+    var tapClick = true
+    var tapDrag = true
 
     var body: some View {
         Canvas { context, size in
@@ -632,6 +714,14 @@ private struct GestureGlyph: View {
                 return x * x * (3 - 2 * x)
             }
             func between(_ a: Double, _ b: Double, _ amount: Double) -> Double { a + (b - a) * amount }
+            /// 下面那條左右鍵，按其中一半。
+            func pressKey(right: Bool) {
+                let bar = CGRect(x: 0.12 * size.width, y: 0.62 * size.height, width: 0.76 * size.width, height: 0.2 * size.height)
+                context.stroke(Path(roundedRect: bar, cornerRadius: bar.height * 0.35), with: .color(color.opacity(0.6)), lineWidth: 1.5)
+                let center = at(right ? 0.69 : 0.31, 0.72)
+                ripple(center, progress == nil ? 0.35 : (t - 0.2) / 0.55)
+                finger(center)
+            }
 
             switch gesture {
             case .move:
@@ -640,6 +730,10 @@ private struct GestureGlyph: View {
                 let end = at(between(0.28, 0.72, m), between(0.72, 0.28, m))
                 trail(start, end)
                 finger(end)
+            case .click where !tapClick:
+                pressKey(right: false)
+            case .rightClick where !tapClick:
+                pressKey(right: true)
             case .click:
                 let center = at(0.5, 0.5)
                 ripple(center, progress == nil ? 0.35 : (t - 0.2) / 0.55)
@@ -657,14 +751,21 @@ private struct GestureGlyph: View {
                     finger(end)
                 }
             case .drag:
-                // 先點一下，再按住滑動：手指帶著一個方塊走
+                // 手指帶著一個方塊走。開了「點兩下拖曳」：先點一下，再按住滑動；沒開：另一隻手指按住下面的左鍵
                 let m = eased(0.35, 0.88)
                 let x = between(0.3, 0.7, m)
+                let y = tapDrag ? 0.5 : 0.4
                 let side = size.width * 0.3
-                let block = CGRect(x: x * size.width - side / 2, y: 0.5 * size.height - side / 2, width: side, height: side)
+                let block = CGRect(x: x * size.width - side / 2, y: y * size.height - side / 2, width: side, height: side)
                 context.stroke(Path(roundedRect: block, cornerRadius: side * 0.22), with: .color(color.opacity(0.6)), lineWidth: 1.5)
-                ripple(at(0.3, 0.5), progress == nil ? -1 : t / 0.32)
-                finger(at(x, 0.5))
+                if tapDrag {
+                    ripple(at(0.3, y), progress == nil ? -1 : t / 0.32)
+                } else {
+                    let key = CGRect(x: 0.12 * size.width, y: 0.76 * size.height, width: 0.36 * size.width, height: 0.14 * size.height)
+                    context.fill(Path(roundedRect: key, cornerRadius: key.height * 0.4), with: .color(color.opacity(0.35)))
+                    finger(at(0.3, 0.83))
+                }
+                finger(at(x, y))
             case .swipe:
                 let m = eased(0.12, 0.82)
                 for (y, x) in zip([0.3, 0.5, 0.7], [0.0, 0.05, 0.0]) {
@@ -761,6 +862,7 @@ private enum QuickAction: CaseIterable, Identifiable {
 
 private struct QuickActions: View {
     @Binding var modifiers: InputModifiers
+    let haptics: HapticStrength
     let send: ([InputEvent]) -> Void
     @State private var presses = 0
 
@@ -778,7 +880,7 @@ private struct QuickActions: View {
             }
         }
         .buttonStyle(PadStyle())
-        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: presses)
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: haptics.buttonIntensity), trigger: presses)
     }
 
     private func tile(_ action: QuickAction) -> some View {
@@ -882,6 +984,9 @@ private struct KeyRow: View {
 /// SwiftUI 的手勢拿不到每隻手指的位置，這裡用 UIView 自己讀，交給 `TrackpadGestures` 判斷。
 private struct TrackpadSurface: UIViewRepresentable {
     var trackingSpeed: Double
+    var tapToClick: Bool
+    var tapToDrag: Bool
+    var haptics: HapticStrength
     let onEvents: ([InputEvent]) -> Void
 
     func makeUIView(context: Context) -> TrackpadTouchView {
@@ -890,6 +995,9 @@ private struct TrackpadSurface: UIViewRepresentable {
 
     func updateUIView(_ view: TrackpadTouchView, context: Context) {
         view.gestures.trackingSpeed = trackingSpeed
+        view.gestures.tapToClick = tapToClick
+        view.gestures.tapToDrag = tapToDrag
+        view.haptics = haptics
         view.onEvents = onEvents
     }
 
@@ -906,8 +1014,16 @@ private final class TrackpadTouchView: UIView {
     private var ids: [ObjectIdentifier: Int] = [:]
     private var nextID = 0
     private var dots: [ObjectIdentifier: CALayer] = [:]
-    private let lightTap = UIImpactFeedbackGenerator(style: .light)
-    private let firmTap = UIImpactFeedbackGenerator(style: .medium)
+    var haptics = HapticStrength.normal {
+        didSet {
+            guard haptics != oldValue else { return }
+            let styles = haptics.tapStyles
+            lightTap = UIImpactFeedbackGenerator(style: styles.light)
+            firmTap = UIImpactFeedbackGenerator(style: styles.firm)
+        }
+    }
+    private var lightTap = UIImpactFeedbackGenerator(style: .light)
+    private var firmTap = UIImpactFeedbackGenerator(style: .medium)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -971,8 +1087,8 @@ private final class TrackpadTouchView: UIView {
         guard !events.isEmpty else { return }
         for event in events {
             switch event {
-            case .click(.left), .button(_, down: true): lightTap.impactOccurred()
-            case .click, .gesture: firmTap.impactOccurred()
+            case .click(.left), .button(_, down: true): lightTap.impactOccurred(intensity: haptics.tapStyles.intensity)
+            case .click, .gesture: firmTap.impactOccurred(intensity: haptics.tapStyles.intensity)
             default: break
             }
         }
