@@ -25,9 +25,7 @@ Presence Pro (in-app purchases):
 
 The app is localized in 8 languages.
 
-New in 0.5.0: the Bluetooth link now reconnects by itself, the home screen shows the Mac's battery, desk time, and last lock time, and there are iPhone Duo layouts. No new purchases, permissions, or background modes.
-
-New in 0.5.1: trackpad options only. In the trackpad's “…” menu, “Tap to Click” and “Double-Tap to Drag” (off by default) can be switched, and haptic strength can be set there or in Settings. It works with Presence 0.5.0 on the Mac. No new purchases, permissions, or background modes.
+New in 0.5.1: trackpad options only. The trackpad's “…” menu adds “Tap to Click” and “Double-Tap to Drag” (off by default), and haptic strength can be set there or in Settings. No new purchases, permissions, or background modes.
 
 Trackpad & Keyboard (Presence Pro). iOS can't act as a Bluetooth keyboard or mouse, so the app sends encrypted input events over the same Bluetooth LE link, and Presence on the Mac posts them as mouse and keyboard events with the Accessibility permission it already uses for unlocking.
 To test: in Presence on the Mac, turn on "Allow iPhone Control" under iPhone Remote, then tap the "Trackpad & Keyboard" card in the app. Move a finger to move the cursor, tap to click, and scroll with two fingers. The keyboard button at the top right opens a text field, and what you type appears in the frontmost app on the Mac. Input is refused while the Mac is locked, and typed text isn't stored.
