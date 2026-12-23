@@ -58,6 +58,8 @@ struct RemoteInputView: View {
         .background { FoldReader { foldX = $0 } }
         .onGeometryChange(for: Bool.self) { $0.size.width >= 700 } action: { wide = $0 }
         .preferredColorScheme(.dark)
+        // 深色畫面上的按鈕用白的，不跟著 App 的霧藍
+        .tint(.white)
         .animation(Motion.quick, value: typing)
         .animation(Motion.quick, value: folded)
         .animation(Motion.state, value: wide)
@@ -71,7 +73,10 @@ struct RemoteInputView: View {
         .onChange(of: ready) { _, ready in if ready { sendOwedReleases() } }
         // 打開畫面時還沒連上、或中途斷線又連上：Mac 斷線時已經結束這次操作，要再開始一次
         .onChange(of: model.link.state) { _, state in
-            if state == .connected { Task { await model.setRemoteInput(true) } }
+            guard state == .connected else { return }
+            Task { await model.setRemoteInput(true) }
+            // 只斷一下時 `ready` 一直是 true，不會走到上面那行
+            sendOwedReleases()
         }
         // 斷線太久，打的字沒送到：文字框清掉，才不會跟 Mac 上的對不起來；震一下並說一聲，不要默默消失
         .onChange(of: model.link.droppedInput) {
@@ -265,13 +270,14 @@ struct RemoteInputView: View {
             .foregroundStyle(typing ? .black : .white)
             .frame(width: 42, height: 42)
             .background {
-                if typing { Circle().fill(LinearGradient.stageOrange) } else { Card(radius: 21) }
+                if typing { Circle().fill(Palette.stageGradient) } else { Card(radius: 21) }
             }
             // 不能操作時跟左右鍵一樣壓暗；已經打開的還是要收得起來
             .opacity(block == nil || typing ? 1 : 0.45)
             .disabled(block != nil && !typing)
         }
         .buttonStyle(PadStyle())
+        .cappedTypeSize()
     }
 
     private var options: some View {
@@ -307,12 +313,13 @@ struct RemoteInputView: View {
     private var block: PadBlock? {
         let state = model.link.state
         // 斷一下正在連回來：不顯示，藍牙偶爾斷一兩秒，畫面跟著閃很煩
-        if state != .connected, !model.link.inputOnHold {
+        if !model.link.usable, !model.link.inputOnHold {
             switch state {
+            // 知道原因、或找了一陣子還找不到，就說那件事，跟主畫面同一句（Mac 解除配對後不會自己連上，不能一直寫連線中）。
             // 正在找或正在連，還不算連不上；idle 是兩次重連之間的一瞬間，也歸到連線中，提示才不會來回跳
-            case .idle, .searching, .connecting: return .connecting
+            case .idle, .searching, .connecting: return model.connectionHint.map(PadBlock.hint) ?? .connecting
             // 講出是藍牙的問題（藍牙沒有開啟、沒有藍牙權限）
-            case .bluetoothOff, .unauthorized: return .bluetooth(state.title)
+            case .bluetoothOff, .unauthorized: return model.connectionHint.map(PadBlock.hint) ?? .offline
             case .notPaired, .connected: return .offline
             }
         }
@@ -339,6 +346,7 @@ struct RemoteInputView: View {
             } else if !typing, !guideSeen || guideRequested {
                 // 打字時要的是一塊空白的觸控區，手勢圖只會跟文字框搶注意力
                 GestureGuide(compact: verticalSizeClass == .compact, tapClick: tapClick, tapDrag: tapDrag && tapClick)
+                    .cappedTypeSize()
                     .transition(.appear)
             }
             TrackpadSurface(trackingSpeed: speed, tapToClick: tapClick, tapToDrag: tapDrag, haptics: haptics) { events in
@@ -355,7 +363,10 @@ struct RemoteInputView: View {
                 })
             }
             .clipShape(.rect(cornerRadius: 26, style: .continuous))
+            .accessibilityElement()
             .accessibilityLabel("觸控板")
+            // 開著旁白時手指的移動平常會被旁白收走：點兩下之後就直接交給觸控板
+            .accessibilityDirectTouch(true, options: .requiresActivation)
         }
         .allowsHitTesting(ready)
         .animation(Motion.quick, value: guideSeen)
@@ -377,13 +388,14 @@ struct RemoteInputView: View {
         }
         .opacity(ready ? 1 : 0.45)
         .allowsHitTesting(ready)
+        .cappedTypeSize()
     }
 
     private func mouseButton(_ title: LocalizedStringKey, held: Bool, state: GestureState<Bool>) -> some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(held ? AnyShapeStyle(Color.orange.opacity(0.4)) : AnyShapeStyle(Color.white.opacity(0.07)))
+            .background(held ? AnyShapeStyle(Palette.clay.opacity(0.55)) : AnyShapeStyle(Color.white.opacity(0.07)))
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0).updating(state) { _, value, _ in value = true })
             .sensoryFeedback(.impact(flexibility: .solid, intensity: haptics.buttonIntensity), trigger: held)
@@ -447,7 +459,7 @@ private struct MacGlance: View {
         VStack(spacing: 10) {
             Image(systemName: "macwindow")
                 .font(.system(size: 40, weight: .light))
-                .foregroundStyle(.orange)
+                .foregroundStyle(Palette.leaving)
                 .accessibilityHidden(true)
             Text(app ?? macName)
                 .font(.system(.title, design: .rounded).weight(.semibold))
@@ -478,7 +490,7 @@ private struct DroppedTextNotice: View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.bubble.fill")
                 .font(.system(size: 34, weight: .medium))
-                .foregroundStyle(.orange)
+                .foregroundStyle(Palette.warn)
                 .accessibilityHidden(true)
             Text("剛才打的字沒送出")
                 .font(.headline)
@@ -493,13 +505,14 @@ private struct DroppedTextNotice: View {
 /// 現在不能操作的原因：一個圖示、一行字，不寫成句子。
 private enum PadBlock: Equatable {
     case connecting, offline, outdated, notAllowed, noAccessibility, locked
-    /// 藍牙的問題：帶著連線狀態的文案（已經翻譯好的「藍牙沒有開啟」「沒有藍牙權限」）。
-    case bluetooth(String)
+    /// 連不上的原因：圖示與文案都用主畫面那一套（藍牙沒有開啟、Mac 已經解除配對、找不到 Mac…）。
+    case hint(ConnectionHint)
 
     var symbol: String {
         switch self {
         case .connecting: "antenna.radiowaves.left.and.right"
-        case .offline, .bluetooth: "antenna.radiowaves.left.and.right.slash"
+        case .offline: "antenna.radiowaves.left.and.right.slash"
+        case .hint(let hint): hint.symbol
         case .outdated: "arrow.down.circle"
         case .notAllowed: "switch.2"
         case .noAccessibility: "accessibility"
@@ -507,15 +520,25 @@ private enum PadBlock: Equatable {
         }
     }
 
-    var title: Text {
+    /// 等一下就好的用灰色，Mac 鎖著是平常的事，其他的要使用者動手。
+    var tint: Color {
         switch self {
-        case .connecting: Text("正在連線到 Mac…")
-        case .offline: Text("連不上 Mac")
-        case .bluetooth(let message): Text(message)
-        case .outdated: Text("請更新 Mac 上的 Presence")
-        case .notAllowed: Text("在 Mac 上打開")
-        case .noAccessibility: Text("Mac 需要輔助使用權限")
-        case .locked: Text("Mac 已鎖定")
+        case .connecting: .secondary
+        case .locked: Palette.leaving
+        case .hint(let hint): hint.tint
+        case .offline, .outdated, .notAllowed, .noAccessibility: Palette.warn
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .connecting: String(localized: "正在連線到 Mac…")
+        case .offline: String(localized: "連不上 Mac")
+        case .hint(let hint): hint.title
+        case .outdated: String(localized: "請更新 Mac 上的 Presence")
+        case .notAllowed: String(localized: "在 Mac 上打開")
+        case .noAccessibility: String(localized: "Mac 需要輔助使用權限")
+        case .locked: String(localized: "Mac 已鎖定")
         }
     }
 }
@@ -527,9 +550,9 @@ private struct PadBlockView: View {
         VStack(spacing: 12) {
             Image(systemName: block.symbol)
                 .font(.system(size: 34, weight: .medium))
-                .foregroundStyle(.orange)
+                .foregroundStyle(block.tint)
                 .accessibilityHidden(true)
-            block.title
+            WordText(block.title)
                 .font(.headline)
                 .multilineTextAlignment(.center)
             if block == .notAllowed {
@@ -551,7 +574,7 @@ private struct PadBlockView: View {
     @ViewBuilder
     private func path(arrow: String) -> some View {
         Text("iPhone 遙控").lineLimit(1)
-        Image(systemName: arrow).font(.caption.weight(.bold)).foregroundStyle(.orange)
+        Image(systemName: arrow).font(.caption.weight(.bold)).foregroundStyle(Palette.leaving)
         Text("允許 iPhone 操作").lineLimit(1)
     }
 }
@@ -688,7 +711,7 @@ private struct GestureGlyph: View {
     var body: some View {
         Canvas { context, size in
             let t = progress ?? 0.68
-            let color: Color = progress == nil ? .white.opacity(0.55) : .orange
+            let color: Color = progress == nil ? .white.opacity(0.55) : Palette.leaving
             let radius = size.width * 0.095
 
             func at(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * size.width, y: y * size.height) }
@@ -880,6 +903,7 @@ private struct QuickActions: View {
             }
         }
         .buttonStyle(PadStyle())
+        .cappedTypeSize()
         .sensoryFeedback(.impact(flexibility: .solid, intensity: haptics.buttonIntensity), trigger: presses)
     }
 
@@ -934,6 +958,7 @@ private struct KeyRow: View {
         }
         .font(.callout.weight(.medium))
         .buttonStyle(PadStyle())
+        .cappedTypeSize()
     }
 
     private var groupGap: some View {
@@ -971,7 +996,7 @@ private struct KeyRow: View {
             .foregroundStyle(on ? .black : .white)
             .background {
                 if on {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(LinearGradient.stageOrange)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.stageGradient)
                 } else {
                     Card(radius: 10)
                 }
@@ -1101,7 +1126,7 @@ private final class TrackpadTouchView: UIView {
         let dot = CALayer()
         dot.bounds = CGRect(x: 0, y: 0, width: 56, height: 56)
         dot.cornerRadius = 28
-        dot.backgroundColor = UIColor.systemOrange.withAlphaComponent(0.28).cgColor
+        dot.backgroundColor = UIColor(Palette.clay).resolvedColor(with: traitCollection).withAlphaComponent(0.35).cgColor
         dot.position = touch.location(in: self)
         layer.addSublayer(dot)
         dots[ObjectIdentifier(touch)] = dot
@@ -1178,8 +1203,9 @@ private final class KeystrokeTextView: UITextView, UITextViewDelegate {
         delegate = self
         backgroundColor = .clear
         textColor = .white
-        tintColor = .systemOrange
-        font = .preferredFont(forTextStyle: .body)
+        tintColor = UIColor(Palette.leaving)
+        // 這一格的高度是固定的，字再大就會被切掉
+        font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 17), maximumPointSize: 18)
         textContainerInset = UIEdgeInsets(top: 9, left: 8, bottom: 9, right: 8)
         keyboardAppearance = .dark
         // 打什麼就送什麼：指令、網址、密碼不該被自動修改

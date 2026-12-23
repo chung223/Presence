@@ -7,13 +7,7 @@ import SwiftUI
 struct PresenterView: View {
     let model: RemoteModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var scenePhase
     @State private var openedAt = Date()
-    /// 上次送出黑畫面後，投影現在應該是黑的。Mac 不回報這件事，只能本機記住：
-    /// 送出其他翻頁指令、重新連線、App 從背景回來、離開這個畫面時當成已經恢復。
-    @State private var blanked = false
-    /// 真的進過背景（不是拉下控制中心那種短暫的 inactive）：回到前景時才把黑畫面歸零。
-    @State private var wentToBackground = false
     @State private var taps = 0
     @State private var failures = 0
     @State private var alerts = 0
@@ -40,10 +34,14 @@ struct PresenterView: View {
 
     private static let lengths = [10, 15, 20, 30, 45, 60]
 
+    /// 投影現在應該是黑的。
+    private var blanked: Bool { model.blanked }
+
     var body: some View {
         let status = model.link.status
-        let connected = model.link.state == .connected
-        let ready = connected && (model.presenterSupport == .enabled || model.presenterSupport == .presenting)
+        // 藍牙斷一下正在連回來時也算連著：按鈕不要一下子變灰又亮回來
+        let connected = model.link.usable
+        let ready = model.presenterReady
         let endsAt = status?.presenter == .presenting ? status?.presentationEndsAt : nil
 
         NavigationStack {
@@ -57,6 +55,8 @@ struct PresenterView: View {
         // 摺線在整個螢幕的正中央；App 的視窗不含右側那條系統欄，所以不能拿視窗的中線當摺線（實測差 42 點）
         .background { FoldReader { foldX = $0 } }
         .preferredColorScheme(.dark)
+        // 深色畫面上的按鈕用白的，不跟著 App 的霧藍
+        .tint(.white)
         .animation(Motion.state, value: twoColumns)
         // 摺起來或打開時正在指的話，指示板整個換掉，手勢不會送結束：這裡補送，不要留一個紅點卡在投影上
         .onChange(of: twoColumns) { model.endPointer() }
@@ -73,8 +73,7 @@ struct PresenterView: View {
             JumpSheet { slide in
                 taps += 1
                 inkReset += 1
-                blanked = false
-                Task { if await !model.goToSlide(slide) { failures += 1 } }
+                Task { if await model.goToSlide(slide) == .failed { failures += 1 } }
             }
         }
         // 剩 5 分鐘、時間到時在手上震一下（App 在前景時系統不顯示通知）
@@ -101,18 +100,6 @@ struct PresenterView: View {
             // 這個畫面的錯誤也不要帶回主畫面
             model.clearError()
             Task { await model.setPresentation(false) }
-        }
-        // 重新連線、從背景回來：不知道投影還是不是黑的，按鈕回到「黑畫面」。
-        // 拉下控制中心只會經過 inactive，那時投影還是黑的，不要歸零
-        .onChange(of: model.link.state) { _, state in if state == .connected { blanked = false } }
-        .onChange(of: scenePhase) { _, phase in
-            switch phase {
-            case .background: wentToBackground = true
-            case .active:
-                if wentToBackground { blanked = false }
-                wentToBackground = false
-            default: break
-            }
         }
         #if DEBUG
         // 宣傳影片：字幕、自動翻頁、結尾畫面（簡報畫面蓋在主畫面上，主畫面的字幕和結尾看不到）
@@ -171,6 +158,7 @@ struct PresenterView: View {
                     }
                     .disabled(!ready)
                     .opacity(ready ? 1 : 0.4)
+                    .cappedTypeSize()
                 }
             }
         }
@@ -220,9 +208,10 @@ struct PresenterView: View {
             .disabled(!presenting)
         }
         .padding(.top, 4)
+        .cappedTypeSize()
     }
 
-    /// `lit`：亮起的狀態（黑畫面中），用橘色底、黑字。
+    /// `lit`：亮起的狀態（黑畫面中），用陶土色底、黑字。
     private func tile(title: LocalizedStringKey, symbol: String, lit: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 6) {
@@ -234,7 +223,7 @@ struct PresenterView: View {
             .frame(maxWidth: .infinity, minHeight: 64)
             .background {
                 if lit {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous).fill(LinearGradient.stageOrange)
+                    RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.stageGradient)
                 } else {
                     Card(radius: 20)
                 }
@@ -283,6 +272,7 @@ struct PresenterView: View {
         }
         .disabled(!ready)
         .opacity(ready ? 1 : 0.4)
+        .cappedTypeSize()
     }
 
     /// iPhone Duo 全開攤平：直排工具列、沒有被折線分成兩半、內容區夠寬，而且 Mac 支援指示。
@@ -312,6 +302,7 @@ struct PresenterView: View {
         }
         .disabled(!ready)
         .opacity(ready ? 1 : 0.4)
+        .cappedTypeSize()
     }
 
     /// 兩欄的寬度：空隙中央對準摺線，左右各留 12 點。摺線量不到、或偏得不合理時就平分。
@@ -383,9 +374,10 @@ struct PresenterView: View {
             PresentationClock(start: start, minutes: minutes, size: large ? 76 : 30)
             HStack(spacing: 6) {
                 Circle()
-                    .fill(connected ? Color.green : Color.orange)
+                    .fill(connected ? Palette.near : Palette.warn)
                     .frame(width: 7, height: 7)
-                Text(status?.frontApp.map { String(localized: "正在控制「\($0)」") } ?? model.pairing?.macName ?? "Mac")
+                // 沒連著就沒有在控制什麼，只寫 Mac 的名稱
+                Text((connected ? status?.frontApp : nil).map { String(localized: "正在控制「\($0)」") } ?? model.pairing?.macName ?? "Mac")
                     .lineLimit(1)
             }
             .font(large ? .body : .caption)
@@ -455,13 +447,17 @@ struct PresenterView: View {
     /// 還不能翻頁時的說明。連線中（或連上了但狀態還沒到）不要先說連不上或要更新；
     /// 收到狀態、裡面沒有簡報遙控的欄位，才是 Mac 上的 Presence 太舊。
     private func guidance(_ status: LinkStatus?) -> String? {
-        switch model.link.state {
-        case .connected: break
-        // idle 是兩次重連之間的一瞬間，歸到連線中，提示才不會來回跳
-        case .idle, .searching, .connecting: return String(localized: "正在連線到 Mac…")
-        // 講出是藍牙的問題（藍牙沒有開啟、沒有藍牙權限）
-        case .bluetoothOff, .unauthorized: return model.link.state.title
-        case .notPaired: return String(localized: "連不上 Mac")
+        // 藍牙斷一下正在連回來：按鈕都還能按，不用說
+        if !model.link.usable {
+            switch model.link.state {
+            case .connected: break
+            // 知道原因、或找了一陣子還找不到，就說那件事，跟主畫面同一句；一直寫連線中，台上的人會空等。
+            // idle 是兩次重連之間的一瞬間，歸到連線中，提示才不會來回跳
+            case .idle, .searching, .connecting: return model.connectionHint?.title ?? String(localized: "正在連線到 Mac…")
+            // 講出是藍牙的問題（藍牙沒有開啟、沒有藍牙權限）
+            case .bluetoothOff, .unauthorized: return model.link.state.title
+            case .notPaired: return String(localized: "連不上 Mac")
+            }
         }
         guard let status else { return String(localized: "正在連線到 Mac…") }
         switch status.presenter {
@@ -485,18 +481,13 @@ struct PresenterView: View {
     private func send(_ action: PresenterAction) {
         taps += 1
         inkReset += 1
-        // 其他指令（翻頁、開始、結束）都會讓簡報 App 離開黑畫面
-        if action != .blank { blanked = false }
         Task {
-            guard await model.present(action) else {
-                failures += 1
-                return
-            }
-            switch action {
-            case .next: nextDone += 1
-            case .previous: previousDone += 1
-            case .blank: blanked.toggle()
-            default: break
+            switch (await model.present(action), action) {
+            case (.failed, _): failures += 1
+            case (.done, .next): nextDone += 1
+            case (.done, .previous): previousDone += 1
+            // 斷線中前一筆還在等，這次沒有送：不播翻頁的動畫
+            case (.done, _), (.alreadyWaiting, _): break
             }
         }
     }
@@ -504,7 +495,7 @@ struct PresenterView: View {
 
 // MARK: - 元件
 
-/// 有設演講長度就倒數（剩 5 分鐘變橘色、超時變紅色並顯示超過多久），沒設就顯示講了多久。
+/// 有設演講長度就倒數（剩 5 分鐘變赭黃、超時變磚紅並顯示超過多久），沒設就顯示講了多久。
 private struct PresentationClock: View {
     let start: Date
     let minutes: Int?
@@ -516,8 +507,8 @@ private struct PresentationClock: View {
             let remaining = minutes.map { start.addingTimeInterval(TimeInterval($0 * 60)).timeIntervalSince(now) }
             let (text, color): (String, Color) = switch remaining {
             case nil: (Self.format(now.timeIntervalSince(start)), .primary)
-            case let r? where r < 0: ("+" + Self.format(-r), .red)
-            case let r? where r <= 300: (Self.format(r), .orange)
+            case let r? where r < 0: ("+" + Self.format(-r), Palette.error)
+            case let r? where r <= 300: (Self.format(r), Palette.warn)
             case let r?: (Self.format(r), .primary)
             }
             Text(text)
@@ -571,8 +562,8 @@ private struct NextPad: View {
             VStack(spacing: roomy ? 22 : 10) {
                 ZStack {
                     Circle()
-                        .fill(LinearGradient.stageOrange)
-                        .shadow(color: Color.orange.opacity(0.45), radius: circle * 0.22, y: circle * 0.08)
+                        .fill(Palette.stageGradient)
+                        .shadow(color: Palette.clay.opacity(0.35), radius: circle * 0.18, y: circle * 0.06)
                     Image(systemName: "chevron.forward")
                         .font(.system(size: circle * 0.4, weight: .bold))
                         .foregroundStyle(.white)
@@ -644,18 +635,21 @@ private struct JumpSheet: View {
                         go(slide)
                         dismiss()
                     } label: {
-                        Text("前往").font(.title3.weight(.bold)).frame(maxWidth: .infinity, minHeight: 60)
+                        Text("前往")
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity, minHeight: 60)
+                            .background(Palette.stageGradient, in: .rect(cornerRadius: 18, style: .continuous))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.roundedRectangle(radius: 18))
-                    .tint(.orange)
+                    .buttonStyle(PadStyle())
                     .disabled(Int(digits) ?? 0 < 1)
+                    .opacity(Int(digits) ?? 0 < 1 ? 0.4 : 1)
                 }
             }
         }
         .padding(24)
         .presentationDetents([.height(520)])
-        .presentationBackground(Color(red: 0.08, green: 0.085, blue: 0.1))
+        .presentationBackground { Palette.card.environment(\.colorScheme, .dark) }
         .preferredColorScheme(.dark)
     }
 
@@ -678,17 +672,22 @@ private struct JumpSheet: View {
     }
 }
 
-/// 深色半透明的卡片底。
+/// 深色半透明的卡片底。打開「增加對比」時邊框會自己加深。
 struct Card: View {
     let radius: CGFloat
 
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
             .fill(.white.opacity(0.07))
-            .overlay {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(.white.opacity(0.09), lineWidth: 1)
-            }
+            .cardBorder(cornerRadius: radius)
+    }
+}
+
+extension View {
+    /// 簡報與觸控板的畫面不能捲動，字放得太大會把按鍵擠出去：字級最多到「特大」，再上去的輔助字級不跟。
+    /// 這些按鍵本身就很大，也都有圖示。
+    func cappedTypeSize() -> some View {
+        dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -706,23 +705,24 @@ private struct Notice: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-            Text(message).font(.footnote)
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.warn)
+            WordText(message).font(.footnote)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.orange.opacity(0.14)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.warn.opacity(0.14)))
     }
 }
 
-/// 近乎全黑，底部透一點橘色的光，呼應翻頁按鈕。付費畫面也用這個底。
+/// 近乎全黑，底部透一點陶土色的光，呼應翻頁按鈕。付費畫面也用這個底。
 struct StageBackground: View {
     var body: some View {
         ZStack {
-            Color(red: 0.045, green: 0.05, blue: 0.06)
-            RadialGradient(colors: [Color.orange.opacity(0.16), .clear], center: .bottom, startRadius: 0, endRadius: 520)
+            Palette.background
+            RadialGradient(colors: [Palette.stageGlow, .clear], center: .bottom, startRadius: 0, endRadius: 520)
         }
+        .environment(\.colorScheme, .dark)
         .ignoresSafeArea()
     }
 }
@@ -772,7 +772,7 @@ private enum Tool: Hashable, CaseIterable {
     }
 }
 
-/// 翻頁、雷射筆、聚光燈、螢光筆選一個；選到的是橘色。
+/// 翻頁、雷射筆、聚光燈、螢光筆選一個；選到的是陶土色。
 /// 四個並排時圖示放上面、字放下面：日文的「スポットライト」跟圖示擺一行放不下。
 private struct ToolPicker: View {
     let tools: [Tool]
@@ -791,7 +791,7 @@ private struct ToolPicker: View {
                     .padding(.horizontal, 4)
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background {
-                        if selected { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(LinearGradient.stageOrange) }
+                        if selected { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.stageGradient) }
                     }
                     .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
@@ -815,6 +815,8 @@ private struct PointerPad: View {
     let move: (Double, Double, Bool) -> Void
     let end: () -> Void
     @State private var touch: CGPoint?
+    /// 手勢被打斷（來電、切到別的 App）時不會有 `onEnded`，只有這個會變回 false。
+    @GestureState private var touching = false
     /// 螢光筆：手機上也畫出自己畫的線（0～1 的位置），跟 Mac 一樣最後一筆畫完 4 秒後淡掉。
     @State private var ink: [[CGPoint]] = []
     @State private var inkOpacity = 1.0
@@ -841,7 +843,7 @@ private struct PointerPad: View {
                     VStack(spacing: 10) {
                         Image(systemName: symbol)
                             .font(.system(size: 34))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Palette.leaving)
                         Text(hint)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
@@ -854,6 +856,7 @@ private struct PointerPad: View {
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
+                .updating($touching) { _, touching, _ in touching = true }
                 .onChanged { value in
                     let point = CGPoint(x: min(max(value.location.x / size.width, 0), 1),
                                         y: min(max(value.location.y / size.height, 0), 1))
@@ -862,17 +865,18 @@ private struct PointerPad: View {
                     if mode == .highlighter { addInk(point, began: began) }
                     move(point.x, point.y, began)
                 }
-                .onEnded { _ in
-                    touch = nil
-                    if mode == .highlighter { fadeInkLater() }
-                    end()
-                })
+                .onEnded { _ in finish() })
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .onChange(of: touching) { _, touching in if !touching { finish() } }
+        // 按著的時候整塊被換掉（換工具、Mac 不再支援）
+        .onDisappear { finish() }
         .onChange(of: inkReset) { clearInk() }
         .onChange(of: mode) { clearInk() }
         .accessibilityElement()
         .accessibilityLabel(label)
+        // 開著旁白時手指的移動平常會被旁白收走：點兩下之後就直接交給這一塊
+        .accessibilityDirectTouch(true, options: .requiresActivation)
     }
 
     private var symbol: String {
@@ -897,6 +901,14 @@ private struct PointerPad: View {
         case .highlighter: Text("螢光筆觸控區")
         default: Text("聚光燈觸控區")
         }
+    }
+
+    /// 手指離開：正常放開、被打斷、整塊不見了都會來，只做一次。
+    private func finish() {
+        guard touch != nil else { return }
+        touch = nil
+        if mode == .highlighter { fadeInkLater() }
+        end()
     }
 
     private func addInk(_ point: CGPoint, began: Bool) {
@@ -984,7 +996,7 @@ private struct VolumeBar: View {
                     dragged = (value, Date())
                     set(value)
                 }), in: 0...1)
-                .tint(.orange)
+                .tint(Palette.leaving)
                 .opacity(volume.muted ? 0.45 : 1)
                 .accessibilityLabel("Mac 的音量")
 
@@ -1020,16 +1032,10 @@ private struct TurnButton: View {
             .frame(maxWidth: .infinity, minHeight: 56)
             .background {
                 if prominent {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous).fill(LinearGradient.stageOrange)
+                    RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.stageGradient)
                 } else {
                     Card(radius: 18)
                 }
             }
     }
-}
-
-extension LinearGradient {
-    /// 「下一頁」與 Presence Pro 的橘色。
-    static let stageOrange = LinearGradient(colors: [Color(red: 1.0, green: 0.66, blue: 0.24), Color(red: 0.97, green: 0.42, blue: 0.08)],
-                                            startPoint: .top, endPoint: .bottom)
 }

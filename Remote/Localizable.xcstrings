@@ -209,58 +209,6 @@
         }
       }
     },
-    "%@ 已自動鎖定：你離開了": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ wurde automatisch gesperrt, weil du gegangen bist"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ locked automatically because you left"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ se ha bloqueado automáticamente porque te has ido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ s’est verrouillé automatiquement après votre départ"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あなたが離れたため、%@を自動でロックしました"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: 자리를 떠나 자동으로 잠김"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 已自动锁定：你已离开"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 已自動鎖定：你離開了"
-          }
-        }
-      }
-    },
     "%@ 已鎖定": {
       "localizations": {
         "de": {
@@ -1353,6 +1301,58 @@
         }
       }
     },
+    "Mac 還沒有 Presence？傳下載連結": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presence fehlt auf dem Mac? Downloadlink senden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't have Presence on your Mac? Send a download link"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Aún no tienes Presence en el Mac? Envía el enlace de descarga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore Presence sur le Mac ? Envoyer le lien de téléchargement"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacにPresenceがない場合はダウンロードリンクを送信"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에 아직 Presence가 없나요? 다운로드 링크 보내기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 上还没有 Presence？发送下载链接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 還沒有 Presence？傳下載連結"
+          }
+        }
+      }
+    },
     "Mac 需要輔助使用權限": {
       "localizations": {
         "de": {
@@ -1401,58 +1401,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac 需要輔助使用權限"
-          }
-        }
-      }
-    },
-    "Mac：iPhone 遙控 › 配對新的 iPhone": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac: iPhone-Fernbedienung › Neues iPhone koppeln"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac: iPhone Remote › Pair New iPhone"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac: Control remoto del iPhone › Enlazar nuevo iPhone"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac : Télécommande iPhone › Jumeler un nouvel iPhone"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac：iPhoneリモコン › 新しいiPhoneをペアリング"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac: iPhone 리모컨 › 새 iPhone 페어링"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac：iPhone 遥控 › 配对新 iPhone"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac：iPhone 遙控 › 配對新的 iPhone"
           }
         }
       }
@@ -1869,6 +1817,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone 遙控"
+          }
+        }
+      }
+    },
+    "iPhone 遙控 › 配對新的 iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone-Fernbedienung › Neues iPhone koppeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Remote › Pair New iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control remoto del iPhone › Enlazar nuevo iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécommande iPhone › Jumeler un nouvel iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneリモコン › 新しいiPhoneをペアリング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 리모컨 › 새 iPhone 페어링"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 遥控 › 配对新 iPhone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 遙控 › 配對新的 iPhone"
           }
         }
       }
@@ -2780,7 +2780,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Au bureau aujourd’hui"
+            "value": "Aujourd’hui"
           }
         },
         "ja": {
@@ -2857,58 +2857,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "付一次，之後不再收費"
-          }
-        }
-      }
-    },
-    "你不在附近時，%@ 被手動解鎖了": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ wurde manuell entsperrt, während du nicht in der Nähe warst"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ was unlocked manually while you were away"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ se ha desbloqueado manualmente mientras no estabas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ a été déverrouillé manuellement en votre absence"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "不在中に%@が手動でロック解除されました"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: 자리에 없는 동안 수동으로 잠금 해제됨"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你不在附近时，%@ 被手动解锁了"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你不在附近時，%@ 被手動解鎖了"
           }
         }
       }
@@ -3745,6 +3693,58 @@
         }
       }
     },
+    "到設定裡允許使用相機": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube die Kamera in den Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow the camera in Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite el acceso a la cámara en Ajustes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez l’appareil photo dans Réglages"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「設定」でカメラの使用を許可してください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정에서 카메라 사용을 허용하세요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“设置”中允许使用相机"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到設定裡允許使用相機"
+          }
+        }
+      }
+    },
     "前 %lld 天免費": {
       "localizations": {
         "de": {
@@ -4213,6 +4213,58 @@
         }
       }
     },
+    "取消": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
     "取消靜音": {
       "localizations": {
         "de": {
@@ -4577,6 +4629,58 @@
         }
       }
     },
+    "在 Mac 打開 Presence": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Presence auf dem Mac"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Presence on your Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Presence en el Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Presence sur le Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacでPresenceを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에서 Presence 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 上打开 Presence"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 打開 Presence"
+          }
+        }
+      }
+    },
     "在指定的時間內，電腦不會自動鎖定也不會自動解鎖。": {
       "localizations": {
         "de": {
@@ -4677,6 +4781,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成"
+          }
+        }
+      }
+    },
+    "對準 Mac 上的 QR code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richte die Kamera auf den QR-Code am Mac"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point at the QR code on your Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunta al código QR del Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visez le code QR sur votre Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac上のQRコードに合わせてください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac의 QR 코드를 비추세요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对准 Mac 上的二维码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對準 Mac 上的 QR code"
           }
         }
       }
@@ -5093,6 +5249,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "已連線"
+          }
+        }
+      }
+    },
+    "已鎖定": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesperrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠김"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已锁定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已鎖定"
           }
         }
       }
@@ -6081,6 +6289,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "打字到 Mac"
+          }
+        }
+      }
+    },
+    "打開設定": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開設定"
           }
         }
       }
@@ -7385,58 +7645,6 @@
         }
       }
     },
-    "更新於 %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktualisiert: %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Updated %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualizado: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mis à jour %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@に更新"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "업데이트: %@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更新于 %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更新於 %@"
-          }
-        }
-      }
-    },
     "最划算": {
       "localizations": {
         "de": {
@@ -8113,6 +8321,110 @@
         }
       }
     },
+    "沒有相機權限": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Kamerazugriff"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Camera Permission"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin permiso de cámara"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appareil photo non autorisé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラが許可されていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 권한 없음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有相机权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有相機權限"
+          }
+        }
+      }
+    },
+    "沒有鎖上": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesperrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn't lock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha bloqueado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non verrouillé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠기지 않음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有锁上"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有鎖上"
+          }
+        }
+      }
+    },
     "演講倒數提醒": {
       "localizations": {
         "de": {
@@ -8552,7 +8864,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verrouiller maintenant"
+            "value": "Verrouiller"
           }
         },
         "ja": {
@@ -9054,7 +9366,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Präsentationssteuerung"
+            "value": "Präsentation"
           }
         },
         "en": {
@@ -9066,7 +9378,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mando de presentaciones"
+            "value": "Presentación"
           }
         },
         "fr": {
@@ -9569,54 +9881,54 @@
         }
       }
     },
-    "翻頁、計時，\n手錶也能用": {
+    "翻頁、計時": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folien und Timer, auch auf der Watch"
+            "value": "Folien und Timer"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clicker and talk timer"
+            "value": "Slides and timer"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diapositivas y temporizador"
+            "value": "Diapositivas y tiempo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diapos et minuteur, aussi sur la montre"
+            "value": "Diapos et minuteur"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スライド操作とタイマー。Apple Watchでも"
+            "value": "スライド操作とタイマー"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "슬라이드 넘기기와 타이머, Apple Watch에서도"
+            "value": "슬라이드 넘기기, 타이머"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻页、计时，\n手表也能用"
+            "value": "翻页、计时"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻頁、計時，\n手錶也能用"
+            "value": "翻頁、計時"
           }
         }
       }
@@ -11645,58 +11957,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新載入"
-          }
-        }
-      }
-    },
-    "鎖定 %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ sperren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lock %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloquear %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verrouiller %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@をロック"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 잠그기"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "锁定 %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "鎖定 %@"
           }
         }
       }

@@ -109,4 +109,12 @@ struct ContextRulesTests {
         #expect(rules.onlyOnBattery)
         #expect(rules.weekdays == [2, 3, 4, 5, 6])
     }
+
+    @Test("沒設信任的網路就不查；有設時每 15 秒查一次")
+    func networkIsCheckedOnlyWhenItMatters() {
+        var rules = ContextRules()
+        #expect((0..<60).contains { rules.shouldCheckNetwork(tick: $0) } == false)
+        rules.trustedNetworks = [.init(id: "aa:bb", name: "家")]
+        #expect((0..<60).filter { rules.shouldCheckNetwork(tick: $0) } == [0, 15, 30, 45])
+    }
 }

@@ -55,8 +55,8 @@ struct PaywallView: View {
             HStack(spacing: 10) {
                 ZStack {
                     Circle()
-                        .fill(LinearGradient.stageOrange)
-                        .shadow(color: .orange.opacity(0.45), radius: 14, y: 5)
+                        .fill(Palette.stageGradient)
+                        .shadow(color: Palette.clay.opacity(0.35), radius: 12, y: 4)
                     Image(systemName: "chevron.forward")
                         .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(.white)
@@ -65,7 +65,7 @@ struct PaywallView: View {
                 .accessibilityHidden(true)
                 Text("Presence Pro")
                     .font(.headline)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Palette.leaving)
             }
             Text(forRemoteInput ? "你的 iPhone\n就是觸控板和鍵盤" : "你的 iPhone\n就是簡報筆")
                 .font(.system(.largeTitle, design: .rounded).weight(.bold))
@@ -104,7 +104,7 @@ struct PaywallView: View {
                 HStack(alignment: .top, spacing: 14) {
                     Image(systemName: row.symbol)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Palette.leaving)
                         .frame(width: 28, height: 28)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.title).font(.subheadline.weight(.semibold))
@@ -124,7 +124,7 @@ struct PaywallView: View {
                 if let error = store.loadError {
                     Text(error).font(.subheadline).foregroundStyle(.secondary)
                     Button("重新載入") { Task { await store.loadPlans() } }
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Palette.leaving)
                 } else {
                     ProgressView("正在載入方案…")
                 }
@@ -151,7 +151,7 @@ struct PaywallView: View {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .contentTransition(.symbolEffect(.replace))
                     .font(.title3)
-                    .foregroundStyle(isSelected ? Color.orange : Color.secondary)
+                    .foregroundStyle(isSelected ? Palette.leaving : Color.secondary)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
@@ -161,7 +161,7 @@ struct PaywallView: View {
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 7).padding(.vertical, 2)
-                                .background(LinearGradient.stageOrange, in: Capsule())
+                                .background(Palette.stageGradient, in: Capsule())
                         }
                     }
                     Text(subtitle(plan))
@@ -179,7 +179,7 @@ struct PaywallView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .background(shape.fill(.white.opacity(isSelected ? 0.1 : 0.05)))
-            .overlay(shape.strokeBorder(isSelected ? Color.orange : .white.opacity(0.09), lineWidth: isSelected ? 2 : 1))
+            .overlay(shape.strokeBorder(isSelected ? Palette.leaving : .white.opacity(0.09), lineWidth: isSelected ? 2 : 1))
             .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -247,7 +247,7 @@ struct PaywallView: View {
                 .font(.headline)
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(LinearGradient.stageOrange, in: Capsule())
+                .background(Palette.stageGradient, in: Capsule())
                 .contentShape(Capsule())
             }
             .buttonStyle(PadStyle())
@@ -265,7 +265,7 @@ struct PaywallView: View {
                 Link("隱私權政策", destination: LegalLinks.privacy)
             }
             .font(.caption)
-            .tint(.orange)
+            .tint(Palette.leaving)
             if let message {
                 Text(message).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }

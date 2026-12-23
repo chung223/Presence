@@ -13,8 +13,8 @@ enum PresenterKeys {
         var flags: CGEventFlags = []
     }
 
-    static let keynote: Set<String> = ["com.apple.iWork.Keynote", "com.apple.Keynote"]  // 後者是 Creator Studio 版
-    static let powerPoint = "com.microsoft.Powerpoint"
+    nonisolated static let keynote: Set<String> = ["com.apple.iWork.Keynote", "com.apple.Keynote"]  // 後者是 Creator Studio 版
+    nonisolated static let powerPoint = "com.microsoft.Powerpoint"
 
     /// 能播放簡報的 App：簡報軟體、PDF 閱讀器（含 Folium），以及能播放 Google 簡報的瀏覽器。
     /// 最前面不是這些時，手機會提醒「按鍵會送到別的 App」。

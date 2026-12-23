@@ -32,16 +32,18 @@ enum AppInstance {
         waitForExit(others, timeout: 2)
         if let requested = UserDefaults.standard.object(forKey: handoffKey) as? Date {
             UserDefaults.standard.removeObject(forKey: handoffKey)
-            // 使用者在設定頁打開「登入時自動啟動」，接手後回到同一頁
+            // 使用者在某一頁打開「登入時自動啟動」，接手後回到同一頁
             if Date().timeIntervalSince(requested) < 30 {
-                UserDefaults.standard.register(defaults: ["PresenceInitialSection": MainView.Section.general.rawValue])
+                let page = defaults.string(forKey: handoffPageKey) ?? MainView.Section.general.rawValue
+                defaults.register(defaults: ["PresenceInitialSection": page])
             }
         }
         return true
     }
 
-    /// 接下來會有新的 Presence 接手時，請它打開設定頁。
-    static func requestWindowAfterHandoff() {
+    /// 接下來會有新的 Presence 接手時，請它打開主視窗，回到這一頁。
+    static func requestWindowAfterHandoff(page: MainView.Section) {
+        UserDefaults.standard.set(page.rawValue, forKey: handoffPageKey)
         UserDefaults.standard.set(Date(), forKey: handoffKey)
     }
 
@@ -54,6 +56,7 @@ enum AppInstance {
     }
 
     private static let handoffKey = "handoffOpenWindow"
+    private static let handoffPageKey = "handoffPage"
     private static var terminationSource: DispatchSourceSignal?
 
     /// SIGTERM（launchd 在登出、取消註冊時送的，或另一個 Presence 接手時送的）走正常的結束流程，

@@ -40,20 +40,29 @@ struct DevicesView: View {
                     Notes(
                         ("rectangle.stack", "任一台在附近就算你在，全部離開才鎖定"),
                         ("exclamationmark.shield", "選「每一台都要在附近」更嚴格"),
-                        ("slider.horizontal.3", "門檻在「鎖定與解鎖」分開設定")
+                        ("figure.walk", "離多遠算離開，在「鎖定與解鎖」設定")
                     )
                 } else {
-                    Notes(("slider.horizontal.3", "門檻在「鎖定與解鎖」分開設定"))
+                    Notes(("figure.walk", "離多遠算離開，在「鎖定與解鎖」設定"))
                 }
             }
 
             Section {
                 if candidates.isEmpty {
-                    Text(model.bluetooth.availability == .poweredOn ? String(localized: "正在掃描…") : String(localized: "藍牙\(model.bluetooth.availability.description)"))
-                        .foregroundStyle(.secondary)
+                    LabeledContent {
+                        switch model.bluetooth.availability {
+                        case .poweredOff: Button("打開設定") { BluetoothSettings.openSwitch() }
+                        case .unauthorized: Button("打開設定") { BluetoothSettings.open() }
+                        default: EmptyView()
+                        }
+                    } label: {
+                        Text(model.bluetooth.availability == .poweredOn ? String(localized: "正在掃描…") : String(localized: "藍牙\(model.bluetooth.availability.description)"))
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 ForEach(candidates) { device in
-                    DeviceRow(device: device) { model.addDevice(device) }
+                    // 選了裝置之後就不再比誰最靠近，留著的是舊答案
+                    DeviceRow(device: device, isClosest: !model.hasDevices && device.id == model.closestDeviceID) { model.addDevice(device) }
                 }
             } header: {
                 HStack {
@@ -75,6 +84,7 @@ struct DevicesView: View {
         .navigationTitle("靠近感應")
         // 按「移除」或「復原」：那一列淡掉或恢復
         .animation(Motion.state, value: Set(removed.keys))
+        .animation(Motion.state, value: model.closestDeviceID)
         .onAppear { nearbyOrder = model.bluetooth.nearby.map(\.id) }
         .onChange(of: model.bluetooth.nearby.map(\.id)) { _, ids in
             let known = Set(nearbyOrder)
@@ -139,7 +149,7 @@ private struct MonitoredDeviceRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            SignalBars(rssi: current?.rssi)
+            DeviceGlyph(name: device.name)
             // 滑過時顯示外框，讓人知道名稱可以改
             TextField("名稱", text: $name, prompt: Text(MonitoredDevice.unnamed))
                 .textFieldStyle(.plain)
@@ -158,9 +168,10 @@ private struct MonitoredDeviceRow: View {
                 .padding(.horizontal, -6)
                 .help(device.id.uuidString)
             Spacer()
-            Text(current.map { "\($0.rssi) dBm" } ?? String(localized: "不在範圍內"))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+            if current == nil {
+                Text("不在範圍內").foregroundStyle(.secondary)
+            }
+            SignalBars(rssi: current?.rssi)
             Button("移除", role: .destructive, action: remove)
         }
     }
@@ -174,7 +185,7 @@ private struct RemovedDeviceRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Group {
-                SignalBars(rssi: nil)
+                DeviceGlyph(name: device.name)
                 Text(device.displayName)
             }
             .opacity(0.4)
@@ -187,23 +198,39 @@ private struct RemovedDeviceRow: View {
 
 private struct DeviceRow: View {
     let device: BluetoothMonitor.NearbyDevice
+    /// 還沒選過裝置時，明顯最靠近的那一台。
+    let isClosest: Bool
     let add: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            SignalBars(rssi: device.rssi)
+            DeviceGlyph(name: device.name)
             Text(device.name ?? String(localized: "未命名裝置"))
                 .foregroundStyle(device.name == nil ? .secondary : .primary)
                 .help(device.id.uuidString)
             Spacer()
-            Text("\(device.rssi) dBm")
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+            if isClosest {
+                Text("最靠近").foregroundStyle(Palette.near).transition(.opacity)
+            }
+            SignalBars(rssi: device.rssi)
             Button("加入", action: add)
         }
     }
 }
 
+private struct DeviceGlyph: View {
+    let name: String?
+
+    var body: some View {
+        Image(systemName: DeviceIcon.symbol(for: name))
+            .font(.system(size: 16))
+            .foregroundStyle(.secondary)
+            .frame(width: 24)
+            .accessibilityHidden(true)
+    }
+}
+
+/// 訊號格，跟手機右上角一樣看法。數字平常用不到，停在上面才看得到。
 struct SignalBars: View {
     let rssi: Int?
 
@@ -217,15 +244,27 @@ struct SignalBars: View {
         }
     }
 
+    private var description: String {
+        switch level {
+        case 4: String(localized: "訊號很強")
+        case 2, 3: String(localized: "訊號普通")
+        case 1: String(localized: "訊號很弱")
+        default: String(localized: "沒有訊號")
+        }
+    }
+
     var body: some View {
         HStack(alignment: .bottom, spacing: 2) {
             ForEach(1...4, id: \.self) { bar in
                 RoundedRectangle(cornerRadius: 1)
-                    .fill(bar <= level ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary))
+                    .fill(bar <= level ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.quaternary))
                     .frame(width: 4, height: CGFloat(4 + bar * 3))
             }
         }
         .frame(width: 24, height: 18, alignment: .bottom)
-        .accessibilityLabel(rssi.map { String(localized: "訊號 \($0) dBm") } ?? String(localized: "沒有訊號"))
+        .contentShape(.rect)
+        .help(rssi.map { String(localized: "訊號 \($0) dBm") } ?? description)
+        .accessibilityElement()
+        .accessibilityLabel(description)
     }
 }

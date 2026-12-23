@@ -6,7 +6,7 @@ import QuartzCore
 /// 雷射筆、聚光燈與螢光筆：在播放簡報的那個螢幕最上層疊一個透明、點不到的視窗，畫紅點、聚光燈或線。
 ///
 /// 只畫、不點擊，不會改動任何 App，所以 Keynote、PowerPoint、Google 簡報、PDF 都一樣能用。
-/// 手機每秒送約 30 筆位置，中間用很短的動畫補平；超過 2.5 秒沒有新位置就自動收起（例如手機斷線）。
+/// 手機每秒送約 60 筆位置，中間用很短的動畫補平；超過 2.5 秒沒有新位置就自動收起（例如手機斷線）。
 /// 螢光筆的線在手指放開後留幾秒再淡掉，翻頁時馬上清掉。
 @MainActor
 final class PointerOverlay {
@@ -40,7 +40,7 @@ final class PointerOverlay {
     private static let spotRadius = 0.17
     private static let edge = (inner: 0.9, outer: 1.1)
     private static let dim = 0.8
-    /// 兩筆位置之間的補間；比送的間隔（約 33 毫秒）稍長，紅點才不會一頓一頓。
+    /// 兩筆位置之間的補間。手機約 16 毫秒送一筆，藍牙常常兩三筆一起到，要比到達的間隔長一點，紅點才不會一頓一頓。
     private static let step = 0.07
     /// 螢光筆：線的粗細（相對螢幕高度）、顏色與透明度，最後一筆畫完多久後淡掉。
     private static let inkWidth = 0.02

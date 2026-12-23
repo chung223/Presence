@@ -16,13 +16,14 @@ public extension MacPresence {
         }
     }
 
+    /// 顏色只是輔助：每個狀態的圖示都不一樣，分不出顏色的人也看得懂。
     var tint: Color {
         switch self {
-        case .near: .green
-        case .leaving, .lockPending, .suspended: .orange
-        case .paused: .blue
+        case .near: Palette.near
+        case .leaving, .lockPending, .suspended: Palette.leaving
+        case .paused: Palette.paused
         case .away, .waiting: .secondary
-        case .noDevice, .bluetoothOff: .yellow
+        case .noDevice, .bluetoothOff: Palette.warn
         }
     }
 }

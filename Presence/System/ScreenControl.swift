@@ -33,8 +33,17 @@ enum ScreenControl {
         try? process.run()
     }
 
+    /// Presence 上次把關著的螢幕叫醒的時間。
+    private static var wokeAt: Date?
+
+    /// 螢幕剛剛亮起是不是 Presence 自己叫的。不是的話，就是你碰了鍵盤或滑鼠。
+    static func didWakeDisplay(at now: Date) -> Bool {
+        wokeAt.map { (0..<3).contains(now.timeIntervalSince($0)) } ?? false
+    }
+
     static func wakeDisplay() {
         if Demo.isActive { return }
+        if CGDisplayIsAsleep(CGMainDisplayID()) != 0 { wokeAt = Date() }
         var id: IOPMAssertionID = 0
         if IOPMAssertionDeclareUserActivity("Presence" as CFString, kIOPMUserActiveLocal, &id) == kIOReturnSuccess {
             IOPMAssertionRelease(id)

@@ -10,6 +10,11 @@ nonisolated struct PresenterAttributes: ActivityAttributes {
         var startedAt: Date
         /// 設了演講長度時的預定結束時間：鎖定畫面改成倒數。
         var endsAt: Date?
+        /// false 是斷線一陣子還沒連回來：翻頁按鈕變淡、寫「連線中」，按了連回來會照做。
+        /// nil 當成連著：App 更新前就開始的那一個沒有這個欄位。
+        var connected: Bool?
+        /// true 是剛才在鎖定畫面按的那一下沒翻成功。下一次翻成功、或 Mac 送來新狀態就清掉。
+        var turnFailed: Bool?
     }
 
     var macName: String

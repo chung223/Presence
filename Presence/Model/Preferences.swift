@@ -80,6 +80,7 @@ struct Preferences: Equatable {
     /// 配對了 iPhone 時，自動輸入密碼前要先收到它的加密確認（見 LinkService.confirmPresence）。
     var requireCompanionConfirmation = true
 
+    /// 自動鎖定時暫停播放，解鎖後繼續。自己按的鎖定不暫停：可能還想繼續聽。
     var pauseMedia = false
     var activeMode = false
     var showUnnamedDevices = false
@@ -97,6 +98,14 @@ struct Preferences: Equatable {
     var allowRemoteInput = false
     /// 立即鎖定的全域快捷鍵；nil 表示沒有設定。
     var lockHotKey: HotKey?
+
+    /// 第一次安裝的預設值。跟 `Preferences()` 分開：那一份也是舊設定檔缺欄位時補的值，
+    /// 改了會讓已經在用的人突然多出沒打開過的行為。
+    static var forNewInstall: Preferences {
+        var prefs = Preferences()
+        prefs.pauseMedia = true
+        return prefs
+    }
 
     func proximity(for device: MonitoredDevice) -> ProximitySettings {
         ProximitySettings(
@@ -243,9 +252,8 @@ struct PreferencesStore {
     }
 
     func load() -> Preferences {
-        guard let data = defaults.data(forKey: Self.key),
-              let prefs = try? JSONDecoder().decode(Preferences.self, from: data) else { return Preferences() }
-        return prefs
+        guard let data = defaults.data(forKey: Self.key) else { return .forNewInstall }
+        return (try? JSONDecoder().decode(Preferences.self, from: data)) ?? Preferences()
     }
 
     func save(_ prefs: Preferences) {

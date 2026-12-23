@@ -48,6 +48,12 @@ public struct RSSIWindow: Sendable, Equatable {
         return Self.median(of: samples.suffix(count))
     }
 
+    /// 最近 `seconds` 秒內的中位數；不足 `minimum` 筆時是 nil。
+    public func median(within seconds: TimeInterval, of now: Date, minimum: Int) -> Int? {
+        let recent = samples.drop { now.timeIntervalSince($0.at) > seconds }
+        return recent.count >= max(minimum, 1) ? Self.median(of: recent) : nil
+    }
+
     private static func median(of samples: some Collection<Sample>) -> Int? {
         guard samples.isEmpty == false else { return nil }
         let sorted = samples.map(\.rssi).sorted()

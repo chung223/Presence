@@ -94,7 +94,7 @@ struct PresenceShortcuts: AppShortcutsProvider {
             intent: GetStatusIntent(),
             phrases: ["\(.applicationName) 狀態"],
             shortTitle: "狀態",
-            systemImageName: "iphone.radiowaves.left.and.right"
+            systemImageName: "person.wave.2.fill"
         )
     }
 }

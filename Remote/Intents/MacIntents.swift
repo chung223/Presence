@@ -19,6 +19,11 @@ struct RemoteIntentError: Error, CustomLocalizedStringResourceConvertible {
 func runMacCommand(_ command: LinkCommand) async throws -> LinkStatus {
     throw RemoteIntentError(message: String(localized: "請打開 Presence Remote 再試一次"))
 }
+
+@MainActor
+func lockMacAndConfirm() async throws -> String {
+    throw RemoteIntentError(message: String(localized: "請打開 Presence Remote 再試一次"))
+}
 #endif
 
 struct LockMacIntent: LiveActivityIntent {
@@ -27,8 +32,8 @@ struct LockMacIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let status = try await runMacCommand(.lock)
-        return .result(dialog: "\(status.macName) 已鎖定")
+        let macName = try await lockMacAndConfirm()
+        return .result(dialog: "\(macName) 已鎖定")
     }
 }
 

@@ -9,7 +9,7 @@ struct PresenceApp: App {
     /// 選單列圖示有沒有顯示。macOS 26 可以在「系統設定 › 選單列」關掉某個 App 的圖示：
     /// 沒有綁定這個值的話，圖示被關掉時 SwiftUI 會直接結束整個 App，自動鎖定也跟著停了（2026-10-17 發現）。
     /// 綁定之後圖示被關掉時 App 照常在背景執行；再打開 Presence 就會跳出主視窗。
-    @State private var menuBarIconShown = true
+    @State private var menuBarIconShown = !Demo.isSnapshotting
 
     init() {
         // 已經有 Presence 在跑：讓它打開主視窗，這個直接結束（示範模式和它並存，不接手）
@@ -20,7 +20,8 @@ struct PresenceApp: App {
 
     /// 指定了 -PresenceInitialSection（截圖檢查用）也會打開主視窗。
     private var opensWindowAtLaunch: Bool {
-        model.needsAttentionAtLaunch || UserDefaults.standard.string(forKey: "PresenceInitialSection") != nil || Demo.isActive
+        if Demo.isSnapshotting { return false }
+        return appDelegate.wantsWindowAtLaunch || Demo.isActive
     }
 
     var body: some Scene {
@@ -31,6 +32,7 @@ struct PresenceApp: App {
         .defaultSize(width: 900, height: 640)
         // 還沒設定好就在啟動時打開主視窗，否則只待在選單列
         .defaultLaunchBehavior(opensWindowAtLaunch ? .presented : .suppressed)
+        .commands { SectionCommands() }
 
         MenuBarExtra(isInserted: $menuBarIconShown) {
             MenuBarMenu(model: model)
@@ -43,28 +45,42 @@ struct PresenceApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     let model = AppModel()
 
+    /// 還沒設定好，或剛從上一份 Presence 接手、說好要回到某一頁（見 `AppInstance.requestWindowAfterHandoff`）。
+    var wantsWindowAtLaunch: Bool {
+        model.needsAttentionAtLaunch || UserDefaults.standard.string(forKey: "PresenceInitialSection") != nil
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if !Demo.isSnapshotting { model.onWelcomeBack = { WelcomeBackPanel.shared.show($0) } }
         #if DEBUG
         if Demo.isActive {
             // 不登記登入項目、不檢查更新、不記錄啟動，免得動到正在執行的 Presence
             model.startDemo()
-            NSApp.activate()
+            if let folder = Demo.snapshotFolder {
+                Task { await DemoSnapshot.run(model: model, folder: folder) }
+            } else {
+                NSApp.activate()
+            }
             return
         }
         #endif
         UNUserNotificationCenter.current().delegate = self
+        Notifier.registerButtons()
         // 另一份 Presence 被打開時，會請這裡打開主視窗
         DistributedNotificationCenter.default().addObserver(forName: AppInstance.showWindow, object: nil, queue: .main) { _ in
-            NotificationCenter.default.post(name: AppInstance.showWindow, object: nil)
+            MainActor.assumeIsolated { NotificationCenter.default.post(name: AppInstance.showWindow, object: nil) }
         }
         model.start(afterUnexpectedExit: LaunchHistory.beginRun())
         _ = Updater.shared
-        if model.needsAttentionAtLaunch { NSApp.activate() }
+        // 不叫到前面的話，launchd 開的那一份視窗會躲在別的視窗後面，看起來像 App 不見了
+        if wantsWindowAtLaunch { NSApp.activate() }
         prepareLoginItem()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if Demo.isActive { return }
         LaunchHistory.endRun()
+        model.link.sayGoodbye()
     }
 
     /// Presence 平常沒有開著的視窗：關掉主視窗、或收起雷射筆的透明視窗時都不能結束
@@ -102,5 +118,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     // 選單列 App 幾乎不會在前景，仍要顯示通知
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list]
+    }
+
+    // 不要改寫成 async 版：系統從背景呼叫，會在主執行緒檢查時中止整個 App
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let action = response.actionIdentifier
+        let id = response.notification.request.identifier
+        Task { @MainActor in handleNotification(action: action, id: id) }
+        completionHandler()
+    }
+
+    /// 按鈕都是立即鎖定；點通知本身就打開主視窗。
+    private func handleNotification(action: String, id: String) {
+        if Notifier.Button(rawValue: action) != nil {
+            model.lockNow()
+        } else if action == UNNotificationDefaultActionIdentifier {
+            if id == Notifier.ID.passwordChanged.rawValue { model.showsPasswordEntry = true }
+            NotificationCenter.default.post(name: AppInstance.showWindow, object: nil)
+        }
     }
 }

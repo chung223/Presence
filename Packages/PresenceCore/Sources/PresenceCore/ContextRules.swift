@@ -58,6 +58,13 @@ public struct ContextRules: Sendable, Equatable, Codable {
         trustedNetworks.isEmpty && !onlyOnBattery && !scheduleEnabled
     }
 
+    /// 每秒檢查一次的迴圈裡，這一次要不要查目前的網路。查一次可能要另開程式問路由器，
+    /// 所以每 15 次才查；沒設信任的網路時結果用不到，完全不查。
+    /// 不要再拉長：離開信任的網路後，下一次查到之前都不會自動鎖定。
+    public func shouldCheckNetwork(tick: Int) -> Bool {
+        !trustedNetworks.isEmpty && tick.isMultiple(of: 15)
+    }
+
     public func suspension(in env: Environment) -> Suspension? {
         if pauseWhilePresenting, let app = env.presentingApp {
             return .presenting(app)

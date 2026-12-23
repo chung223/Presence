@@ -2,6 +2,23 @@ import PresenceCore
 import PresenceLink
 import SwiftUI
 
+/// 現在有沒有符合哪個情境。跟時間有關，每秒看一次；自己一個畫面，整頁才不用跟著重算。
+private struct CurrentContextRow: View {
+    let model: AppModel
+
+    var body: some View {
+        LabeledContent("目前") {
+            if let reason = model.suspension {
+                Text("\(AppModel.Status.describe(reason))，不會自動鎖定")
+                    .foregroundStyle(Palette.leaving)
+            } else {
+                Text(model.preferences.context.isEmpty ? String(localized: "沒有設定情境，一律照常") : String(localized: "照常自動鎖定"))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 /// 依情境暫停自動鎖定：播放簡報時、信任的網路、接著電源、指定時段。
 struct ContextView: View {
     @Bindable var model: AppModel
@@ -11,15 +28,7 @@ struct ContextView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("目前") {
-                    if let reason = model.suspension {
-                        Text("\(AppModel.Status.describe(reason))，不會自動鎖定")
-                            .foregroundStyle(.orange)
-                    } else {
-                        Text(model.preferences.context.isEmpty ? String(localized: "沒有設定情境，一律照常") : String(localized: "照常自動鎖定"))
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                CurrentContextRow(model: model)
             }
 
             Section {
@@ -37,51 +46,53 @@ struct ContextView: View {
             Section {
                 ForEach(model.preferences.context.trustedNetworks) { network in
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(network.name)
-                            Text("路由器 \(network.id)").font(.caption).foregroundStyle(.secondary)
-                        }
+                        // 同名的網路分不出來時，停在上面看得到是哪一台路由器
+                        Text(network.name).help("路由器 \(network.id)")
                         Spacer()
                         if network.id == model.currentNetwork?.id {
-                            Text("目前連線中").font(.caption).foregroundStyle(.green)
+                            Label("目前連線中", systemImage: "wifi").foregroundStyle(Palette.near)
                         }
                         Button("移除", role: .destructive) {
                             model.preferences.context.trustedNetworks.removeAll { $0.id == network.id }
                         }
                     }
                 }
-                LabeledContent("目前的網路") {
-                    if let current = model.currentNetwork {
-                        HStack {
-                            Text(current.ssid ?? String(localized: "路由器 \(current.id)")).foregroundStyle(.secondary)
-                            if !isTrusted(current) {
-                                if let ssid = current.ssid, !current.isShared {
-                                    // 讀得到 Wi-Fi 名稱：一鍵加入，名稱就用 Wi-Fi 名稱
-                                    Button("加入信任") { model.trustCurrentNetwork(named: ssid) }
-                                } else {
-                                    // 讀不到名稱，或位址跟很多地方相同：走取名對話框，先看到警告再決定
-                                    Button("加入信任…") {
-                                        networkName = current.ssid ?? ""
-                                        namingNetwork = true
-                                    }
+                // 已經信任的，上面那一列就寫著「目前連線中」，不用再說一次
+                if let current = model.currentNetwork {
+                    if !isTrusted(current) {
+                        LabeledContent("目前的網路") {
+                            // 沒有定位權限就讀不到 Wi-Fi 名稱
+                            Text(current.ssid ?? String(localized: "已連上，讀不到名稱"))
+                                .foregroundStyle(.secondary)
+                                .help("路由器 \(current.id)")
+                            if let ssid = current.ssid, !current.isShared {
+                                // 讀得到 Wi-Fi 名稱：一鍵加入，名稱就用 Wi-Fi 名稱
+                                Button("加入信任") { model.trustCurrentNetwork(named: ssid) }
+                            } else {
+                                // 讀不到名稱，或位址跟很多地方相同：走取名對話框，先看到警告再決定
+                                Button("加入信任…") {
+                                    networkName = current.ssid ?? ""
+                                    namingNetwork = true
                                 }
                             }
                         }
-                    } else {
+                    }
+                } else {
+                    LabeledContent("目前的網路") {
                         Text("沒有連上網路").foregroundStyle(.secondary)
                     }
                 }
                 if let current = model.currentNetwork, current.isShared, !isTrusted(current) {
                     Text("這個網路的位址跟很多地方相同，在別處也可能被當成這裡")
                         .font(.callout)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Palette.warn)
                 }
             } header: {
                 Text("信任的網路")
             } footer: {
                 Notes(
                     ("wifi", "連上這些網路時不自動鎖定"),
-                    ("location.slash", "用路由器的硬體位址辨識，不需要定位權限")
+                    ("location.slash", "不需要定位權限")
                 )
             }
 
@@ -104,8 +115,12 @@ struct ContextView: View {
                     LabeledContent("星期") {
                         HStack(spacing: 4) {
                             ForEach(Self.weekdayOrder, id: \.self) { day in
-                                Toggle(Self.weekdaySymbols[day - 1], isOn: weekdayBinding(day))
-                                    .toggleStyle(.button)
+                                Toggle(isOn: weekdayBinding(day)) {
+                                    // 每天一樣寬，字才會在正中間
+                                    Text(Self.weekdaySymbols[day - 1]).frame(minWidth: 16)
+                                }
+                                .toggleStyle(.button)
+                                .accessibilityLabel(Self.weekdayNames[day - 1])
                             }
                         }
                     }
@@ -129,7 +144,9 @@ struct ContextView: View {
         .navigationTitle("情境")
         // 打開時段開關帶出時間欄位
         .animation(Motion.state, value: model.preferences.context.scheduleEnabled)
-        .task { await model.refreshNetwork() }
+        .animation(Motion.state, value: model.currentNetwork)
+        // 開著這一頁時換了網路，也要跟著換
+        .task { await model.keepNetworkFresh() }
         .alert("為這個網路取個名字", isPresented: $namingNetwork) {
             TextField("例如：家裡", text: $networkName)
             Button("加入") { model.trustCurrentNetwork(named: networkName) }
@@ -154,6 +171,7 @@ struct ContextView: View {
     }
 
     private static let weekdaySymbols = Calendar.current.veryShortStandaloneWeekdaySymbols
+    private static let weekdayNames = Calendar.current.standaloneWeekdaySymbols
 
     private func weekdayBinding(_ day: Int) -> Binding<Bool> {
         Binding(

@@ -26,6 +26,16 @@ public struct PresenceChallenge: Sendable {
         sentTo.remove(central)
     }
 
+    /// 還沒等到回應時，發出後 1.5 秒、4 秒各再送一次同一個挑戰：通知偶爾會掉，不重送就要等到時限過了才能再試。
+    /// 正常 0.5 秒內就回來。重送不影響安全：同一個挑戰只認第一個回應，時限也照第一次發出算。
+    public static let resendTimes: [TimeInterval] = [1.5, 4]
+
+    /// 下一次重送還要等幾秒；nil 是不用再送了。`resent` 是已經重送過幾次，`finished` 是已經有回應或取消了。
+    public func nextResend(resent: Int, at now: Date, finished: Bool) -> TimeInterval? {
+        guard !finished, Self.resendTimes.indices.contains(resent) else { return nil }
+        return max(0, Self.resendTimes[resent] - now.timeIntervalSince(issuedAt))
+    }
+
     public func accepts(_ response: Data, at now: Date, within lifetime: TimeInterval) -> Bool {
         response == nonce && now >= issuedAt && now.timeIntervalSince(issuedAt) <= lifetime
     }

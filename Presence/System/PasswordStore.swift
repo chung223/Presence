@@ -56,6 +56,7 @@ enum PasswordStore {
     }
 
     static func save(_ password: String) throws {
+        if Demo.isActive { return }
         SecItemDelete(baseQuery as CFDictionary)
         var item = baseQuery
         item[kSecValueData as String] = Data(password.utf8)
@@ -69,11 +70,22 @@ enum PasswordStore {
     }
 
     static func delete() {
+        if Demo.isActive { return }
         SecItemDelete(baseQuery as CFDictionary)
     }
 
     /// 存之前先驗證這是目前使用者正確的登入密碼，避免存錯後每次解鎖都失敗。
-    static func verify(_ password: String) -> Bool {
+    /// 要問系統的帳號服務，密碼錯時常常要等一兩秒，所以在背景做，畫面才不會卡住。
+    static func verifyInBackground(_ password: String) async -> Bool {
+        if Demo.isActive {
+            // 示範模式不碰真的帳號，只讓人看得到「正在確認」
+            try? await Task.sleep(for: .seconds(1.5))
+            return true
+        }
+        return await Task.detached(priority: .userInitiated) { verify(password) }.value
+    }
+
+    nonisolated private static func verify(_ password: String) -> Bool {
         do {
             let node = try ODNode(session: ODSession.default(), type: ODNodeType(kODNodeTypeAuthentication))
             let record = try node.record(withRecordType: kODRecordTypeUsers, name: NSUserName(), attributes: nil)

@@ -2,6 +2,10 @@ import Foundation
 import Testing
 @testable import PresenceCore
 
+private extension Presence {
+    var isAway: Bool { if case .away = self { true } else { false } }
+}
+
 struct PresenceGroupTests {
     let t0 = Date(timeIntervalSinceReferenceDate: 0)
     let phone = UUID()
@@ -129,6 +133,118 @@ struct PresenceGroupTests {
         let changes = feed(&group, phone: -45, watch: -55, seconds: 3, from: 20)
         #expect(group.canUnlock)
         #expect(changes.contains(.arrived))
+    }
+
+    @Test("帶著兩台走開：手機變弱離開、手錶只是安靜，30 秒內就算離開，而且只回報一次")
+    func silentWatchLeavesWithThePhone() {
+        var group = makeGroup()
+        feed(&group, phone: -45, watch: -60, seconds: 5, from: 0)
+        let changes = feed(&group, phone: -90, watch: nil, seconds: 30, from: 5)
+        #expect(changes == [.departed(.weakSignal)])
+        // 手錶自己也逾時、手機離開已久，都不會再變回在附近
+        #expect(feed(&group, phone: -90, watch: nil, seconds: 200, from: 35).isEmpty)
+        #expect(group.presence.isAway)
+        #expect(group.presence(of: watch)?.isAway == true)
+    }
+
+    @Test("手錶還沒收到足夠訊號就跟著手機走了，也要能離開")
+    func unknownWatchLeavesWithThePhone() {
+        var group = makeGroup()
+        feed(&group, phone: -45, watch: nil, seconds: 5, from: 0)
+        #expect(feed(&group, phone: -90, watch: nil, seconds: 25, from: 5) == [.departed(.weakSignal)])
+    }
+
+    @Test("跟著算離開之後，弱訊號不會讓它重來，強訊號才算回來")
+    func followerReturnsOnStrongSignalOnly() {
+        var group = makeGroup()
+        feed(&group, phone: -45, watch: -60, seconds: 5, from: 0)
+        feed(&group, phone: -90, watch: nil, seconds: 30, from: 5)
+        #expect(group.record(device: watch, rssi: -90, at: t0.addingTimeInterval(36)) == nil)
+        #expect(group.presence.isAway)
+        group.record(device: watch, rssi: -60, at: t0.addingTimeInterval(41))
+        #expect(group.presence == .near)
+    }
+
+    @Test("手機早就離開、手錶在座位上安靜 25 秒，不算離開")
+    func quietWatchStaysWhenPhoneLeftLongAgo() {
+        var group = makeGroup()
+        feed(&group, phone: -45, watch: -60, seconds: 5, from: 0)
+        feed(&group, phone: -90, watch: -60, seconds: 300, from: 5)
+        #expect(feed(&group, phone: -90, watch: nil, seconds: 25, from: 305).isEmpty)
+        #expect(group.presence == .near)
+    }
+
+    @Test("手機本來就放在別的房間：Mac 剛醒來時手錶安靜一下，不算一起走")
+    func phoneThatWasNeverNearDoesNotTakeTheWatchAlong() {
+        var group = makeGroup()
+        feed(&group, phone: -90, watch: -60, seconds: 5, from: 0)
+        #expect(feed(&group, phone: -90, watch: nil, seconds: 25, from: 5).isEmpty)
+        #expect(group.presence == .near)
+    }
+
+    @Test("複查人還在不在：照策略合併")
+    func stillHereFollowsThePolicy() {
+        var group = makeGroup()
+        feed(&group, phone: -90, watch: -55, seconds: 5, from: 0)
+        let later = t0.addingTimeInterval(10)
+        group.tick(at: later)
+        #expect(group.canUnlock == false)
+        #expect(group.stillHere(at: later))
+        group.policy = .allNear
+        #expect(group.stillHere(at: later) == false)
+        #expect(PresenceGroup(now: t0).stillHere(at: t0) == false)
+    }
+
+    @Test("訊號在門檻上下跳（人在隔壁房）：剛走回來那幾秒照舊，之後的複查要最近一段時間都夠強")
+    func laterChecksNeedASteadySignal() {
+        var group = PresenceGroup(devices: [phone: phoneSettings], now: t0)
+        for second in 0..<20 { group.record(device: phone, rssi: -90, at: t0.addingTimeInterval(Double(second))) }
+        var arrived: Double?
+        for (i, rssi) in [-48, -48, -48, -60, -60, -48, -48].enumerated() {
+            let t = 20 + Double(i)
+            if group.record(device: phone, rssi: rssi, at: t0.addingTimeInterval(t)) == .arrived { arrived = t }
+        }
+        #expect(arrived == 22)
+        #expect(group.stillHere(at: t0.addingTimeInterval(26)))
+        #expect(group.stillHere(at: t0.addingTimeInterval(27)) == false)
+
+        // 真的坐下來的人，再幾秒就過得了
+        feed(&group, phone: -48, watch: nil, seconds: 7, from: 27)
+        #expect(group.stillHere(at: t0.addingTimeInterval(34)))
+    }
+
+    @Test("兩台都只是安靜：不提早算離開，等到逾時才回報一次")
+    func bothSilentWaitsForTheTimeout() {
+        var group = makeGroup()
+        feed(&group, phone: -45, watch: -60, seconds: 5, from: 0)
+        #expect(feed(&group, phone: nil, watch: nil, seconds: 55, from: 5).isEmpty)
+        #expect(group.presence == .near)
+        #expect(feed(&group, phone: nil, watch: nil, seconds: 60, from: 60) == [.departed(.signalLost)])
+    }
+
+    @Test("放寬門檻只給剛才一起離開的裝置，早就放在別的房間的手機不算")
+    func weakReadingsSkipDevicesThatLeftLongAgo() {
+        var group = makeGroup()
+        feed(&group, phone: -45, watch: -60, seconds: 5, from: 0)
+        feed(&group, phone: -90, watch: -60, seconds: 300, from: 5)
+        #expect(group.weakReadings.isEmpty, "整組還沒離開")
+        feed(&group, phone: -90, watch: -85, seconds: 15, from: 305)
+        #expect(group.weakReadings == [watch: -85])
+
+        var together = makeGroup()
+        feed(&together, phone: -45, watch: -60, seconds: 5, from: 0)
+        feed(&together, phone: -90, watch: -85, seconds: 15, from: 5)
+        #expect(together.weakReadings == [phone: -90, watch: -85])
+    }
+
+    @Test("倒數到 0 還在等下一筆時，畫面分得出是「確認中」")
+    func countdownTellsConfirmingApart() {
+        var group = PresenceGroup(devices: [watch: watchSettings], now: t0)
+        for i in 0..<5 { group.record(device: watch, rssi: -60, at: t0.addingTimeInterval(Double(i) * 6)) }
+        group.record(device: watch, rssi: -90, at: t0.addingTimeInterval(30))
+        #expect(group.departureCountdown(at: t0.addingTimeInterval(32)) == .remaining(3))
+        group.tick(at: t0.addingTimeInterval(37))
+        #expect(group.departureCountdown(at: t0.addingTimeInterval(37)) == .confirming)
     }
 
     @Test func emptyGroupIsUnknownAndCannotUnlock() {

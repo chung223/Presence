@@ -13,6 +13,8 @@ final class ScreenSession {
 
     private(set) var isLocked = ScreenSession.queryLocked() ?? false
     private(set) var isDisplayAsleep = CGDisplayIsAsleep(CGMainDisplayID()) != 0
+    /// 螢幕從什麼時候開始亮著；關著時是 nil。啟動時已經亮著就從啟動算起：寧可少算，不能多算。
+    @ObservationIgnored private(set) var displayAwakeSince: Date? = CGDisplayIsAsleep(CGMainDisplayID()) == 0 ? Date() : nil
     private(set) var isSystemSleeping = false
     private(set) var isSessionActive = true
 
@@ -34,10 +36,29 @@ final class ScreenSession {
         NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.loginwindow"
     }
 
+    /// 螢幕已經亮了幾秒；不知道就是 nil。
+    func displayAwake(at now: Date) -> TimeInterval? {
+        displayAwakeSince.map { max(0, now.timeIntervalSince($0)) }
+    }
+
+    /// 開機以來實體鍵盤一共按了幾下。只比較前後差多少，不看按了什麼。
+    static var keyCount: UInt32 {
+        if Demo.isActive { return 0 }
+        return CGEventSource.counterForEventType(.hidSystemState, eventType: .keyDown)
+    }
+
     func start() {
         let ws = NSWorkspace.shared.notificationCenter
-        observe(ws, NSWorkspace.screensDidSleepNotification) { $0.isDisplayAsleep = true; return .displaySlept }
-        observe(ws, NSWorkspace.screensDidWakeNotification) { $0.isDisplayAsleep = false; return .displayWoke }
+        observe(ws, NSWorkspace.screensDidSleepNotification) {
+            $0.isDisplayAsleep = true
+            $0.displayAwakeSince = nil
+            return .displaySlept
+        }
+        observe(ws, NSWorkspace.screensDidWakeNotification) {
+            $0.isDisplayAsleep = false
+            $0.displayAwakeSince = Date()
+            return .displayWoke
+        }
         observe(ws, NSWorkspace.willSleepNotification) { $0.isSystemSleeping = true; return .systemWillSleep }
         observe(ws, NSWorkspace.didWakeNotification) { $0.isSystemSleeping = false; return .systemDidWake }
         observe(ws, NSWorkspace.sessionDidResignActiveNotification) { $0.isSessionActive = false; return .sessionResigned }

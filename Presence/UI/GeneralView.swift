@@ -1,12 +1,10 @@
 import Carbon.HIToolbox
 import PresenceLink
 import SwiftUI
-import UserNotifications
 
 struct GeneralView: View {
     @Bindable var model: AppModel
     @State private var loginError: String?
-    @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
     @State private var shortcuts: [String] = []
     @State private var cameraDenied = false
     @State private var autoUpdate = Updater.shared.automaticallyChecks
@@ -22,16 +20,16 @@ struct GeneralView: View {
                     get: { model.loginItemEnabled },
                     set: { loginError = model.setLaunchAtLogin($0) }
                 )) {
-                    Text("登入時自動啟動")
+                    Text("開機後自動開始")
                     Text("切換時 Presence 會重新開啟")
                 }
                 if model.loginItemNeedsApproval {
                     LabeledContent("需要你在系統設定允許") {
-                        Button("打開登入項目設定") { LoginItem.openSettings() }
+                        Button("打開登入項目設定") { LoginItem.openSettings(returningTo: .general) }
                     }
                 }
                 if let loginError {
-                    Text(loginError).font(.callout).foregroundStyle(.red)
+                    Text(loginError).font(.callout).foregroundStyle(Palette.error)
                 }
                 // 總覽按過「不要再提醒」後，這裡是唯一的入口
                 if model.showsMoveToApplicationsInGeneral {
@@ -46,7 +44,7 @@ struct GeneralView: View {
                         .disabled(moving)
                     }
                     if let moveError {
-                        Text(moveError).font(.callout).foregroundStyle(.red)
+                        Text(moveError).font(.callout).foregroundStyle(Palette.error)
                     }
                 }
             } header: {
@@ -60,7 +58,7 @@ struct GeneralView: View {
                     HotKeyRecorder(hotKey: $model.preferences.lockHotKey)
                 }
                 if model.hotKeyConflict {
-                    Text("這組快捷鍵已被其他 App 使用，請換一組").font(.callout).foregroundStyle(.red)
+                    Text("這組快捷鍵已被其他 App 使用，請換一組").font(.callout).foregroundStyle(Palette.error)
                 }
             } header: {
                 Text("快捷鍵與捷徑")
@@ -90,9 +88,10 @@ struct GeneralView: View {
                 Toggle("裝置不在時有人手動解鎖，就拍一張照片", isOn: photoBinding)
                 if cameraDenied {
                     Text("到「系統設定 › 隱私權與安全性 › 相機」打開 Presence")
-                        .font(.callout).foregroundStyle(.red)
+                        .font(.callout).foregroundStyle(Palette.error)
                 }
                 if model.preferences.capturePhotoOnIntrusion {
+                    if model.notificationsDenied { NotificationsOffRow() }
                     LabeledContent("照片位置") {
                         Button("打開資料夾") {
                             if let dir = CameraCapture.directory {
@@ -106,6 +105,7 @@ struct GeneralView: View {
                 Text("拍照存證")
             } footer: {
                 Notes(
+                    ("bell", "拍到就發通知，在通知上可以立即鎖定"),
                     ("internaldrive", "照片只存在這台 Mac，30 天後刪除，可在「紀錄」查看"),
                     ("video", "拍照時相機的綠燈會亮"),
                     ("touchid", "自己用 Touch ID 解鎖時若偵測不到裝置，也會拍到你")
@@ -113,7 +113,10 @@ struct GeneralView: View {
             }
 
             Section {
-                Toggle("鎖定時暫停播放，解鎖後繼續", isOn: $model.preferences.pauseMedia)
+                Toggle(isOn: $model.preferences.pauseMedia) {
+                    Text("自動鎖定時暫停播放，回來後繼續")
+                    Text("自己按鎖定時不會暫停")
+                }
             } header: {
                 Text("播放")
             } footer: {
@@ -121,17 +124,15 @@ struct GeneralView: View {
             }
 
             Section {
-                Toggle("主動模式", isOn: $model.preferences.activeMode)
+                Toggle(isOn: $model.preferences.activeMode) {
+                    Text("跟手機保持連線")
+                    Text("藍牙耳機斷斷續續時請關掉")
+                }
                 if model.preferences.activeMode {
                     LabeledContent("連線狀態", value: connectionText)
                 }
             } header: {
                 Text("藍牙")
-            } footer: {
-                Notes(
-                    ("bolt.horizontal", "主動模式較穩定，但可能干擾藍牙鍵盤、耳機或個人熱點"),
-                    ("ear", "被動模式只收廣播，不干擾其他裝置")
-                )
             }
 
             Section {
@@ -162,10 +163,13 @@ struct GeneralView: View {
 
             Section("權限") {
                 LabeledContent("藍牙") {
-                    if model.bluetooth.availability == .unauthorized {
-                        Button("打開設定") { BluetoothSettings.open() }
-                    } else {
+                    HStack {
                         Text(model.bluetooth.availability.description).foregroundStyle(.secondary)
+                        switch model.bluetooth.availability {
+                        case .unauthorized: Button("打開設定") { BluetoothSettings.open() }
+                        case .poweredOff: Button("打開設定") { BluetoothSettings.openSwitch() }
+                        default: EmptyView()
+                        }
                     }
                 }
                 LabeledContent("輔助使用") {
@@ -175,35 +179,32 @@ struct GeneralView: View {
                         Button("允許…") { Accessibility.allow() }
                     }
                 }
-                LabeledContent("通知") {
-                    switch notificationStatus {
+                LabeledContent {
+                    switch model.notificationStatus {
                     case .authorized, .provisional:
                         Text("已允許").foregroundStyle(.secondary)
                     case .denied:
-                        Button("打開設定") {
-                            if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
-                                NSWorkspace.shared.open(url)
-                            }
+                        HStack {
+                            Text("通知沒有打開").foregroundStyle(Palette.warn)
+                            Button("打開設定") { Notifier.openSettings() }
                         }
                     default:
-                        Button("允許通知") {
-                            Task {
-                                _ = await Notifier.requestAuthorization()
-                                notificationStatus = await Notifier.authorizationStatus()
-                            }
-                        }
+                        Button("允許通知") { Task { await model.requestNotifications() } }
                     }
+                } label: {
+                    Text("通知")
+                    Text("為什麼鎖定、為什麼沒解鎖、你不在時有人解鎖")
                 }
             }
 
             if LegacyBLEUnlock.hasSettings || model.legacyAppRunning {
                 Section("舊版 BLEUnlock") {
                     if LegacyBLEUnlock.hasSettings {
-                        LabeledContent("裝置與門檻（不含密碼）") {
+                        LabeledContent("裝置與設定（不含密碼）") {
                             HStack {
                                 if let importResult {
                                     Text(importResult ? String(localized: "已匯入") : String(localized: "找不到 BLEUnlock 的設定"))
-                                        .foregroundStyle(importResult ? Color.secondary : Color.red)
+                                        .foregroundStyle(importResult ? Color.secondary : Palette.error)
                                 }
                                 Button("沿用 BLEUnlock 的設定") { confirmingImport = true }
                             }
@@ -240,11 +241,11 @@ struct GeneralView: View {
             Button("沿用") { importResult = model.importLegacySettings() }
             Button("取消", role: .cancel) {}
         } message: {
-            Text("會覆蓋目前的門檻與開關")
+            Text("會覆蓋目前的設定")
         }
         .task {
             model.refreshStatus()
-            notificationStatus = await Notifier.authorizationStatus()
+            await model.refreshNotificationStatus()
             shortcuts = await ShortcutsRunner.list()
         }
     }
@@ -265,6 +266,8 @@ struct GeneralView: View {
                 let granted = await CameraCapture.requestAccess()
                 cameraDenied = !granted
                 model.preferences.capturePhotoOnIntrusion = granted
+                // 拍到時會發通知，沒允許的話你不會知道
+                if granted { await model.requestNotifications() }
             }
         })
     }

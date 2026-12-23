@@ -14,7 +14,10 @@ enum MediaControl {
         return unsafeBitCast(sym, to: SendCommand.self)
     }()
 
-    static func isAudioPlaying() -> Bool {
+    /// 第一次查可能要 0.1 秒，之後不到 0.1 毫秒。
+    @concurrent nonisolated static func isAudioPlayingInBackground() async -> Bool { isAudioPlaying() }
+
+    nonisolated static func isAudioPlaying() -> Bool {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyDefaultOutputDevice,
             mScope: kAudioObjectPropertyScopeGlobal,

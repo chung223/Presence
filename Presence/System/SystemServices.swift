@@ -115,6 +115,7 @@ enum Accessibility {
 
     /// 請系統顯示權限對話框（只會在還沒授權時出現）。
     static func request() {
+        if Demo.isActive { return }
         let key = "AXTrustedCheckOptionPrompt" // kAXTrustedCheckOptionPrompt 是全域變數，Swift 6 不允許直接取用
         _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
@@ -141,13 +142,14 @@ enum Accessibility {
 
     /// 打開需要輔助使用的功能時呼叫：還沒問過就請系統詢問，問過就不再吵（系統只會問一次）。
     static func requestIfNeeded() {
-        guard !isTrusted, !UserDefaults.standard.bool(forKey: promptedKey) else { return }
+        guard !Demo.isActive, !isTrusted, !UserDefaults.standard.bool(forKey: promptedKey) else { return }
         UserDefaults.standard.set(true, forKey: promptedKey)
         request()
     }
 
     /// 「允許…」按鈕：第一次請系統詢問；系統已經問過（再按一次）就直接打開系統設定。
     static func allow() {
+        if Demo.isActive { return }
         let prompted = UserDefaults.standard.bool(forKey: promptedKey)
         UserDefaults.standard.set(true, forKey: promptedKey)
         // 一律先向系統登記：沒問過的會跳系統的詢問，問過的不會再跳，但系統設定的清單裡會有 Presence（不用自己按「+」）
@@ -157,32 +159,86 @@ enum Accessibility {
 }
 
 enum BluetoothSettings {
-    static func open() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth") {
-            NSWorkspace.shared.open(url)
-        }
+    /// 沒有藍牙權限時：隱私權裡允許 Presence 用藍牙的那一頁。
+    static func open() { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth") }
+
+    /// 藍牙關著時：打開藍牙的那一頁。
+    static func openSwitch() { open("x-apple.systempreferences:com.apple.BluetoothSettings") }
+
+    private static func open(_ address: String) {
+        if let url = URL(string: address) { NSWorkspace.shared.open(url) }
     }
 }
 
+/// Mac 上的通知。每一種用固定的編號：同一種只留最新一則，不會一直堆。
 enum Notifier {
+    enum ID: String {
+        /// 自動鎖定的原因，顯示在鎖定畫面，解鎖就收掉。
+        case locked = "presence.locked"
+        /// 快要鎖定了，動一下可以取消。
+        case lockWarning = "presence.lock-warning"
+        /// 送出鎖定，但沒有真的鎖上。
+        case lockFailed = "presence.lock-failed"
+        /// 這次沒有自動解鎖的原因，顯示在鎖定畫面，解鎖就收掉。
+        case unlockProblem = "presence.unlock-problem"
+        /// 登入密碼改過了，要重新輸入。點了打開輸入密碼的視窗。
+        case passwordChanged = "presence.password-changed"
+        /// 你不在時有人解鎖。不自動收掉，一定要讓人看到。
+        case unlockedWhileAway = "presence.unlocked-while-away"
+        case sitting = "presence.sitting"
+    }
+
+    /// 通知上的按鈕，按了都是立即鎖定，只差在字。
+    enum Button: String, CaseIterable {
+        case lockNow = "presence.action.lock-now"
+        case lockAgain = "presence.action.lock-again"
+
+        var title: String {
+            switch self {
+            case .lockNow: String(localized: "立即鎖定")
+            case .lockAgain: String(localized: "再鎖一次")
+            }
+        }
+
+        /// 每種按鈕各一個分類，編號跟按鈕相同。
+        var category: UNNotificationCategory {
+            UNNotificationCategory(identifier: rawValue, actions: [UNNotificationAction(identifier: rawValue, title: title)],
+                                   intentIdentifiers: [])
+        }
+    }
+
+    /// App 啟動時呼叫一次，按鈕才會出現。
+    static func registerButtons() {
+        UNUserNotificationCenter.current().setNotificationCategories(Set(Button.allCases.map(\.category)))
+    }
+
     static func requestAuthorization() async -> Bool {
-        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+        if Demo.isActive { return false }
+        return (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
     static func authorizationStatus() async -> UNAuthorizationStatus {
-        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        if Demo.isActive { return .authorized }
+        return await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
-    static func post(_ title: String, _ body: String, id: String = UUID().uuidString) {
+    static func openSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    static func post(_ id: ID, title: String = "Presence", _ body: String, button: Button? = nil) {
         if Demo.isActive { return }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+        if let button { content.categoryIdentifier = button.rawValue }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id.rawValue, content: content, trigger: nil))
     }
 
-    static func remove(id: String) {
+    static func remove(_ id: ID) {
         if Demo.isActive { return }
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id.rawValue])
     }
 }

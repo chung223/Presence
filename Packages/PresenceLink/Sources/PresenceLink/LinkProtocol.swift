@@ -24,7 +24,9 @@ public enum LinkCommand: Codable, Sendable, Equatable {
     case resume
     /// 回應 Mac 的在場確認：原樣送回 `LinkStatus.challenge`。指令本身用配對金鑰加密，
     /// Mac 收到就知道是配對過的裝置、而且此刻真的連著。
-    case confirm(challenge: Data)
+    /// `rssi`：iPhone 自己量到的 Mac 訊號（選填；量不到、手錶、舊版 iPhone 都是 nil）。
+    /// 目前只寫進 Mac 的解鎖紀錄，不影響要不要解鎖。
+    case confirm(challenge: Data, rssi: Int? = nil)
     /// 簡報遙控：翻頁、開始與結束播放、黑畫面。Mac 要先在「iPhone 遙控」允許。
     case presenter(PresenterAction)
     /// 開始或結束簡報：簡報時 Mac 暫停自動鎖定，拿著手機走到台前也不會鎖。
@@ -189,6 +191,41 @@ public struct MacInfo: Codable, Sendable, Equatable {
     }
 }
 
+/// Mac 主動告知連線要結束的原因（`LinkStatus.farewell`）。
+public enum LinkFarewell: String, Sendable {
+    /// Mac 上按了「解除配對」：手機不要再重連，請使用者重新掃描。
+    case unpaired
+    /// Presence 正在結束或重開（更新、登出）：很可能馬上回來，手機留著重連。
+    case restarting
+}
+
+/// 要提醒使用者的事（`LinkStatus.notice`）。
+public enum LinkNotice: String, Sendable {
+    /// 送出鎖定但 Mac 沒有真的鎖上。
+    case lockFailed
+    /// 手動暫停中，人離開了、Mac 還開著。
+    case pausedAway
+}
+
+extension LinkStatus {
+    public var farewellReason: LinkFarewell? { farewell.flatMap(LinkFarewell.init(rawValue:)) }
+    public var noticeKind: LinkNotice? { notice.flatMap(LinkNotice.init(rawValue:)) }
+}
+
+/// 連不上 Mac 的原因。只在確定時才設具體的值，其他一律 `.macNotFound`。
+public enum LinkProblem: String, Sendable, Equatable {
+    /// 找了一陣子都找不到。
+    case macNotFound
+    /// 連得到 Mac，但上面的 Presence 沒有開。
+    case presenceNotRunning
+    /// Mac 說不認得這支手機（連續被退回）。
+    case notRecognized
+    /// Mac 上按了解除配對。
+    case unpairedByMac
+    /// 手機與 Mac 的時間差太多。
+    case clockSkew
+}
+
 public struct LinkStatus: Codable, Sendable, Equatable {
     public var macName: String
     public var presence: MacPresence
@@ -227,6 +264,12 @@ public struct LinkStatus: Codable, Sendable, Equatable {
     public var refusal: String?
     /// Mac 的基本資訊；舊版 Mac 不會送，是 nil。
     public var mac: MacInfo?
+    /// Mac 要離開了（`LinkFarewell` 的 rawValue）：解除配對，或 Presence 正在重開。存成字串，舊版 iPhone 會略過。用 `farewellReason` 讀。
+    public var farewell: String?
+    /// 要提醒使用者的事（`LinkNotice` 的 rawValue），不是 `LinkEvent`：那是列舉，加新值會讓舊版 iPhone 整則狀態解不開。用 `noticeKind` 讀。
+    public var notice: String?
+    /// `event` 實際發生的時間。只有補送舊事件（人不在時有人解鎖）才有值；nil 表示就是現在。
+    public var eventAt: Date?
     public var sentAt: Date
 
     public init(macName: String, presence: MacPresence, summary: String, detail: StatusDetail? = nil, locked: Bool,

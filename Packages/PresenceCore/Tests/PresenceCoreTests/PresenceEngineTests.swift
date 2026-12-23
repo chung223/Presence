@@ -226,6 +226,108 @@ struct PresenceEngineTests {
         #expect(engine.canUnlock == false)
     }
 
+    /// 坐著、每 6 秒一筆（手錶放下時），再接著送 `values`，每秒檢查一次，回傳過程中的狀態變化。
+    func sparseSitting(then values: [Int], quietFor quiet: Int = 0) -> (PresenceEngine, changes: [(second: Int, change: PresenceChange)]) {
+        var engine = PresenceEngine(settings: settings, now: t0)
+        var changes: [(Int, PresenceChange)] = []
+        let all = Array(repeating: -55, count: 5) + values
+        for second in 0...((all.count - 1) * 6 + quiet) {
+            let now = t0.addingTimeInterval(Double(second))
+            if second.isMultiple(of: 6), second / 6 < all.count, let c = engine.record(rssi: all[second / 6], at: now) { changes.append((second, c)) }
+            if let c = engine.tick(at: now) { changes.append((second, c)) }
+        }
+        return (engine, changes)
+    }
+
+    @Test("稀疏時只有一筆弱、下一筆就恢復，不算離開")
+    func sparseSingleWeakSampleDoesNotDepart() {
+        let (engine, changes) = sparseSitting(then: [-85, -55, -55])
+        #expect(departures(changes.map(\.change)).isEmpty)
+        #expect(engine.presence == .near)
+    }
+
+    @Test("稀疏時連續兩筆弱就算離開")
+    func sparseTwoWeakSamplesDepart() {
+        let (_, changes) = sparseSitting(then: [-85, -85])
+        #expect(departures(changes.map(\.change)) == [.weakSignal])
+        #expect(changes.last?.second == 36, "第二筆弱訊號（第 36 秒）一到就算")
+    }
+
+    @Test("稀疏時弱了一筆就完全安靜：平常間隔的 2 倍內判定離開，不用等到逾時")
+    func sparseWeakThenSilentDeparts() {
+        let (_, changes) = sparseSitting(then: [-85], quietFor: 20)
+        #expect(departures(changes.map(\.change)) == [.weakSignal])
+        let second = changes.last?.second ?? 0
+        #expect(second > 35 && second <= 30 + 12, "比倒數的 5 秒久，但不超過兩個間隔，實際第 \(second) 秒")
+    }
+
+    @Test("等手錶 5 秒之後複查：最後一筆夠近、之後只是安靜，仍算還在；有更弱的新訊號就不算")
+    func stillHereToleratesSilenceOnly() {
+        var engine = PresenceEngine(settings: settings, now: t0)
+        feed(&engine, [-55, -56, -54], from: 0, every: 6)   // 最後一筆在第 12 秒
+        #expect(engine.canUnlock)
+        engine.tick(at: t0.addingTimeInterval(17))
+        #expect(engine.canUnlock == false)
+        #expect(engine.stillHere(at: t0.addingTimeInterval(17)))
+        #expect(engine.stillHere(at: t0.addingTimeInterval(20.5)) == false, "安靜超過 8 秒")
+
+        feed(&engine, [-80, -80], from: 17, every: 0.5)
+        #expect(engine.stillHere(at: t0.addingTimeInterval(18)) == false)
+    }
+
+    @Test("最後一筆已經比解鎖門檻弱、之後就沒了：多半是走掉了，不算還在")
+    func fadingThenSilentIsNotStillHere() {
+        var engine = PresenceEngine(settings: settings, now: t0)
+        feed(&engine, [-55, -55, -55, -55, -62], from: 0, every: 1)
+        #expect(engine.canUnlock, "中位數還夠強")
+        #expect(engine.stillHere(at: t0.addingTimeInterval(9)) == false)
+    }
+
+    @Test("訊號剛好等於門檻：解鎖門檻算夠近，鎖定門檻不算離開")
+    func exactThresholdsCountAsNear() {
+        var engine = PresenceEngine(settings: settings, now: t0)
+        #expect(arrivals(feed(&engine, [-60, -60, -60], from: 0)) == 1)
+        #expect(engine.stillHere(at: t0.addingTimeInterval(6)))
+        #expect(departures(feed(&engine, Array(repeating: -75, count: 40), from: 7)).isEmpty)
+        #expect(engine.presence == .near)
+    }
+
+    @Test("系統時間被往回調一小時：舊的強訊號作廢，離開照樣幾秒內判定，不會停住不鎖")
+    func clockSetBackStillDeparts() {
+        var engine = PresenceEngine(settings: settings, now: t0)
+        feed(&engine, [-55, -55, -55], from: 3600)
+        engine.tick(at: t0.addingTimeInterval(1))
+        #expect(engine.stillHere(at: t0.addingTimeInterval(1)) == false)
+        #expect(engine.presence == .near, "人在不在的結論不因為改時間而變")
+        #expect(departures(feed(&engine, Array(repeating: -90, count: 16), from: 2)) == [.weakSignal])
+
+        // 倒數到一半才往回調，也接著倒數
+        var leaving = PresenceEngine(settings: settings, now: t0)
+        feed(&leaving, [-55, -55, -55, -90, -90, -90, -90], from: 3600)
+        #expect(leaving.presence == .leaving(since: t0.addingTimeInterval(3602.5)))
+        #expect(departures((0..<20).compactMap { leaving.tick(at: t0.addingTimeInterval(Double($0))) }) == [.weakSignal])
+    }
+
+    @Test("單筆異常強訊號不算還在")
+    func spikeIsNotStillHere() {
+        var engine = PresenceEngine(settings: settings, now: t0)
+        feed(&engine, [-85, -84, -86, -84, -35], from: 0)
+        #expect(engine.stillHere(at: t0.addingTimeInterval(3)) == false)
+    }
+
+    @Test("睡眠或改門檻之後，之前的證據不算還在")
+    func resetAndNewThresholdsDropTheProof() {
+        var engine = PresenceEngine(settings: settings, now: t0)
+        feed(&engine, [-55, -55, -55], from: 0)
+        var stricter = settings
+        stricter.unlockRSSI = -50
+        var updated = engine
+        updated.update(settings: stricter)
+        #expect(updated.stillHere(at: t0.addingTimeInterval(2)) == false)
+        engine.reset(at: t0.addingTimeInterval(2))
+        #expect(engine.stillHere(at: t0.addingTimeInterval(2)) == false)
+    }
+
     @Test func startingFarAwayCountsDownToLock() {
         var engine = PresenceEngine(settings: settings, now: t0)
         let changes = feed(&engine, Array(repeating: -90, count: 16), from: 0)

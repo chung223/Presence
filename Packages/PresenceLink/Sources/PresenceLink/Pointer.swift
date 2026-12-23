@@ -3,7 +3,7 @@ import Foundation
 
 /// 雷射筆、聚光燈與螢光筆：手機連續送手指在畫面上的位置，Mac 在畫面最上層畫紅點、聚光燈或線（只畫、不點擊）。
 ///
-/// 跟指令分開，走另一個特徵、寫入不等回覆：每秒約 30 筆，翻頁那種一來一回（約 0.1 秒）跟不上手指。
+/// 跟指令分開，走另一個特徵、寫入不等回覆：每秒約 60 筆，翻頁那種一來一回（約 0.1 秒）跟不上手指。
 /// 每筆只有十幾個位元組，照樣用配對金鑰加密驗證；驗證內容多加 "pointer"，不會跟指令混用。
 public struct PointerUpdate: Equatable, Sendable {
     public enum Mode: UInt8, Sendable, CaseIterable {

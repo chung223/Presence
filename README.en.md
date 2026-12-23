@@ -14,17 +14,18 @@ https://github.com/user-attachments/assets/f8fd2d65-7006-4385-b623-b9ada55b9a47
 
 ## Features
 
-- **Lock when you leave**: when the signal stays below a threshold for a few seconds, or disappears for a while, Presence locks the screen or starts the screen saver.
+- **Lock when you leave**: when the signal stays weak for a few seconds, or disappears for a while, Presence locks the screen or starts the screen saver.
 - **Unlock when you return**: Presence types your login password only after the signal has stayed strong for a few seconds. A single unusually strong reading doesn't count.
-- **Encrypted iPhone confirmation**: once you pair Presence Remote, Presence asks your iPhone to answer with the pairing key before it types your password, so a spoofed Bluetooth signal alone can't unlock your Mac.
+- **Ask your iPhone first**: once you pair Presence Remote, Presence asks your iPhone to answer with the pairing key before it types your password, so a spoofed Bluetooth signal alone can't unlock your Mac.
 - **iPhone and Apple Watch remote**: with the Presence Remote companion app, lock, pause, or resume from your iPhone, Apple Watch, Control Center, widgets, or Siri, and get notified when your Mac locks or someone unlocks it while you're away (see [Presence Remote](#presence-remote-iphone-and-apple-watch)).
 - **No auto-lock during presentations**: while Keynote, PowerPoint, or [Folium](https://chung223.github.io/folium/) is playing a slideshow, automatic locking pauses. When the show ends and you're away, the Mac locks right away.
 - **Presenter Remote**: change slides, jump to a slide, or black out the screen from your iPhone and Apple Watch (Presence Pro, a paid feature of Presence Remote; see [Presenter Remote](docs/presenter-remote.md)). The Mac side stays free and open source.
 - **Use your iPhone as a trackpad and keyboard**: move the pointer, click, scroll, drag, and type straight into your Mac, Chinese included (a Presence Pro feature in Presence Remote; see [docs/remote-input.md](docs/remote-input.md), in Chinese).
 - **Relaunch after a crash**: if Presence crashes or the system quits it, launchd starts it again. Quitting from the menu doesn't.
-- **Multiple devices**: watch an iPhone and an Apple Watch at the same time. Either one nearby counts as you being there, and each device has its own thresholds.
-- **Live signal chart**: see every reading and the filtered result, so you can tell where the thresholds should be.
-- **One-step calibration**: stand where you want to unlock, then where you want to lock, for 8 seconds each, and Presence works out the thresholds for every device.
+- **Multiple devices**: watch an iPhone and an Apple Watch at the same time. Either one nearby counts as you being there, and you set how far counts as away for each device.
+- **Distance ruler**: see at a glance whether your iPhone and Apple Watch count as next to you or away. Open the signal chart to see every reading.
+- **Measure for me**: sit still, stand at the door for 10 seconds, and walk back. Presence works out how far counts as away for every device.
+- **Reasons, not guesses**: if your Mac didn't unlock, Presence tells you why. If it locked too early, one click moves the limit farther out.
 - **Context rules**: don't lock automatically on a trusted network (for example at home), while on power, or outside the hours you choose. Networks are identified by the router's hardware address, so no location permission is needed.
 - **Pause**: stepping away and don't want to be locked out? Pause for 15 minutes to 4 hours.
 - **Hotkey and Shortcuts**: lock with a global hotkey. The Shortcuts app gets Lock Now, Pause, Resume, and Get Status actions.
@@ -39,9 +40,9 @@ https://github.com/user-attachments/assets/f8fd2d65-7006-4385-b623-b9ada55b9a47
 | | |
 |---|---|
 | <img src="docs/images/mac/en-overview.png" alt="Overview"> | <img src="docs/images/mac/en-devices.png" alt="Proximity"> |
-| **Overview**: who's nearby, the last 3 minutes of signal, and recent events | **Proximity**: watch your iPhone and Apple Watch together, each with its own thresholds |
+| **Overview**: who's nearby, how far away, and recent events | **Proximity**: sense your iPhone and Apple Watch together |
 | <img src="docs/images/mac/en-lockUnlock.png" alt="Lock & Unlock"> | <img src="docs/images/mac/en-context.png" alt="Conditions"> |
-| **Lock & Unlock**: how to lock, auto-unlock, and iPhone confirmation | **Conditions**: don't lock at home, on power, or outside set hours |
+| **Lock & Unlock**: how far away to lock, and how to unlock | **Conditions**: don't lock at home, on power, or outside set hours |
 | <img src="docs/images/mac/en-deskTime.png" alt="Desk Time"> | <img src="docs/images/mac/en-history.png" alt="History"> |
 | **Desk Time**: time at your desk today, the last 7 days, and break reminders | **History**: when and why your Mac locked or unlocked |
 
@@ -115,15 +116,15 @@ If you delete the app after pairing, unpair it in iPhone Remote on your Mac, or 
 
 **No URL scheme**: any web page can open a URL scheme, which would let a web page pause your automatic locking. Use the Shortcuts actions for automation.
 
-**Unlocking**: wake the screen → wait a few seconds so macOS's built-in Apple Watch unlock gets the first chance → type the password only if the Mac is still locked. Unlocking with the watch is safer and doesn't race with Presence's typing. The wait is 5 seconds by default and drops to 1.5 seconds after several unlocks in a row where the watch didn't get there first. Before each group of characters and before pressing Return, Presence checks that the Mac is still locked and the login window is in front. If you unlock first with Touch ID or your Apple Watch, Presence stops typing right away, so your password never ends up in another app (the original's [#182](https://github.com/ts1/BLEUnlock/issues/182)). For a minute after unlocking, Presence keeps the display from dimming for inactivity, so the Mac doesn't lock again right after it opens.
+**Unlocking**: wake the screen → wait a few seconds so macOS's built-in Apple Watch unlock gets the first chance → type the password only if the Mac is still locked. Unlocking with the watch is safer and doesn't race with Presence's typing. If that macOS feature is off, the wait is only 1.5 seconds. If it's on, Presence checks whether the watch is unlocking right now and waits up to about 5 seconds, less after several unlocks in a row where the watch didn't get there first. Before each group of characters and before pressing Return, Presence checks that the Mac is still locked and the login window is in front. If you unlock first with Touch ID or your Apple Watch, Presence stops typing right away, so your password never ends up in another app (the original's [#182](https://github.com/ts1/BLEUnlock/issues/182)). For a minute after unlocking, Presence keeps the display from dimming for inactivity, so the Mac doesn't lock again right after it opens.
 
-**When to unlock**: Presence tries only when the signal has just gone from not close enough to close enough (you walked back), or when the screen wakes up (you touched the keyboard or mouse). After two failures in a row it stops unlocking automatically until you unlock once by hand, so wrong-password attempts don't pile up.
+**When to unlock**: Presence tries only when the signal has just gone from not close enough to close enough (you walked back), or when the screen wakes up (you touched the keyboard or mouse). If the conditions aren't quite met at that moment, it keeps checking new readings for up to a minute, so you don't have to walk away and come back. It never cuts in while you're typing the password yourself. After two failures in a row it stops unlocking automatically; once you unlock by hand, it checks the saved password in the background and resumes only if it's right, so wrong-password attempts don't pile up.
 
 **Manual lock**: after you lock with Presence's Lock Now, you have to be away for more than 30 seconds before it unlocks automatically again; a brief dip in signal doesn't count (the original's [#137](https://github.com/ts1/BLEUnlock/issues/137)).
 
 **Password**: stored in your Keychain, read only at the moment of unlocking, and never written to any log.
 
-**Encrypted confirmation**: judging by signal strength alone, anyone who spoofs your phone's Bluetooth advertisement could unlock your Mac. With an iPhone paired, Presence sends a random 128-bit challenge before typing the password, and accepts only a reply encrypted with the pairing key and returned in time. Every challenge is different and accepted once. If the iPhone isn't connected or doesn't answer, Presence doesn't unlock, and you unlock with your Apple Watch, Touch ID, or password instead. This doesn't stop a relay attack that forwards your phone's signal from far away (see [docs/companion-app.md](docs/companion-app.md), in Chinese).
+**Asking your iPhone first**: judging by signal strength alone, anyone who spoofs your phone's Bluetooth advertisement could unlock your Mac. With an iPhone paired, Presence sends a random 128-bit challenge before typing the password, and accepts only a reply encrypted with the pairing key and returned in time. Every challenge is different and accepted once. If the iPhone isn't connected or doesn't answer, Presence doesn't unlock, and you unlock with your Apple Watch, Touch ID, or password instead. This doesn't stop a relay attack that forwards your phone's signal from far away (see [docs/companion-app.md](docs/companion-app.md), in Chinese).
 
 What macOS 26.7 actually does in each of these situations is recorded in [docs/macos26-findings.md](docs/macos26-findings.md) (in Chinese).
 

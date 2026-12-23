@@ -7,6 +7,8 @@ public struct StatusDetail: Codable, Sendable, Equatable {
     public enum Kind: String, Codable, Sendable {
         case needsDevice, bluetoothOff, paused, presenting, suspended, lockPending, lockPendingActive
         case waiting, near, leaving, awayWeak, awayLost
+        /// Mac 不會送這個：手上的狀態寫著「暫停到 3 點」，過了 3 點卻還沒有新消息時，手機自己換上（`LinkStatus.afterPause`）。
+        case pauseEnded
     }
 
     /// 依情境暫停的原因（對應 PresenceCore 的 `ContextRules.Suspension`）。
@@ -46,6 +48,7 @@ public struct StatusDetail: Codable, Sendable, Equatable {
         switch kind {
         case .needsDevice: return String(localized: "還沒選擇裝置", bundle: .module)
         case .bluetoothOff: return String(localized: "藍牙無法使用", bundle: .module)
+        case .pauseEnded: return String(localized: "暫停已結束", bundle: .module)
         case .suspended:
             let reason = switch suspension {
             case .presenting(let app): String(localized: "「\(app)」正在播放簡報", bundle: .module)
@@ -83,5 +86,40 @@ extension LinkStatus {
             if let text = detail.localizedSummary { return text }
         }
         return displaySummary.replacing(/\ · -?\d+ dBm/, with: "")
+    }
+}
+
+extension LinkStatus {
+    /// 幾個字就講完的狀態，給最小的小工具這種放不下整句的地方。
+    public var shortHeadline: String {
+        if locked { return String(localized: "已鎖定", bundle: .module) }
+        if presenter == .presenting { return String(localized: "簡報中", bundle: .module) }
+        if detail?.kind == StatusDetail.Kind.pauseEnded.rawValue { return String(localized: "暫停已結束", bundle: .module) }
+        return switch presence {
+        case .near: String(localized: "在附近", bundle: .module)
+        case .leaving: String(localized: "離開中", bundle: .module)
+        case .away: String(localized: "不在附近", bundle: .module)
+        case .waiting: String(localized: "等待訊號", bundle: .module)
+        case .paused, .suspended: String(localized: "已暫停", bundle: .module)
+        case .lockPending: String(localized: "即將鎖定", bundle: .module)
+        case .noDevice: String(localized: "還沒選擇裝置", bundle: .module)
+        case .bluetoothOff: String(localized: "藍牙無法使用", bundle: .module)
+        }
+    }
+
+    /// 斷線後放在小字的那一行：「上午10:41 時：Apple Watch 在附近」。帶著時間，才不會被當成現在的狀態。
+    public func lastKnownText(at date: Date, now: Date = Date()) -> String {
+        let headline = locked ? String(localized: "已鎖定", bundle: .module) : displayHeadline
+        return String(localized: "\(StatusClock.text(date, now: now)) 時：\(headline)", bundle: .module)
+    }
+}
+
+/// 狀態的時間一律寫固定時刻（「上午10:41」），不寫「7 秒前」：每秒在跳的字會一直把視線拉過去。
+public enum StatusClock {
+    /// 不是今天的就加上日期，免得把昨天的當成今天的。
+    public static func text(_ date: Date, now: Date = Date()) -> String {
+        Calendar.current.isDate(date, inSameDayAs: now)
+            ? date.formatted(date: .omitted, time: .shortened)
+            : date.formatted(.dateTime.month().day().hour().minute())
     }
 }

@@ -214,7 +214,7 @@ struct SharedStatusTests {
         #expect(paused.isPaused(at: now))
         #expect(paused.isPaused(at: now.addingTimeInterval(61)) == false)
         #expect(paused.isStale(at: now.addingTimeInterval(60)) == false)
-        #expect(paused.isStale(at: now.addingTimeInterval(31 * 60)))
+        #expect(paused.isStale(at: now.addingTimeInterval(SharedStatus.connectedStaleAfter)))
         let disconnected = SharedStatus(macName: "Mac", status: status(), connected: false, updatedAt: now)
         #expect(disconnected.isStale(at: now))
     }

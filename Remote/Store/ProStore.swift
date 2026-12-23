@@ -28,6 +28,12 @@ final class ProStore {
 
     /// 已經讀過一次購買狀態。App 為了「捷徑」或鎖定畫面的按鈕在背景啟動時，要先讀完再判斷。
     private(set) var loaded = ProStore.debugOverride != nil
+    /// 上次讀完時有沒有 Pro；從來沒讀完過是 nil。只用來決定標記，不能拿來判斷能不能用。
+    private(set) var lastKnownPro = UserDefaults.standard.object(forKey: ProStore.lastKnownKey) as? Bool
+    private static let lastKnownKey = "lastKnownPro"
+    /// 功能卡片上要不要放「PRO」：還沒讀完就照上次的，買過的人打開 App 才不會看到它閃一下。
+    var showsBadge: Bool { ProAccess.showsBadge(loaded: loaded, isPro: isPro, lastKnownPro: lastKnownPro) }
+
     /// Pro 狀態改變時通知（同步給手錶）。
     @ObservationIgnored var onChange: ((Bool) -> Void)?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
@@ -55,6 +61,11 @@ final class ProStore {
         let wasPro = isPro, wasLoaded = loaded
         isPro = Self.debugOverride ?? ProAccess.isActive(purchases)
         loaded = true
+        // 開發用的覆寫不記
+        if Self.debugOverride == nil, lastKnownPro != isPro {
+            lastKnownPro = isPro
+            UserDefaults.standard.set(isPro, forKey: Self.lastKnownKey)
+        }
         isLifetime = ProAccess.hasLifetime(purchases)
         isFamilyShared = ProAccess.isFamilyShared(purchases)
         let active = ProAccess.activeSubscription(purchases)
